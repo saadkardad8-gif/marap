@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>/</loc><changefreq>daily</changefreq></url>
+  <url><loc>/games</loc><changefreq>weekly</changefreq></url>
+  <url><loc>/daily</loc><changefreq>daily</changefreq></url>
+  <url><loc>/artists</loc><changefreq>weekly</changefreq></url>
+  <url><loc>/leaderboard</loc><changefreq>hourly</changefreq></url>
+  <url><loc>/community</loc><changefreq>hourly</changefreq></url>
+</urlset>

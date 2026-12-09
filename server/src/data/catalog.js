@@ -1,0 +1,213 @@
+// Seed catalog. Artist entries stick to widely documented, non-controversial facts
+// (city, group membership, well-known releases). Admins can enrich everything from the dashboard.
+// Lyric snippets in `bars` are ORIGINAL lines written for this platform, not quotes.
+
+const t = (en, fr, dr) => ({ en, fr, dr });
+
+export const artists = [
+  {
+    name: 'Don Bigg', slug: 'don-bigg', city: 'Casablanca', generation: 'golden', featured: true,
+    styles: ['Conscious', 'Boom bap'], palette: ['#e11d2e', '#1a1a1a'],
+    bio: t(
+      'One of the most influential voices in Moroccan rap. Don Bigg rose through the Casablanca scene in the 2000s and became known for direct, socially engaged lyrics in Darija. His 2006 album "Mgharba Tal Moute" is widely cited as a landmark for the genre in Morocco.',
+      "L'une des voix les plus influentes du rap marocain. Don Bigg s'est imposé sur la scène de Casablanca dans les années 2000 avec des textes directs et engagés en darija. Son album « Mgharba Tal Moute » (2006) est souvent cité comme un tournant du genre au Maroc.",
+      'واحد من أكبر الأصوات فالراب المغربي. دون بيگ طلع من سين كازا فسنوات 2000، وتعرف بكلامو المباشر واللي كيهضر على المجتمع بالدارجة. الألبوم ديالو «مغاربة تال الموت» (2006) كيتحسب نقطة تحول فالراب المغربي.'
+    ),
+    tracks: [{ title: 'Mgharba Tal Moute', year: 2006, album: 'Mgharba Tal Moute' }],
+    clues: ['Casablanca', 'Rose to fame in the 2000s', 'Album "Mgharba Tal Moute" (2006)'],
+  },
+  {
+    name: 'ElGrandeToto', slug: 'elgrandetoto', city: 'Casablanca', generation: 'new-wave', featured: true,
+    styles: ['Trap', 'Street rap'], palette: ['#f43f5e', '#0b0b0f'],
+    bio: t(
+      'A leading figure of the new Moroccan wave. ElGrandeToto built a massive streaming audience with trap-driven records mixing Darija, French and English. His album "Caméléon" was released in 2022.',
+      'Figure majeure de la nouvelle vague marocaine. ElGrandeToto a bâti une énorme audience en streaming avec des morceaux trap mêlant darija, français et anglais. Son album « Caméléon » est sorti en 2022.',
+      'من أكبر الأسماء فالموجة الجديدة. الگراندي طوطو جمع جمهور كبير فالستريمينگ بالتراب، وكيخلط الدارجة والفرنسية والإنگليزية. الألبوم ديالو «Caméléon» خرج ف 2022.'
+    ),
+    tracks: [],
+    clues: ['Casablanca', 'New wave, trap sound', 'Album "Caméléon" (2022)'],
+  },
+  {
+    name: 'Dizzy DROS', slug: 'dizzy-dros', city: 'Casablanca', generation: 'golden', featured: true,
+    styles: ['Lyrical', 'Boom bap', 'Trap'], palette: ['#22c55e', '#111827'],
+    bio: t(
+      'A Casablanca rapper respected for dense wordplay and technical delivery in Darija. Dizzy DROS is often named among the strongest lyricists of his generation and moves comfortably between boom bap and modern production.',
+      'Rappeur casablancais respecté pour ses jeux de mots denses et sa technique en darija. Dizzy DROS est souvent cité parmi les meilleurs lyricistes de sa génération et passe aisément du boom bap aux productions modernes.',
+      'رابور من كازا معروف بالكلمات المعقدة والتقنية ديالو فالدارجة. ديزي دروس كيتذكر بزاف من بين أحسن الليريسيست فالجيل ديالو، وكيدوز بين البوم باپ والبيتات الجديدة بلا مشكل.'
+    ),
+    tracks: [],
+    clues: ['Casablanca', 'Known for wordplay and technique', 'Moves between boom bap and trap'],
+  },
+  {
+    name: 'Shayfeen', slug: 'shayfeen', city: 'Safi', generation: 'new-wave', featured: true,
+    styles: ['Trap', 'Experimental'], palette: ['#0f7b3e', '#e11d2e'],
+    bio: t(
+      'A duo from Safi made up of Shobee and Small X. Shayfeen helped put cities outside the Casablanca–Rabat axis on the map with a modern, experimental sound and strong visual identity.',
+      'Duo de Safi composé de Shobee et Small X. Shayfeen a contribué à mettre en lumière les villes hors de l’axe Casablanca–Rabat avec un son moderne et expérimental et une identité visuelle forte.',
+      'دويو من آسفي: شوبي و سمول إكس. شايفين عاونو باش المدن اللي برا محور كازا-الرباط تبان، بصوت جديد وتجريبي وستايل بصري قوي.'
+    ),
+    tracks: [],
+    clues: ['A duo', 'From Safi', 'Members: Shobee and Small X'],
+  },
+  {
+    name: 'Manal', slug: 'manal', city: '', generation: 'new-wave', featured: false,
+    styles: ['R&B', 'Pop-rap'], palette: ['#ec4899', '#1f1235'],
+    bio: t(
+      'Singer and songwriter who blends R&B, pop and urban sounds with Darija. Manal is one of the most visible women in the Moroccan urban scene.',
+      'Chanteuse et autrice qui mêle R&B, pop et sonorités urbaines en darija. Manal est l’une des femmes les plus visibles de la scène urbaine marocaine.',
+      'مغنية وكاتبة كتخلط الآر أند بي والپوپ والصوت الأوربان بالدارجة. منال من أكثر النساء اللي باينين فالسين الأوربان المغربي.'
+    ),
+    tracks: [{ title: 'Niya', album: '' }],
+    clues: ['Singer and songwriter', 'Blends R&B and pop', 'Track "Niya"'],
+  },
+  {
+    name: 'Lartiste', slug: 'lartiste', city: 'France / Morocco', generation: 'new-wave', featured: false,
+    styles: ['Pop-rap', 'Urban'], palette: ['#f59e0b', '#111111'],
+    bio: t(
+      'French-Moroccan artist whose melodic, pop-leaning rap reached audiences across Europe and North Africa. His single "Mafiosa" (2018) became a major hit.',
+      'Artiste franco-marocain dont le rap mélodique et pop a touché l’Europe et l’Afrique du Nord. Son single « Mafiosa » (2018) a été un énorme succès.',
+      'فنان فرنسي-مغربي، الراب ديالو ميلوديك وقريب للپوپ ووصل لأوروبا وشمال إفريقيا. السينگل «Mafiosa» (2018) كان هيت كبير.'
+    ),
+    tracks: [{ title: 'Mafiosa', year: 2018, album: '' }, { title: 'Chocolat', year: 2016, album: '' }],
+    clues: ['French-Moroccan', 'Melodic, pop-leaning rap', 'Hit single "Mafiosa" (2018)'],
+  },
+  {
+    name: 'Muslim', slug: 'muslim', city: 'Tangier', generation: 'golden', featured: false,
+    styles: ['Conscious', 'Boom bap'], palette: ['#38bdf8', '#0b1220'],
+    bio: t(
+      'A rapper from Tangier known for socially conscious themes and a loyal following built over many years in the Moroccan scene.',
+      'Rappeur de Tanger connu pour ses thèmes engagés et un public fidèle construit au fil des années sur la scène marocaine.',
+      'رابور من طنجة معروف بالمواضيع الاجتماعية وجمهور وفي بناه على سنين فالسين المغربي.'
+    ),
+    tracks: [],
+    clues: ['From Tangier', 'Socially conscious themes', 'A long-standing name of the scene'],
+  },
+  {
+    name: 'H-Kayne', slug: 'h-kayne', city: 'Meknes', generation: 'pioneer', featured: false,
+    styles: ['Old school', 'Boom bap'], palette: ['#a3e635', '#14140f'],
+    bio: t(
+      'A group from Meknes counted among the pioneers of Moroccan rap. H-Kayne helped bring rap in Darija to festival stages in the 2000s.',
+      'Groupe de Meknès compté parmi les pionniers du rap marocain. H-Kayne a contribué à amener le rap en darija sur les scènes de festivals dans les années 2000.',
+      'مجموعة من مكناس من الرواد ديال الراب المغربي. H-Kayne عاونو باش الراب بالدارجة يطلع لمنصات المهرجانات فسنوات 2000.'
+    ),
+    tracks: [],
+    clues: ['A group', 'From Meknes', 'Pioneers of the 2000s scene'],
+  },
+  {
+    name: 'Fnaïre', slug: 'fnaire', city: 'Marrakech', generation: 'pioneer', featured: false,
+    styles: ['Fusion', 'Traditional'], palette: ['#fb923c', '#1c1008'],
+    bio: t(
+      'A group from Marrakech known for fusing rap with traditional Moroccan music. Fnaïre showed that rap and heritage sounds could live on the same track.',
+      'Groupe de Marrakech connu pour sa fusion du rap et de la musique traditionnelle marocaine. Fnaïre a montré que rap et sons du patrimoine pouvaient partager le même morceau.',
+      'مجموعة من مراكش معروفة بالخلطة ديال الراب مع الموسيقى التقليدية المغربية. فناير بيّنو بلي الراب والتراث يقدرو يكونو فنفس التراك.'
+    ),
+    tracks: [],
+    clues: ['A group', 'From Marrakech', 'Fuses rap with traditional Moroccan music'],
+  },
+];
+
+export const games = [
+  {
+    slug: 'shkoun-hada', type: 'guess-rapper', icon: 'ScanFace', accent: '#e11d2e', order: 1, featured: true, questionsPerRound: 8, timePerQuestion: 15,
+    title: t('Shkoun Hada?', 'Shkoun Hada ?', 'شكون هادا؟'),
+    description: t('A profile card, four names. Who is it?', 'Une fiche, quatre noms. C’est qui ?', 'بطاقة وربعة ديال الأسماء. شكون هو؟'),
+  },
+  {
+    slug: 'smiya-dyal-track', type: 'guess-song', icon: 'Disc3', accent: '#f59e0b', order: 2, featured: true, questionsPerRound: 6, timePerQuestion: 15,
+    title: t('Name the Track', 'Trouve le son', 'جيب سمية التراك'),
+    description: t('Release details, artists and titles. Connect them.', 'Détails de sortie, artistes et titres. Relie-les.', 'التفاصيل، الفنانين والعناوين. ربط بيناتهم.'),
+  },
+  {
+    slug: 'kmel-l-bar', type: 'complete-lyrics', icon: 'PenLine', accent: '#22c55e', order: 3, featured: true, questionsPerRound: 8, timePerQuestion: 15,
+    title: t('Finish the Bar', 'Complète la rime', 'كمّل البار'),
+    description: t('Original Darija bars with a missing word. Find the punch.', 'Des rimes originales en darija avec un mot manquant.', 'بارات أصلية بالدارجة ناقصاها كلمة. لقا البانش.'),
+  },
+  {
+    slug: 'tlata-dyal-clues', type: 'clues', icon: 'Search', accent: '#38bdf8', order: 4, featured: true, questionsPerRound: 6, timePerQuestion: 21,
+    title: t('Three Clues', 'Trois indices', 'تلاتة ديال الكلوز'),
+    description: t('Clues drop one by one. Answer early for big points.', 'Les indices tombent un par un. Réponds tôt pour plus de points.', 'الكلوز كيطيحو وحدة بوحدة. جاوب بكري تاخد پوانات كثر.'),
+  },
+  {
+    slug: 'rap-iq', type: 'quiz', icon: 'Brain', accent: '#a855f7', order: 5, featured: true, questionsPerRound: 10, timePerQuestion: 15,
+    title: t('Rap IQ Quiz', 'Quiz Rap IQ', 'كويز Rap IQ'),
+    description: t('Culture, slang, scenes and history. Prove your level.', 'Culture, argot, scènes et histoire. Montre ton niveau.', 'الثقافة، الكلمات، السينات والتاريخ. بيّن المستوى ديالك.'),
+  },
+];
+
+// Original bars: [bar with ___, options (first is correct), meaning en, fr, dr, difficulty]
+export const bars = [
+  ['Jit mn l7ouma, ma3ndi ghir ___ w l9alam', ['l7lam', 'tomobil', 'dhab', 'flous'], 'I came from the hood with nothing but dreams and a pen', 'Je viens du quartier, rien que des rêves et un stylo', 'جيت من الحومة، ما عندي غير الأحلام والقلم', 'easy'],
+  ['Casa katsahar, w ana nktb f ___', ['lil', 'sba7', 'l3id', 'chta'], 'Casa stays up late and I write through the night', 'Casa veille et moi j’écris la nuit', 'كازا كتسهر وأنا نكتب فالليل', 'easy'],
+  ['Mama dawat 3liya, w l\'mic howa ___', ['slahi', 'sa7bi', 'darna', 'l7ma9'], 'Mom prayed for me, and the mic is my weapon', 'Maman a prié pour moi, le micro c’est mon arme', 'ماما داوات عليا، والميك هو سلاحي', 'medium'],
+  ['Mn Tanja l Lagouira, l\'flow wa7ed w ___ wa7da', ['lbled', 'tomobil', 'lmdina', 'l9adia'], 'From Tangier to Lagouira, one flow, one country', 'De Tanger à Lagouira, un seul flow, un seul pays', 'من طنجة للگويرة، الفلو واحد والبلاد وحدة', 'easy'],
+  ['Tal3in b chwiya, l9imma ma katjich ___', ['f nhar', 'b flous', 'b zhar', 'mn sma'], 'We climb slowly, the summit doesn’t come in a day', 'On monte doucement, le sommet ne vient pas en un jour', 'طالعين بشوية، القمة ما كتجيش فنهار', 'medium'],
+  ['Atay b n3na3, w l\'beat 3amer ___', ['bass', 'sokar', '7lib', 'ma'], 'Mint tea, and the beat is full of bass', 'Thé à la menthe, et le beat plein de basses', 'أتاي بالنعناع، والبيت عامر باص', 'easy'],
+  ['3iniya f sma, w rjliya f ___', ['l\'ard', 'l\'b7er', 'tomobil', 'sbat'], 'Eyes on the sky, feet on the ground', 'Les yeux au ciel, les pieds sur terre', 'عينيا فالسما ورجليا فالأرض', 'easy'],
+  ['Sme3 l\'kick, 9albi kay___', ['do99', 'bki', 'n3es', 'dh7ek'], 'Hear the kick, my heart is knocking', 'Écoute le kick, mon cœur cogne', 'سمع الكيك، قلبي كيدق', 'medium'],
+  ['Lli bgha l\'3sel, ysber l ___', ['9ris n7el', '7ar chems', 'l\'jo3', 'l\'berd'], 'Who wants the honey must bear the bee stings (a Moroccan proverb, flipped into a bar)', 'Qui veut le miel supporte les piqûres (proverbe marocain)', 'اللي بغا العسل يصبر لقريص النحل', 'hard'],
+  ['Ma kayn walo bla ___, w l\'khedma hiya l\'beat', ['sber', 'zher', 'flous', 'l\'mic'], 'Nothing comes without patience, and hard work is the beat', 'Rien sans patience, et le travail c’est le beat', 'ما كاين والو بلا صبر، والخدمة هي البيت', 'medium'],
+  ['Bin l\'ahl w l\'7ouma, kbert ana w ___', ['s7abi', 'tomobil', 'l\'mic', 'l\'batal'], 'Between family and the block, I grew up with my friends', 'Entre la famille et le quartier, j’ai grandi avec mes potes', 'بين الأهل والحومة، كبرت أنا وصحابي', 'easy'],
+  ['Nhar jm3a, l\'kseksou f l\'mida w ___ f l\'oudnin', ['l\'beat', 'l\'ma', 'sokar', 'atay'], 'Friday couscous on the table and the beat in my ears', 'Couscous du vendredi sur la table et le beat dans les oreilles', 'نهار الجمعة، الكسكسو فالميدة والبيت فالودنين', 'medium'],
+  ['Kanktb b l\'7e9, ma kanbi3ch ___', ['rassi', 'sbabti', 'l\'atay', 'sakoshi'], 'I write the truth, I don’t sell myself', 'J’écris la vérité, je ne me vends pas', 'كنكتب بالحق، ما كنبيعش راسي', 'medium'],
+  ['Derb Sultan, Hay Mohammadi, Casa kamla ___', ['m3aya', 'mdhoba', 'barda', 'khawya'], 'Derb Sultan, Hay Mohammadi, the whole of Casa is with me', 'Derb Sultan, Hay Mohammadi, tout Casa est avec moi', 'درب السلطان، الحي المحمدي، كازا كاملة معايا', 'hard'],
+  ['L\'medina 9dima, walakin l\'flow ___', ['jdid', '9dim', 'mrid', 'b3id'], 'The medina is old, but the flow is new', 'La médina est ancienne, mais le flow est neuf', 'المدينة قديمة، ولكن الفلو جديد', 'easy'],
+  ['Kol punchline ___, kat9tel l\'beat', ['k9artassa', 'kwarda', 'khobza', 'kmansa'], 'Every punchline is a bullet, it kills the beat', 'Chaque punchline est une balle, elle tue le beat', 'كل پانشلاين كرطاسة، كتقتل البيت', 'hard'],
+  ['Ghir rbe7t chwiya, w bdaw l\'3dyan ___', ['ytkellmo', 'ydahko', 'yn3so', 'yghenniw'], 'I won a little and the haters started talking', 'J’ai un peu gagné et les rageux se sont mis à parler', 'غير ربحت شوية وبداو العديان يتكلمو', 'medium'],
+  ['Ana w l\'beat b7al l\'7out w ___', ['l\'b7er', 'sma', 'l\'7jer', 'l\'3afia'], 'Me and the beat, like fish and the sea', 'Moi et le beat, comme le poisson et la mer', 'أنا والبيت بحال الحوت والبحر', 'hard'],
+];
+
+// Rap & Moroccan music culture quiz. [prompt t(), options [t()|string], answerIndex, difficulty, explanation?]
+export const quiz = [
+  [t('Which city is commonly shortened to "Casa"?', 'Quelle ville est souvent abrégée en « Casa » ?', 'شمن مدينة كيقولو ليها «كازا»؟'), ['Casablanca', 'Rabat', 'Tangier', 'Agadir'], 0, 'easy'],
+  [t('What is "Darija"?', 'Qu’est-ce que la « darija » ?', 'شنو هي «الدارجة»؟'), [t('Moroccan colloquial Arabic', 'L’arabe dialectal marocain', 'العربية المغربية اللي كنهضرو بيها'), t('A rap festival', 'Un festival de rap', 'مهرجان ديال الراب'), t('A drum rhythm', 'Un rythme de percussions', 'إيقاع ديال الطبل'), t('A dance style', 'Un style de danse', 'ستيل ديال الشطيح')], 0, 'easy'],
+  [t('Which Moroccan city hosts the famous Gnaoua World Music Festival?', 'Quelle ville marocaine accueille le célèbre Festival Gnaoua ?', 'فاين كيتدار مهرجان كناوة المشهور؟'), ['Essaouira', 'Fes', 'Oujda', 'Tetouan'], 0, 'easy'],
+  [t('Mawazine, one of Africa’s biggest music festivals, takes place in…', 'Mawazine, l’un des plus grands festivals d’Afrique, a lieu à…', 'موازين، واحد من أكبر المهرجانات فإفريقيا، كيتدار ف…'), ['Rabat', 'Marrakech', 'Casablanca', 'Agadir'], 0, 'medium'],
+  [t('L’Boulevard is a long-running urban and alternative music festival based in…', 'L’Boulevard est un festival historique de musiques urbaines basé à…', 'البولفار مهرجان قديم ديال الموسيقى الأوربان، كاين ف…'), ['Casablanca', 'Rabat', 'Fes', 'Safi'], 0, 'medium'],
+  [t('Shayfeen come from which city?', 'De quelle ville vient Shayfeen ?', 'شايفين من شمن مدينة؟'), ['Safi', 'Meknes', 'Tangier', 'Oujda'], 0, 'easy'],
+  [t('H-Kayne is a pioneering rap group from…', 'H-Kayne est un groupe pionnier originaire de…', 'H-Kayne مجموعة رائدة من…'), ['Meknes', 'Marrakech', 'Casablanca', 'Kenitra'], 0, 'medium'],
+  [t('Which group is known for fusing rap with traditional Moroccan music, from Marrakech?', 'Quel groupe de Marrakech mêle rap et musique traditionnelle marocaine ?', 'شمن مجموعة من مراكش كتخلط الراب مع الموسيقى التقليدية؟'), ['Fnaïre', 'H-Kayne', 'Shayfeen', 'Muslim'], 0, 'medium'],
+  [t('Which artist released the album "Caméléon" in 2022?', 'Quel artiste a sorti l’album « Caméléon » en 2022 ?', 'شكون خرج الألبوم «Caméléon» ف 2022؟'), ['ElGrandeToto', 'Don Bigg', 'Dizzy DROS', 'Muslim'], 0, 'easy'],
+  [t('"Mgharba Tal Moute" (2006) is an album by…', '« Mgharba Tal Moute » (2006) est un album de…', '«مغاربة تال الموت» (2006) ألبوم ديال…'), ['Don Bigg', 'Lartiste', 'Fnaïre', 'Manal'], 0, 'easy'],
+  [t('What does "Mgharba Tal Moute" roughly mean?', 'Que veut dire à peu près « Mgharba Tal Moute » ?', 'شنو معنى «مغاربة تال الموت»؟'), [t('Moroccans until death', 'Marocains jusqu’à la mort', 'مغاربة حتى للموت'), t('Moroccan streets', 'Les rues du Maroc', 'زناقي المغرب'), t('Children of Casa', 'Enfants de Casa', 'ولاد كازا'), t('The last word', 'Le dernier mot', 'الكلمة الأخيرة')], 0, 'medium'],
+  [t('Who are the two members of Shayfeen?', 'Qui sont les deux membres de Shayfeen ?', 'شكون هوما جوج ديال الأعضاء ديال شايفين؟'), ['Shobee & Small X', 'Muslim & Bigg', 'Toto & Dizzy', 'Manal & Lartiste'], 0, 'medium'],
+  [t('The French-Moroccan hit "Mafiosa" (2018) is by…', 'Le tube franco-marocain « Mafiosa » (2018) est de…', 'الهيت «Mafiosa» (2018) ديال…'), ['Lartiste', 'ElGrandeToto', 'Don Bigg', 'H-Kayne'], 0, 'easy'],
+  [t('Muslim is a rapper from which city?', 'Muslim est un rappeur de quelle ville ?', 'مسلم رابور من شمن مدينة؟'), ['Tangier', 'Agadir', 'Safi', 'Fes'], 0, 'medium'],
+  [t('In hip-hop, what is a "diss track"?', 'En hip-hop, qu’est-ce qu’un « diss track » ?', 'فالهيپ هوپ، شنو هو «الديس تراك»؟'), [t('A song attacking another artist', 'Un morceau qui attaque un autre artiste', 'تراك كيهاجم فنان آخر'), t('A love song', 'Une chanson d’amour', 'أغنية ديال الحب'), t('An instrumental', 'Un instrumental', 'أنستروموندال'), t('A remix', 'Un remix', 'ريميكس')], 0, 'easy'],
+  [t('What does BPM measure?', 'Que mesure le BPM ?', 'شنو كيقيس الـ BPM؟'), [t('Tempo (beats per minute)', 'Le tempo (battements par minute)', 'السرعة ديال البيت فالدقيقة'), t('Volume', 'Le volume', 'الصوت'), t('Number of verses', 'Le nombre de couplets', 'عدد الكوپليات'), t('Bass level', 'Le niveau des basses', 'قوة الباص')], 0, 'easy'],
+  [t('Which drum machine’s deep bass hits define the "808" sound in trap?', 'Quelle boîte à rythmes donne son nom au son « 808 » de la trap ?', 'شمن آلة كتعطي الصوت ديال «808» فالتراب؟'), ['Roland TR-808', 'Yamaha DX7', 'Akai MPC60', 'Korg M1'], 0, 'hard'],
+  [t('"Boom bap" refers to…', 'Le « boom bap » désigne…', '«البوم باپ» هو…'), [t('A classic hip-hop drum style (kick + snare)', 'Un style de batterie hip-hop classique (grosse caisse + caisse claire)', 'ستيل كلاسيكي ديال الطبول فالهيپ هوپ'), t('A Moroccan festival', 'Un festival marocain', 'مهرجان مغربي'), t('A dance move', 'Un pas de danse', 'حركة ديال الشطيح'), t('A type of microphone', 'Un type de micro', 'نوع ديال الميكرو')], 0, 'medium'],
+  [t('Which of these is NOT one of the four classic elements of hip-hop culture?', 'Lequel n’est PAS l’un des quatre éléments classiques du hip-hop ?', 'شمن وحدة ماشي من الأربعة ديال العناصر الكلاسيكية ديال الهيپ هوپ؟'), [t('Fashion design', 'Le stylisme', 'تصميم الأزياء'), t('MCing', 'Le MCing', 'الـ MCing'), t('DJing', 'Le DJing', 'الـ DJing'), t('Graffiti', 'Le graffiti', 'الگرافيتي')], 0, 'medium'],
+  [t('An improvised rap performed on the spot is called a…', 'Un rap improvisé sur le moment s’appelle un…', 'الراب اللي كيتدار فالبلاصة بلا تحضير سميتو…'), ['Freestyle', 'Hook', 'Outro', 'Sample'], 0, 'easy'],
+  [t('The catchy repeated part of a song is the…', 'La partie accrocheuse et répétée d’un morceau, c’est le…', 'الجزء اللي كيتعاود ويبقى فالراس سميتو…'), ['Hook', 'Bridge', 'Verse', 'Intro'], 0, 'easy'],
+  [t('Gnawa music is traditionally played with which three-string bass lute?', 'La musique gnawa se joue traditionnellement avec quel luth-basse à trois cordes ?', 'كناوة كيعزفو تقليدياً بشمن آلة بتلاتة ديال الخيوط؟'), ['Guembri', 'Oud', 'Kanun', 'Rebab'], 0, 'hard'],
+  [t('The metal castanets used in Gnawa music are called…', 'Les castagnettes métalliques de la musique gnawa s’appellent…', 'الصنوج الحديدية ديال كناوة كيتسماو…'), ['Qraqeb', 'Bendir', 'Darbuka', 'Ghaita'], 0, 'hard'],
+  [t('"Raï" music is most strongly associated with which Moroccan region?', 'Le raï est surtout associé à quelle région du Maroc ?', 'الراي مرتابط بزاف بشمن جهة فالمغرب؟'), [t('The Oriental (Oujda)', 'L’Oriental (Oujda)', 'الجهة الشرقية (وجدة)'), t('Souss', 'Le Souss', 'سوس'), t('The Rif coast', 'La côte du Rif', 'ساحل الريف'), t('Draa', 'Le Drâa', 'درعة')], 0, 'medium'],
+  [t('In Darija, "l7ouma" means…', 'En darija, « l7ouma » veut dire…', 'فالدارجة، «الحومة» كتعني…'), [t('The neighborhood', 'Le quartier', 'الحي'), t('The money', 'L’argent', 'الفلوس'), t('The microphone', 'Le micro', 'الميكرو'), t('The night', 'La nuit', 'الليل')], 0, 'easy'],
+  [t('A short project, longer than a single but shorter than an album, is an…', 'Un projet court, plus long qu’un single mais plus court qu’un album, c’est un…', 'مشروع قصير، كبر من سينگل وصغر من ألبوم، سميتو…'), ['EP', 'LP', 'OST', 'BPM'], 0, 'easy'],
+  [t('"Feat." on a tracklist means…', '« Feat. » sur une tracklist signifie…', '«Feat.» فالتراكليست كتعني…'), [t('A guest artist appears', 'Un artiste invité participe', 'فنان ضيف مشارك'), t('The track is a remix', 'C’est un remix', 'ريميكس'), t('The track is live', 'C’est en live', 'لايف'), t('The track is censored', 'C’est censuré', 'مسنسر')], 0, 'easy'],
+  [t('Which language mix is most typical of modern Moroccan rap lyrics?', 'Quel mélange de langues est typique du rap marocain moderne ?', 'شمن خليط ديال اللغات كيبان بزاف فالراب المغربي الجديد؟'), [t('Darija with French and English', 'Darija avec français et anglais', 'الدارجة مع الفرنسية والإنگليزية'), t('Only classical Arabic', 'Uniquement l’arabe classique', 'غير العربية الفصحى'), t('Only Spanish', 'Uniquement l’espagnol', 'غير السبليونية'), t('Latin', 'Le latin', 'اللاتينية')], 0, 'easy'],
+];
+
+export const challenges = (now = new Date()) => {
+  const day = 86400000;
+  return [
+    {
+      gameSlug: 'rap-iq', difficulty: 'hard', targetScore: 1500, bonusXp: 250,
+      title: t('Rap IQ: Hard Mode Week', 'Rap IQ : semaine hardcore', 'Rap IQ: سيمانة الهارد'),
+      description: t('Score 1,500+ on hard questions to earn 250 bonus XP.', 'Fais 1 500+ sur les questions difficiles pour gagner 250 XP bonus.', 'جيب 1500+ فالأسئلة الصعيبة وربح 250 XP بونوس.'),
+      startsAt: new Date(now.getTime() - day), endsAt: new Date(now.getTime() + 6 * day),
+    },
+    {
+      gameSlug: 'kmel-l-bar', difficulty: 'medium', targetScore: 1000, bonusXp: 150,
+      title: t('Bar for Bar', 'Rime pour rime', 'بار ببار'),
+      description: t('Finish the bars and reach 1,000 points.', 'Complète les rimes et atteins 1 000 points.', 'كمل البارات ووصل ل 1000 پوان.'),
+      startsAt: new Date(now.getTime() - day), endsAt: new Date(now.getTime() + 3 * day),
+    },
+    {
+      gameSlug: 'tlata-dyal-clues', difficulty: 'easy', targetScore: 800, bonusXp: 100,
+      title: t('Detective Weekend', 'Week-end détective', 'ويكاند ديال المحقق'),
+      description: t('Identify artists from clues. 800 points unlocks the bonus.', 'Identifie les artistes grâce aux indices. 800 points débloquent le bonus.', 'عرف الفنانين من الكلوز. 800 پوان كتحل البونوس.'),
+      startsAt: new Date(now.getTime() - 2 * day), endsAt: new Date(now.getTime() + 2 * day),
+    },
+  ];
+};

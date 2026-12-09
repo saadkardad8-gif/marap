@@ -1,0 +1,166 @@
+import { useEffect, useRef, useState } from 'react';
+import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
+import { AnimatePresence, motion } from 'framer-motion';
+import { Menu, X, Trophy, Globe, LogOut, User, Settings, Shield, ChevronDown, Flame, Instagram, Youtube, Music2, Twitter } from 'lucide-react';
+import { Logo, MoroccoStar } from './Brand.jsx';
+import { Avatar } from './ui.jsx';
+import { useAuth } from '../lib/auth.jsx';
+import { LANGS, useI18n } from '../lib/i18n.jsx';
+import { levelFromXp } from '../lib/progression.js';
+import { SOCIAL } from '../config.js';
+
+const links = [['/games', 'nav.games'], ['/daily', 'nav.daily'], ['/artists', 'nav.artists'], ['/leaderboard', 'nav.leaderboard'], ['/community', 'nav.community']];
+
+function LangSwitch({ compact = false }) {
+  const { lang, setLang } = useI18n();
+  return (
+    <div className="flex items-center gap-0.5 rounded-full border border-line bg-coal p-1" role="group" aria-label="Language">
+      {!compact && <Globe size={14} className="mx-1.5 text-mute" />}
+      {LANGS.map((l) => (
+        <button key={l.code} onClick={() => setLang(l.code)} aria-pressed={lang === l.code}
+          className={`rounded-full px-2.5 py-1 text-[11px] font-extrabold transition ${lang === l.code ? 'bg-blood text-white' : 'text-mute hover:text-white'}`}>{l.short}</button>
+      ))}
+    </div>
+  );
+}
+
+function UserMenu() {
+  const { user, logout, isAdmin } = useAuth();
+  const { t } = useI18n();
+  const [open, setOpen] = useState(false);
+  const ref = useRef(null);
+  const nav = useNavigate();
+  useEffect(() => {
+    const close = (e) => !ref.current?.contains(e.target) && setOpen(false);
+    document.addEventListener('mousedown', close);
+    return () => document.removeEventListener('mousedown', close);
+  }, []);
+  const item = 'flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-sm font-semibold hover:bg-white/5';
+  return (
+    <div className="relative" ref={ref}>
+      <button onClick={() => setOpen((o) => !o)} className="flex items-center gap-2 rounded-full border border-line bg-coal py-1 pe-3 ps-1 hover:border-blood/60" aria-expanded={open} aria-haspopup="menu">
+        <Avatar user={user} size={30} />
+        <span className="hidden text-left leading-tight sm:block">
+          <span className="block text-xs font-extrabold">{user.username}</span>
+          <span className="block text-[10px] font-bold text-gold">{t('common.level')} {levelFromXp(user.xp)} · {user.xp} XP</span>
+        </span>
+        <ChevronDown size={14} className="text-mute" />
+      </button>
+      <AnimatePresence>
+        {open && (
+          <motion.div role="menu" initial={{ opacity: 0, y: -6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6 }} className="card absolute end-0 top-12 z-50 w-56 p-2" onClick={() => setOpen(false)}>
+            <Link to={`/u/${user.username}`} className={item}><User size={15} />{t('nav.profile')}</Link>
+            <Link to="/settings" className={item}><Settings size={15} />{t('nav.settings')}</Link>
+            {isAdmin && <Link to="/admin" className={`${item} text-gold`}><Shield size={15} />{t('nav.admin')}</Link>}
+            <button className={`${item} text-red-300`} onClick={() => { logout(); nav('/'); }}><LogOut size={15} />{t('nav.logout')}</button>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </div>
+  );
+}
+
+function Navbar() {
+  const { user, ready } = useAuth();
+  const { t } = useI18n();
+  const [open, setOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
+  const loc = useLocation();
+  useEffect(() => { setOpen(false); }, [loc.pathname]);
+  useEffect(() => {
+    const on = () => setScrolled(window.scrollY > 12);
+    on(); window.addEventListener('scroll', on, { passive: true });
+    return () => window.removeEventListener('scroll', on);
+  }, []);
+  const linkCls = ({ isActive }) => `relative rounded-full px-3.5 py-2 text-sm font-bold transition ${isActive ? 'text-white' : 'text-mute hover:text-white'}`;
+  return (
+    <header className={`sticky top-0 z-40 transition ${scrolled ? 'border-b border-white/5 bg-ink/80 backdrop-blur-xl' : 'bg-transparent'}`}>
+      <nav className="mx-auto flex h-16 max-w-7xl items-center gap-4 px-4 sm:px-6">
+        <Link to="/" className="me-2 pt-2" aria-label="MARAP home"><Logo /></Link>
+        <div className="hidden items-center lg:flex">
+          {links.map(([to, key]) => (
+            <NavLink key={to} to={to} className={linkCls}>
+              {({ isActive }) => (<>{t(key)}{to === '/daily' && <span className="absolute end-1.5 top-1.5 size-1.5 rounded-full bg-gold" />}{isActive && <motion.span layoutId="nav-pill" className="absolute inset-0 -z-10 rounded-full bg-white/[.07]" />}</>)}
+            </NavLink>
+          ))}
+        </div>
+        <div className="ms-auto flex items-center gap-2">
+          <Link to="/leaderboard" className="hidden flex-col items-center px-2 text-[9px] font-extrabold uppercase tracking-wider text-gold md:flex"><Trophy size={18} />{t('nav.leaderboard')}</Link>
+          <div className="hidden md:block"><LangSwitch compact /></div>
+          {!ready ? <span className="h-9 w-24 animate-pulse rounded-full bg-white/5" /> : user ? <UserMenu /> : (
+            <>
+              <Link to="/login" className="btn btn-ghost btn-sm hidden sm:inline-flex">{t('nav.login')}</Link>
+              <Link to="/register" className="btn btn-primary btn-sm">{t('nav.register')}</Link>
+            </>
+          )}
+          <button className="rounded-full p-2 hover:bg-white/10 lg:hidden" onClick={() => setOpen((o) => !o)} aria-label={t('nav.menu')} aria-expanded={open}>{open ? <X /> : <Menu />}</button>
+        </div>
+      </nav>
+      <AnimatePresence>
+        {open && (
+          <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }} className="overflow-hidden border-b border-white/5 bg-ink/95 backdrop-blur-xl lg:hidden">
+            <div className="mx-auto flex max-w-7xl flex-col gap-1 px-4 py-4">
+              {links.map(([to, key], i) => (
+                <motion.div key={to} initial={{ x: -20, opacity: 0 }} animate={{ x: 0, opacity: 1 }} transition={{ delay: i * 0.04 }}>
+                  <NavLink to={to} className={({ isActive }) => `display block rounded-xl px-3 py-2 text-3xl ${isActive ? 'text-neon' : ''}`}>{t(key)}</NavLink>
+                </motion.div>
+              ))}
+              <div className="mt-3 flex items-center justify-between">
+                <LangSwitch />
+                {!user && <Link to="/login" className="btn btn-ghost btn-sm">{t('nav.login')}</Link>}
+              </div>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </header>
+  );
+}
+
+const socialIcon = { Instagram, YouTube: Youtube, TikTok: Music2, X: Twitter };
+
+function Footer() {
+  const { t } = useI18n();
+  const col = 'mb-3 text-xs font-extrabold uppercase tracking-widest text-mute';
+  const a = 'block py-1 text-sm font-semibold text-white/80 hover:text-neon';
+  return (
+    <footer className="relative mt-24 overflow-hidden border-t border-white/5 bg-coal/70">
+      <MoroccoStar className="pointer-events-none absolute -end-20 -top-24 w-96 opacity-[.07]" color="#e11d2e" width={2} />
+      <div className="mx-auto grid max-w-7xl gap-10 px-4 py-14 sm:px-6 md:grid-cols-[1.4fr_1fr_1fr_1fr]">
+        <div>
+          <Logo size="lg" />
+          <p className="mt-4 max-w-xs text-sm text-mute">{t('footer.tag')}</p>
+          <div className="mt-5 flex gap-2">
+            {SOCIAL.map((s) => { const I = socialIcon[s.name]; return (
+              <a key={s.name} href={s.href} target="_blank" rel="noopener noreferrer" aria-label={s.name} className="grid size-10 place-items-center rounded-full border border-line bg-panel transition hover:border-blood hover:text-neon"><I size={17} /></a>
+            ); })}
+          </div>
+        </div>
+        <div><p className={col}>{t('footer.play')}</p>
+          <Link to="/games" className={a}>{t('nav.games')}</Link><Link to="/daily" className={a}>{t('nav.daily')}</Link><Link to="/leaderboard" className={a}>{t('nav.leaderboard')}</Link></div>
+        <div><p className={col}>{t('footer.explore')}</p>
+          <Link to="/artists" className={a}>{t('nav.artists')}</Link><Link to="/community" className={a}>{t('nav.community')}</Link><Link to="/register" className={a}>{t('nav.register')}</Link></div>
+        <div><p className={col}>{t('settings.language')}</p><LangSwitch /></div>
+      </div>
+      <div className="border-t border-white/5">
+        <div className="mx-auto flex max-w-7xl flex-col gap-2 px-4 py-6 text-xs text-mute sm:px-6 md:flex-row md:justify-between">
+          <span>© {new Date().getFullYear()} MARAP · {t('footer.rights')}</span>
+          <span className="flex items-center gap-1.5"><Flame size={12} className="text-neon" />{t('footer.disclaimer')}</span>
+        </div>
+      </div>
+    </footer>
+  );
+}
+
+export default function Layout() {
+  const { pathname } = useLocation();
+  useEffect(() => { window.scrollTo(0, 0); }, [pathname]);
+  return (
+    <div className="flex min-h-screen flex-col">
+      <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-[80] focus:rounded-full focus:bg-blood focus:px-4 focus:py-2">Skip to content</a>
+      <Navbar />
+      <main id="main" className="flex-1"><Outlet /></main>
+      <Footer />
+    </div>
+  );
+}
