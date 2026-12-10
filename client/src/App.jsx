@@ -5,6 +5,7 @@ import Layout from './components/Layout.jsx';
 import Home from './pages/Home.jsx';
 import { PageLoader } from './components/ui.jsx';
 import { GuestOnly, RequireAuth } from './components/Guards.jsx';
+import { AppUpdates } from './components/AppInstall.jsx';
 
 const Games = lazy(() => import('./pages/Games.jsx'));
 const Play = lazy(() => import('./pages/Play.jsx'));
@@ -21,6 +22,7 @@ const Admin = lazy(() => import('./pages/admin/Admin.jsx'));
 export default function App() {
   return (
     <Suspense fallback={<PageLoader />}>
+      <AppUpdates />
       <Routes>
         <Route path="/admin/*" element={STATIC ? <Navigate to="/" replace /> : <RequireAuth admin><Admin /></RequireAuth>} />
         <Route element={<Layout />}>

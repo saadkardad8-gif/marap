@@ -4,6 +4,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { Menu, X, Trophy, Globe, LogOut, User, Settings, Shield, ChevronDown, Flame, Instagram, Youtube, Music2, Twitter } from 'lucide-react';
 import { Logo, MoroccoStar } from './Brand.jsx';
 import { Avatar } from './ui.jsx';
+import { InstallButton } from './AppInstall.jsx';
 import { useAuth } from '../lib/auth.jsx';
 import { LANGS, useI18n } from '../lib/i18n.jsx';
 import { levelFromXp } from '../lib/progression.js';
@@ -76,7 +77,7 @@ function Navbar() {
   }, []);
   const linkCls = ({ isActive }) => `relative rounded-full px-3.5 py-2 text-sm font-bold transition ${isActive ? 'text-white' : 'text-mute hover:text-white'}`;
   return (
-    <header className={`sticky top-0 z-40 transition ${scrolled ? 'border-b border-white/5 bg-ink/80 backdrop-blur-xl' : 'bg-transparent'}`}>
+    <header className={`sticky top-0 z-40 pt-[env(safe-area-inset-top)] transition ${scrolled ? 'border-b border-white/5 bg-ink/80 backdrop-blur-xl' : 'bg-transparent'}`}>
       <nav className="mx-auto flex h-16 max-w-7xl items-center gap-4 px-4 sm:px-6">
         <Link to="/" className="me-2 pt-2" aria-label="MARAP home"><Logo /></Link>
         <div className="hidden items-center lg:flex">
@@ -88,6 +89,7 @@ function Navbar() {
         </div>
         <div className="ms-auto flex items-center gap-2">
           {!STATIC && <Link to="/leaderboard" className="hidden flex-col items-center px-2 text-[9px] font-extrabold uppercase tracking-wider text-gold md:flex"><Trophy size={18} />{t('nav.leaderboard')}</Link>}
+          <InstallButton className="hidden sm:inline-flex" />
           <div className="hidden md:block"><LangSwitch compact /></div>
           {!ready ? <span className="h-9 w-24 animate-pulse rounded-full bg-white/5" /> : user ? <UserMenu /> : (
             <>
@@ -107,6 +109,7 @@ function Navbar() {
                   <NavLink to={to} className={({ isActive }) => `display block rounded-xl px-3 py-2 text-3xl ${isActive ? 'text-neon' : ''}`}>{t(key)}</NavLink>
                 </motion.div>
               ))}
+              <InstallButton full className="mt-3" />
               <div className="mt-3 flex items-center justify-between">
                 <LangSwitch />
                 {!user && <Link to="/login" className="btn btn-ghost btn-sm">{t('nav.login')}</Link>}

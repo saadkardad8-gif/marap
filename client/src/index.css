@@ -29,7 +29,9 @@
 @keyframes shake { 10%, 90% { transform: translateX(-2px); } 20%, 80% { transform: translateX(4px); } 30%, 50%, 70% { transform: translateX(-8px); } 40%, 60% { transform: translateX(8px); } }
 
 html { background: var(--color-ink); color-scheme: dark; scroll-behavior: smooth; overflow-x: clip; }
-body { overflow-x: clip; }
+body { overflow-x: clip; padding-bottom: env(safe-area-inset-bottom); }
+/* Installed app: no rubber-band overscroll or tap highlight, feels native */
+@media (display-mode: standalone) { html, body { overscroll-behavior-y: none; } * { -webkit-tap-highlight-color: transparent; } }
 body {
   font-family: var(--font-body);
   background:
