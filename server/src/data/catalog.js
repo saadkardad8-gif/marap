@@ -136,7 +136,19 @@ export const games = [
     description: t('Rank the scene from S to D, then share your list as an image.', 'Classe la scène de S à D, puis partage ta liste en image.', 'رتّب السين من S ل D، ومن بعد بارطاجي الليستة ديالك كتصويرة.'),
     tags: [tag('Rank', 'Classe', 'رتّب'), tag('Share', 'Partage', 'بارطاجي')],
   },
+  {
+    slug: 'album-battle', category: 'battles', path: '/album-battle', badge: 'GOAT', covers: ['lartiste', 'muslim'], type: 'battle', icon: 'Disc3', accent: '#ffcc00', order: 2, featured: true, questionsPerRound: 7, timePerQuestion: 60,
+    title: t('Album Battle', 'Album Battle', 'باطل ديال الألبومات'),
+    description: t('Real albums head to head, 15 seconds of their biggest track each. One GOAT. You decide.', 'De vrais albums en face à face, 15 secondes de leur plus gros titre. Un seul GOAT. C’est toi qui décides.', 'ألبومات حقيقية وجه لوجه، 15 ثانية من أكبر تراك فكل واحد. GOAT واحد. نتا اللي كتقرر.'),
+    tags: [tag('Albums', 'Albums', 'ألبومات'), tag('GOAT', 'GOAT', 'GOAT')],
+  },
   // ---- Picture games ----
+  {
+    slug: 'zoom-pochette', category: 'pictures', path: '/music/zoom', badge: '🔍', covers: ['dizzy-dros'], type: 'arcade', icon: 'Search', accent: '#38bdf8', order: 4, featured: false, questionsPerRound: 8, timePerQuestion: 15,
+    title: t('Cover Zoom', 'Zoom pochette', 'زوم على الپوشيط'),
+    description: t('An album cover, zoomed way in. Name it before it opens up.', 'Une pochette d’album zoomée à fond. Trouve-la avant qu’elle se dévoile.', 'پوشيط ديال ألبوم مزوّمة بزاف. عرفها قبل ما تبان كاملة.'),
+    tags: [tag('Covers', 'Pochettes', 'پوشيطات'), tag('Zoom', 'Zoom', 'زوم')],
+  },
   {
     slug: 'mystery-mc', category: 'pictures', path: '/mystery', badge: '?', covers: ['elgrandetoto'], type: 'mystery', icon: 'Ghost', accent: '#a855f7', order: 3, featured: true, questionsPerRound: 8, timePerQuestion: 60,
     title: t('Mystery MC', 'Mystery MC', 'Mystery MC'),
@@ -144,13 +156,25 @@ export const games = [
     tags: [tag('Daily', 'Quotidien', 'كل نهار'), tag('8 guesses', '8 essais', '8 محاولات')],
   },
   {
-    slug: 'shkoun-hada', category: 'pictures', covers: ['muslim', 'don-bigg'], badge: '?', type: 'guess-rapper', icon: 'ScanFace', accent: '#e11d2e', order: 4, featured: true, questionsPerRound: 8, timePerQuestion: 15,
+    slug: 'shkoun-hada', category: 'pictures', covers: ['muslim', 'don-bigg'], badge: '?', type: 'guess-rapper', icon: 'ScanFace', accent: '#e11d2e', order: 4, featured: false, questionsPerRound: 8, timePerQuestion: 15,
     title: t('Shkoun Hada?', 'Shkoun Hada ?', 'شكون هادا؟'),
     description: t('A profile card, four names. Who is it?', 'Une fiche, quatre noms. C’est qui ?', 'بطاقة وربعة ديال الأسماء. شكون هو؟'),
   },
   // ---- Quizzes ----
   {
-    slug: 'kmel-l-bar', category: 'quizzes', covers: ['dizzy-dros'], type: 'complete-lyrics', icon: 'PenLine', accent: '#22c55e', order: 5, featured: true, questionsPerRound: 8, timePerQuestion: 15,
+    slug: 'blind-test', category: 'quizzes', path: '/music/blind', badge: '♪', covers: ['elgrandetoto', 'lartiste'], type: 'arcade', icon: 'Headphones', accent: '#ffcc00', order: 5, featured: true, questionsPerRound: 8, timePerQuestion: 20,
+    title: t('Blind Test', 'Blind test', 'بلايند تيست'),
+    description: t('Fifteen seconds of a real track. Name the artist, or the title.', 'Quinze secondes d’un vrai son. Trouve l’artiste, ou le titre.', 'خمستاش ثانية من تراك حقيقي. لقا الفنان، ولا العنوان.'),
+    tags: [tag('Listen', 'Écoute', 'سمع'), tag('15 s', '15 s', '15 ث')],
+  },
+  {
+    slug: 'qui-l-a-sorti', category: 'quizzes', path: '/music/released', badge: '?', covers: ['don-bigg'], type: 'arcade', icon: 'Disc3', accent: '#e11d2e', order: 6, featured: false, questionsPerRound: 8, timePerQuestion: 15,
+    title: t('Who Released It?', 'Qui l’a sorti ?', 'شكون خرجو؟'),
+    description: t('A real cover, its title and year. Which artist dropped it?', 'Une vraie pochette, son titre et son année. Quel artiste l’a sortie ?', 'پوشيط حقيقية، العنوان والعام ديالها. شمن فنان خرجها؟'),
+    tags: [tag('Covers', 'Pochettes', 'پوشيطات'), tag('Quiz', 'Quiz', 'كويز')],
+  },
+  {
+    slug: 'kmel-l-bar', category: 'quizzes', covers: ['dizzy-dros'], type: 'complete-lyrics', icon: 'PenLine', accent: '#22c55e', order: 5, featured: false, questionsPerRound: 8, timePerQuestion: 15,
     title: t('Finish the Bar', 'Complète la rime', 'كمّل البار'),
     description: t('Original Darija bars with a missing word. Find the punch.', 'Des rimes originales en darija avec un mot manquant.', 'بارات أصلية بالدارجة ناقصاها كلمة. لقا البانش.'),
   },

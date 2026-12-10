@@ -1,5 +1,5 @@
 // Rapper Battle: an 8-artist knockout bracket. The player picks a winner in each duel until one champion is left.
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Crown, Headphones, MapPin, Pause, Play, Trophy } from 'lucide-react';
@@ -11,8 +11,52 @@ import { ArtistArt } from '../../components/ui.jsx';
 import { GameHeader, ResultCard, useRecordResult } from '../../components/GameKit.jsx';
 
 const CHAMPS_KEY = 'marap_battle_champions';
-const ROUND_KEYS = ['battle.quarter', 'battle.semi', 'battle.final'];
+const H2H_KEY = 'marap_battle_h2h';
+const AUTO_KEY = 'marap_battle_auto';
+const ROUND_NAMES = { 8: 'battle.quarter', 4: 'battle.semi', 2: 'battle.final' }; // by number of rappers left
 const readChamps = () => { try { return JSON.parse(localStorage.getItem(CHAMPS_KEY)) || {}; } catch { return {}; } };
+const readH2H = () => { try { return JSON.parse(localStorage.getItem(H2H_KEY)) || {}; } catch { return {}; } };
+
+/** The whole tournament at a glance: entrants per round, winners in yellow, the live duel outlined. */
+function Bracket({ bracket, totalRounds, duel, champion }) {
+  const { t } = useI18n();
+  const cols = [...bracket];
+  while (cols.length < totalRounds) cols.push({ list: Array(cols[cols.length - 1].list.length / 2).fill(null), winners: [] });
+  return (
+    <div className="card mx-auto mt-10 max-w-5xl overflow-x-auto p-4 sm:p-6">
+      <div className="flex min-w-[36rem] items-stretch gap-3">
+        {cols.map((col, r) => (
+          <div key={r} className="flex flex-1 flex-col">
+            <p className="mb-2 text-center text-[10px] font-extrabold uppercase tracking-widest text-mute">{t(ROUND_NAMES[col.list.length])}</p>
+            <div className="flex flex-1 flex-col justify-around gap-2">
+              {Array.from({ length: col.list.length / 2 }, (_, d) => {
+                const live = r === bracket.length - 1 && d === duel && !champion;
+                return (
+                  <div key={d} className={`space-y-1 rounded-xl border p-1.5 ${live ? 'border-blood shadow-[0_0_20px_-6px_rgba(255,204,0,.7)]' : 'border-white/5'}`}>
+                    {[col.list[d * 2], col.list[d * 2 + 1]].map((x, k) => {
+                      const won = x && col.winners.includes(x);
+                      const out = x && !won && col.winners.length > d && !live && r < bracket.length;
+                      return (
+                        <div key={k} className={`flex items-center gap-2 rounded-lg px-1.5 py-1 text-xs font-bold ${won ? 'bg-blood/15 text-blood' : out ? 'text-mute line-through opacity-50' : 'text-white/85'}`}>
+                          {x ? <><span className="size-6 shrink-0 overflow-hidden rounded-md"><ArtistArt artist={x} fade={false} /></span><span className="truncate">{x.name}</span></> : <span className="ps-1 text-mute">—</span>}
+                        </div>
+                      );
+                    })}
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        ))}
+        <div className="flex w-28 shrink-0 flex-col items-center justify-center rounded-xl border border-gold/30 bg-gold/5 p-2 text-center">
+          <Crown className="text-gold" size={22} />
+          <p className="mt-1 text-[10px] font-extrabold uppercase tracking-widest text-mute">{t('battle.champion')}</p>
+          {champion ? <p className="display mt-1 text-xl leading-none text-gold">{champion.name}</p> : <p className="mt-1 text-mute">?</p>}
+        </div>
+      </div>
+    </div>
+  );
+}
 
 /** Play/stop button for one artist's 15-second extract, with a progress ring and the track title. */
 function ClipButton({ track, isPlaying, progress, onToggle }) {
@@ -69,6 +113,7 @@ export default function Battle() {
   const game = games.find((g) => g.slug === 'rapper-battle');
   useDocumentMeta(tx(game.title), tx(game.description));
   const { record, reset } = useRecordResult();
+  const [size, setSize] = useState(8); // 8 rappers (quarters) or 4 (semis, quick battle)
   const [rounds, setRounds] = useState(() => [shuffle(artists).slice(0, 8)]); // each entry: the artists still in, in bracket order
   const [winners, setWinners] = useState([]);
   const [duel, setDuel] = useState(0);
@@ -76,6 +121,7 @@ export default function Battle() {
   const [champion, setChampion] = useState(null);
   const [saved, setSaved] = useState(null);
   const [champs, setChamps] = useState(readChamps);
+  const [h2h, setH2h] = useState(readH2H);
 
   const current = rounds[rounds.length - 1];
   const pair = [current[duel * 2], current[duel * 2 + 1]];
@@ -98,11 +144,28 @@ export default function Battle() {
   const playBoth = () => play(a.slug, tracks[a.slug]?.preview, () => play(b.slug, tracks[b.slug]?.preview));
   const bothReady = tracks[a?.slug] && tracks[b?.slug];
 
+  // Auto-listen: once the player has interacted (browsers block sound before that),
+  // every new duel plays 15 s of each rapper back to back.
+  const [auto, setAuto] = useState(() => localStorage.getItem(AUTO_KEY) !== '0');
+  const engaged = useRef(false);
+  const toggleAuto = () => setAuto((v) => { localStorage.setItem(AUTO_KEY, v ? '0' : '1'); if (v) stop(); return !v; });
+  useEffect(() => {
+    if (auto && engaged.current && bothReady && picked === null && !champion) playBoth();
+  }, [bothReady, duel, rounds.length]); // eslint-disable-line react-hooks/exhaustive-deps
+
   const pick = useCallback((i) => {
     if (picked !== null) return;
+    engaged.current = true;
     stop();
     setPicked(i);
     const win = pair[i];
+    const lose = pair[1 - i];
+    // Head-to-head record across all battles, kept on this device.
+    const h = readH2H();
+    h[win.slug] = { w: (h[win.slug]?.w || 0) + 1, l: h[win.slug]?.l || 0 };
+    h[lose.slug] = { w: h[lose.slug]?.w || 0, l: (h[lose.slug]?.l || 0) + 1 };
+    localStorage.setItem(H2H_KEY, JSON.stringify(h));
+    setH2h(h);
     setTimeout(async () => {
       const w = [...winners, win];
       setPicked(null);
@@ -112,17 +175,39 @@ export default function Battle() {
         const next = { ...readChamps(), [win.slug]: (readChamps()[win.slug] || 0) + 1 };
         localStorage.setItem(CHAMPS_KEY, JSON.stringify(next));
         setChamps(next);
+        if (tracks[win.slug]) play(win.slug, tracks[win.slug].preview); // the champion's anthem
         setSaved(await record({ gameSlug: 'rapper-battle', score: 0, correct: 0, total: 0, xp: 25 }));
         return;
       }
       setRounds([...rounds, w]); setWinners([]); setDuel(0);
     }, 900);
-  }, [picked, pair, winners, duel, totalDuels, rounds, record, stop]);
+  }, [picked, pair, winners, duel, totalDuels, rounds, record, stop, play, tracks]);
 
   const restart = () => {
-    reset(); setSaved(null); setChampion(null); setWinners([]); setDuel(0);
-    setRounds([shuffle(artists).slice(0, 8)]);
+    stop(); reset(); setSaved(null); setChampion(null); setWinners([]); setDuel(0);
+    setRounds([shuffle(artists).slice(0, size)]);
   };
+  const changeSize = (n) => { if (n === size) return; setSize(n); stop(); setWinners([]); setDuel(0); setRounds([shuffle(artists).slice(0, n)]); };
+
+  // Keyboard: ← / 1 picks the left rapper, → / 2 the right one, Space plays both extracts.
+  useEffect(() => {
+    if (champion) return undefined;
+    const onKey = (e) => {
+      if (e.target.closest?.('input, textarea')) return;
+      const rtl = document.documentElement.dir === 'rtl';
+      if (e.key === '1' || e.key === (rtl ? 'ArrowRight' : 'ArrowLeft')) pick(0);
+      else if (e.key === '2' || e.key === (rtl ? 'ArrowLeft' : 'ArrowRight')) pick(1);
+      else if (e.key === ' ') { e.preventDefault(); engaged.current = true; if (playing) stop(); else if (bothReady) playBoth(); }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  });
+
+  // Bracket columns: each round's entrants, with this round's winners so far.
+  const bracket = rounds.map((list, r) => ({ list, winners: r < rounds.length - 1 ? rounds[r + 1] : winners }));
+  const totalRounds = Math.log2(size);
+  const ranking = Object.entries(h2h).map(([slug, v]) => ({ artist: artists.find((x) => x.slug === slug), ...v, pct: v.w / Math.max(1, v.w + v.l) }))
+    .filter((x) => x.artist && x.w + x.l >= 2).sort((x, y) => y.pct - x.pct || y.w - x.w).slice(0, 6);
 
   const topChamps = Object.entries(champs).sort((a, b) => b[1] - a[1]).slice(0, 3)
     .map(([slug, n]) => ({ artist: artists.find((a) => a.slug === slug), n })).filter((x) => x.artist);
@@ -131,16 +216,24 @@ export default function Battle() {
     <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
       <GameHeader title={tx(game.title)} sub={tx(game.description)} accent={game.accent}
         right={!champion && (
-          <div className="flex items-center gap-2">
-            {ROUND_KEYS.map((k, i) => (
-              <span key={k} className={`rounded-full border px-3 py-1.5 text-xs font-extrabold uppercase ${i === rounds.length - 1 ? 'border-blood bg-blood text-ink' : i < rounds.length - 1 ? 'border-white/20 text-white/60' : 'border-line text-mute'}`}>{t(k)}</span>
-            ))}
+          <div className="flex flex-wrap items-center gap-2">
+            {/* Format: 8 rappers (from the quarter-finals) or a quick 4-rapper battle */}
+            <div className="flex rounded-full border border-line bg-panel p-1" role="radiogroup" aria-label={t('battle.format')}>
+              {[8, 4].map((n) => (
+                <button key={n} role="radio" aria-checked={size === n} onClick={() => changeSize(n)}
+                  className={`rounded-full px-3 py-1.5 text-xs font-extrabold uppercase ${size === n ? 'bg-blood text-ink' : 'text-mute hover:text-white'}`}>{t('battle.size', { n })}</button>
+              ))}
+            </div>
+            <button onClick={toggleAuto} aria-pressed={auto}
+              className={`flex items-center gap-1.5 rounded-full border px-3 py-2 text-xs font-extrabold uppercase ${auto ? 'border-blood/60 text-blood' : 'border-line text-mute'}`}>
+              <Headphones size={14} />{t(auto ? 'battle.autoOn' : 'battle.autoOff')}
+            </button>
           </div>
         )} />
 
       {!champion ? (
         <>
-          <p className="mb-5 text-center text-sm font-extrabold uppercase tracking-widest text-mute">{t(ROUND_KEYS[rounds.length - 1])} · {t('battle.duel', { i: duel + 1, n: totalDuels })}</p>
+          <p className="mb-5 text-center text-sm font-extrabold uppercase tracking-widest text-mute">{t(ROUND_NAMES[current.length])} · {t('battle.duel', { i: duel + 1, n: totalDuels })}</p>
           <AnimatePresence mode="wait">
             <motion.div key={`${rounds.length}-${duel}`} exit={{ opacity: 0, scale: .97 }} className="relative mx-auto grid max-w-3xl grid-cols-2 gap-3 sm:gap-6">
               {pair.map((artist, i) => (
@@ -153,10 +246,10 @@ export default function Battle() {
             </motion.div>
           </AnimatePresence>
           <div className="mt-6 flex flex-col items-center gap-3">
-            <button onClick={playing ? stop : playBoth} disabled={!bothReady && !playing} className="btn btn-primary">
+            <button onClick={() => { engaged.current = true; if (playing) stop(); else playBoth(); }} disabled={!bothReady && !playing} className="btn btn-primary">
               {playing ? <><Pause size={16} fill="currentColor" />{t('battle.stopClip')}</> : <><Headphones size={18} />{t('battle.listenBoth', { n: CLIP_SECONDS })}</>}
             </button>
-            <p className="text-center text-sm text-mute">{t('battle.hint')}</p>
+            <p className="text-center text-sm text-mute">{t('battle.hint')} <span className="hidden sm:inline">· {t('battle.keys')}</span></p>
             <p className="text-center text-[11px] text-mute/80">
               {t('battle.credit')} <a href="https://www.deezer.com" target="_blank" rel="noopener noreferrer" className="font-bold underline hover:text-white">Deezer</a>
               {[a, b].map((x) => tracks[x?.slug]?.link && <span key={x.slug}> · <a href={tracks[x.slug].link} target="_blank" rel="noopener noreferrer" className="underline hover:text-white">{x.name}</a></span>)}
@@ -172,6 +265,27 @@ export default function Battle() {
           </div>
           <Link to={`/artists/${champion.slug}`} className="mt-4 inline-block text-sm font-bold text-gold hover:underline">{t('battle.seeArtist')} →</Link>
         </ResultCard>
+      )}
+
+      <Bracket bracket={bracket} totalRounds={totalRounds} duel={duel} champion={champion} />
+
+      {ranking.length > 0 && (
+        <section className="mx-auto mt-12 max-w-3xl">
+          <h2 className="display text-3xl">{t('battle.yourRanking')}</h2>
+          <p className="text-sm text-mute">{t('battle.yourRankingSub')}</p>
+          <ol className="mt-4 space-y-2">
+            {ranking.map((r, i) => (
+              <li key={r.artist.slug} className="card flex items-center gap-3 p-2.5">
+                <span className="display w-7 text-center text-2xl text-blood">{i + 1}</span>
+                <span className="size-10 shrink-0 overflow-hidden rounded-lg"><ArtistArt artist={r.artist} fade={false} /></span>
+                <span className="min-w-0 flex-1 truncate font-extrabold">{r.artist.name}</span>
+                <span className="hidden text-xs text-mute sm:inline">{t('battle.record', { w: r.w, l: r.l })}</span>
+                <span className="w-28"><span className="block h-2 overflow-hidden rounded-full bg-white/10"><span className="block h-full rounded-full bg-blood" style={{ width: `${Math.round(r.pct * 100)}%` }} /></span></span>
+                <span className="w-11 text-end text-sm font-extrabold tabular-nums">{Math.round(r.pct * 100)}%</span>
+              </li>
+            ))}
+          </ol>
+        </section>
       )}
 
       {topChamps.length > 0 && (

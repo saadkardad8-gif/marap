@@ -22,6 +22,8 @@ const Battle = lazy(() => import('./pages/games/Battle.jsx'));
 const TierList = lazy(() => import('./pages/games/TierList.jsx'));
 const Mystery = lazy(() => import('./pages/games/Mystery.jsx'));
 const Arcade = lazy(() => import('./pages/games/Arcade.jsx'));
+const MusicQuiz = lazy(() => import('./pages/games/MusicQuiz.jsx'));
+const AlbumBattle = lazy(() => import('./pages/games/AlbumBattle.jsx'));
 
 export default function App() {
   return (
@@ -39,6 +41,8 @@ export default function App() {
           <Route path="tier-list" element={<TierList />} />
           <Route path="mystery" element={<Mystery />} />
           <Route path="arcade/:mode" element={<Arcade />} />
+          <Route path="music/:mode" element={<MusicQuiz />} />
+          <Route path="album-battle" element={<AlbumBattle />} />
           <Route path="artists" element={<Artists />} />
           <Route path="artists/:slug" element={<ArtistDetail />} />
           <Route path="leaderboard" element={STATIC ? <Navigate to="/" replace /> : <Leaderboard />} />
