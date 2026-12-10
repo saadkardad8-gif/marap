@@ -19,7 +19,7 @@ export default function Moderation() {
     <>
       <PageTitle title="Moderation" sub="Community posts. Hidden posts disappear from the public wall." />
       <div className="mb-4 flex flex-wrap gap-2">
-        {['reported', 'hidden', 'all'].map((f) => <button key={f} onClick={() => { setFilter(f); setPage(1); }} className={`rounded-full border px-4 py-2 text-sm font-bold capitalize ${filter === f ? 'border-blood bg-blood text-white' : 'border-line bg-panel text-mute'}`}>{f}</button>)}
+        {['reported', 'hidden', 'all'].map((f) => <button key={f} onClick={() => { setFilter(f); setPage(1); }} className={`rounded-full border px-4 py-2 text-sm font-bold capitalize ${filter === f ? 'border-blood bg-blood text-ink' : 'border-line bg-panel text-mute'}`}>{f}</button>)}
         <div className="relative min-w-60 flex-1"><Search size={16} className="absolute start-3 top-1/2 -translate-y-1/2 text-mute" /><input className="input !ps-9" placeholder="Search post text" value={q} onChange={(e) => { setQ(e.target.value); setPage(1); }} /></div>
       </div>
       {error && <ErrorState error={error} onRetry={reload} />}

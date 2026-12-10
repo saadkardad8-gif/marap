@@ -49,7 +49,7 @@ export function SectionHeader({ index, title, sub, right }) {
   return (
     <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
       <div className="flex items-end gap-3">
-        {index && <span className="mb-1.5 font-display text-sm italic text-neon">{index}</span>}
+        {index && <span className="mb-1.5 font-display text-sm italic text-blood">{index}</span>}
         <div>
           <h2 className="display text-4xl sm:text-5xl">{title}</h2>
           {sub && <p className="mt-1 text-sm text-mute">{sub}</p>}
@@ -100,7 +100,7 @@ export const assetUrl = (src) => {
 // each at 480 and 960 px. Using the files instead of CSS filters keeps scrolling smooth.
 const BAKED = /^\/?artists\/([a-z0-9-]+)\.webp$/;
 
-export function Photo({ src, alt = '', position = '50% 30%', className = '', tint = 'red', fade = true, color = false, eager = false, sizes = '(min-width: 1024px) 33vw, 50vw' }) {
+export function Photo({ src, alt = '', position = '50% 30%', className = '', tint = null, fade = true, color = false, eager = false, sizes = '(min-width: 1024px) 33vw, 50vw' }) {
   const [loaded, setLoaded] = useState(false);
   const baked = src?.match(BAKED);
   const variant = color || !tint ? '' : '-bw';
@@ -122,11 +122,11 @@ export function Photo({ src, alt = '', position = '50% 30%', className = '', tin
 /** Artist visual: photo when there is one, otherwise a poster-style monogram. */
 export function ArtistArt({ artist, className = '', big = false, fade = true, color = false }) {
   const [a] = artist?.palette || ['#e11d2e', '#111'];
-  if (artist?.imageUrl) return <Photo src={artist.imageUrl} alt={artist.name} position={artist.imagePosition} className={className} fade={fade} eager={big} color={color} tint={color ? null : 'red'} />;
+  if (artist?.imageUrl) return <Photo src={artist.imageUrl} alt={artist.name} position={artist.imagePosition} className={className} fade={fade} eager={big} color={color} />;
   // No photo: a dark poster in the same red/black language as the photos, with the artist's colour as a glow.
   return (
     <div className={`relative flex size-full items-center justify-center overflow-hidden bg-[#0d0a0c] ${className}`}>
-      <div className="absolute inset-0" style={{ background: `radial-gradient(90% 70% at 70% 15%, ${a}55, transparent 65%), radial-gradient(80% 60% at 10% 100%, rgba(225,29,46,.35), transparent 70%)` }} />
+      <div className="absolute inset-0" style={{ background: `radial-gradient(90% 70% at 70% 15%, ${a}55, transparent 65%), radial-gradient(80% 60% at 10% 100%, rgba(255,204,0,.35), transparent 70%)` }} />
       <div className="zellige absolute inset-0 opacity-80" />
       <svg viewBox="0 0 100 100" className="absolute -bottom-[12%] -end-[12%] w-[85%] opacity-25" aria-hidden="true"><path d="M50 8 74.7 84 10 37h80L25.3 84z" fill="none" stroke="#e11d2e" strokeWidth="2.5" /></svg>
       <span className={`display chrome relative ${big ? 'text-9xl' : 'text-7xl'}`} aria-hidden="true">{initials(artist?.name)}</span>

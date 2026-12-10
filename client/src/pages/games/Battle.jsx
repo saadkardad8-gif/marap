@@ -86,7 +86,7 @@ export default function Battle() {
         right={!champion && (
           <div className="flex items-center gap-2">
             {ROUND_KEYS.map((k, i) => (
-              <span key={k} className={`rounded-full border px-3 py-1.5 text-xs font-extrabold uppercase ${i === rounds.length - 1 ? 'border-blood bg-blood text-white' : i < rounds.length - 1 ? 'border-white/20 text-white/60' : 'border-line text-mute'}`}>{t(k)}</span>
+              <span key={k} className={`rounded-full border px-3 py-1.5 text-xs font-extrabold uppercase ${i === rounds.length - 1 ? 'border-blood bg-blood text-ink' : i < rounds.length - 1 ? 'border-white/20 text-white/60' : 'border-line text-mute'}`}>{t(k)}</span>
             ))}
           </div>
         )} />

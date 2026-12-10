@@ -28,7 +28,7 @@ export default function Leaderboard() {
         <p className="mt-2 text-mute">{t('board.sub')}</p>
         <div className="mt-6 inline-flex rounded-full border border-line bg-panel p-1" role="tablist">
           {['all', 'week'].map((p) => (
-            <button key={p} role="tab" aria-selected={period === p} onClick={() => setPeriod(p)} className={`rounded-full px-5 py-2 text-sm font-extrabold transition ${period === p ? 'bg-blood text-white' : 'text-mute hover:text-white'}`}>{t(`board.${p}`)}</button>
+            <button key={p} role="tab" aria-selected={period === p} onClick={() => setPeriod(p)} className={`rounded-full px-5 py-2 text-sm font-extrabold transition ${period === p ? 'bg-blood text-ink' : 'text-mute hover:text-white'}`}>{t(`board.${p}`)}</button>
           ))}
         </div>
       </div>

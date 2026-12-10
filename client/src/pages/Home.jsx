@@ -16,11 +16,26 @@ const CATEGORIES = ['battles', 'pictures', 'quizzes', 'hardcore'];
 
 // Three slanted panels across the right side of the hero (photos: Wikimedia Commons, credited on artist pages).
 // Each panel is its own box so its photo is framed inside it; clip coordinates are local to that box.
+// Torn-paper edges: each slanted side becomes a jagged line. A seeded generator keeps the tear identical on every load.
+function tornClip([lTop, lBottom], [rTop, rBottom], seed, grow = 0) {
+  let s = seed;
+  const rnd = () => { s = (s * 9301 + 49297) % 233280; return s / 233280; };
+  const steps = 28;
+  const edge = (top, bottom, straight, out) => Array.from({ length: steps + 1 }, (_, i) => {
+    const y = (i / steps) * 100;
+    const x = top + (bottom - top) * (i / steps);
+    const jitter = straight ? 0 : (rnd() - 0.5) * 3.2 + out;
+    return `${(x + jitter).toFixed(2)}% ${y.toFixed(2)}%`;
+  });
+  const left = edge(lTop, lBottom, lTop === 0 && lBottom === 0, -grow);
+  const right = edge(rTop, rBottom, rTop === 100 && rBottom === 100, grow).reverse();
+  return `polygon(${[...left, ...right].join(', ')})`;
+}
 const HERO_PANELS = [
-  { slug: 'dizzy-dros', name: 'Dizzy DROS', pos: '72% 20%', left: '0%', width: '46%', clip: 'polygon(0 0, 100% 0, 74% 100%, 0 100%)', labelLeft: '10%' },
-  { slug: 'elgrandetoto', name: 'ElGrandeToto', pos: '50% 25%', left: '34%', width: '42%', clip: 'polygon(28.6% 0, 100% 0, 71.4% 100%, 0 100%)', labelLeft: '14%' },
-  { slug: 'muslim', name: 'Muslim', pos: '50% 35%', left: '64%', width: '36%', clip: 'polygon(33.3% 0, 100% 0, 100% 100%, 0 100%)', labelLeft: '28%' },
-];
+  { slug: 'dizzy-dros', name: 'Dizzy DROS', pos: '72% 20%', left: '0%', width: '46%', edges: [[0, 0], [100, 74]], labelLeft: '10%' },
+  { slug: 'elgrandetoto', name: 'ElGrandeToto', pos: '50% 25%', left: '34%', width: '42%', edges: [[28.6, 0], [100, 71.4]], labelLeft: '14%' },
+  { slug: 'muslim', name: 'Muslim', pos: '50% 35%', left: '64%', width: '36%', edges: [[33.3, 0], [100, 100]], labelLeft: '28%' },
+].map((p, i) => ({ ...p, clip: tornClip(...p.edges, 11 + i * 7), paper: tornClip(...p.edges, 101 + i * 13, 1.6) }));
 
 function Hero({ games, stats }) {
   const { t, fmt, rtl } = useI18n();
@@ -33,27 +48,24 @@ function Hero({ games, stats }) {
 
   return (
     <section className="relative isolate -mt-16 overflow-hidden pt-16">
-      {/* Stage: red night sky, Koutoubia, and a slanted collage of artist photos on the right */}
+      {/* Stage: warm dusk, the Moroccan flag, Koutoubia, and a torn-paper collage of artist photos on the right */}
       <div className="absolute inset-0 -z-10">
-        <div className="absolute inset-0 bg-[radial-gradient(70%_60%_at_75%_35%,rgba(225,29,46,.5),transparent_70%),radial-gradient(50%_50%_at_10%_80%,rgba(122,6,18,.55),transparent_70%)]" />
-        <Flag className="absolute -start-24 -top-6 w-[520px] rotate-[-6deg] opacity-25 blur-[2px] [mask-image:radial-gradient(70%_70%_at_40%_40%,#000,transparent)] sm:w-[720px]" />
+        <div className="absolute inset-0 bg-[radial-gradient(70%_60%_at_75%_30%,rgba(255,170,40,.22),transparent_70%),radial-gradient(50%_50%_at_10%_80%,rgba(90,60,10,.45),transparent_70%)]" />
+        <Flag className="absolute -end-10 -top-4 w-[560px] rotate-[4deg] opacity-60 [mask-image:radial-gradient(75%_75%_at_60%_35%,#000,transparent)] sm:w-[820px]" />
         <Koutoubia className="absolute bottom-24 end-[38%] hidden h-[62%] opacity-40 lg:block drop-shadow-[0_0_60px_rgba(255,120,40,.45)] [mask-image:linear-gradient(to_bottom,#000_55%,transparent)]" />
 
         <div dir="ltr" className="absolute inset-y-0 end-0 w-full opacity-45 sm:w-[78%] lg:w-[58%] lg:opacity-100 [mask-image:linear-gradient(to_left,#000_75%,transparent)] rtl:[mask-image:linear-gradient(to_right,#000_75%,transparent)]">
           {HERO_PANELS.map((p, i) => (
-            <motion.div key={p.slug} initial={{ opacity: 0, x: 60 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.15 + i * 0.12, duration: 0.8, ease: [0.2, 0.8, 0.2, 1] }}
-              className="absolute inset-y-0" style={{ left: p.left, width: p.width, clipPath: p.clip }}>
-              <Photo src={`artists/${p.slug}.webp`} position={p.pos} fade={false} tint="soft" eager />
+            <motion.div key={p.slug} initial={{ opacity: 0, x: 60, rotate: 1.5 }} animate={{ opacity: 1, x: 0, rotate: 0 }} transition={{ delay: 0.15 + i * 0.12, duration: 0.8, ease: [0.2, 0.8, 0.2, 1] }}
+              className="absolute inset-y-0" style={{ left: p.left, width: p.width, zIndex: i }}>
+              {/* paper backing: a slightly larger torn sheet that shows as a light ragged border */}
+              <div className="absolute inset-0 bg-[#efe4cf]" style={{ clipPath: p.paper }} />
+              <div className="absolute inset-0" style={{ clipPath: p.clip }}>
+                <Photo src={`artists/${p.slug}.webp`} position={p.pos} fade={false} eager sizes="(min-width: 1024px) 28vw, 60vw" />
+              </div>
               <span className="display absolute bottom-[24%] hidden text-3xl text-white drop-shadow-[2px_2px_0_rgba(0,0,0,.75)] lg:block" style={{ left: p.labelLeft }}>{p.name}</span>
             </motion.div>
           ))}
-          {/* gold seams along the panel edges (bottom 34%/64% → top 46%/76%) */}
-          <svg className="pointer-events-none absolute inset-0 size-full" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
-            <g stroke="#f5b301" strokeWidth="0.45" vectorEffect="non-scaling-stroke" style={{ filter: 'drop-shadow(0 0 6px rgba(245,179,1,.8))' }}>
-              <line x1="46" y1="0" x2="34" y2="100" strokeWidth="3" vectorEffect="non-scaling-stroke" />
-              <line x1="76" y1="0" x2="64" y2="100" strokeWidth="3" vectorEffect="non-scaling-stroke" />
-            </g>
-          </svg>
         </div>
 
         {/* Darken behind the copy so it stays readable over the photos */}
@@ -66,7 +78,7 @@ function Hero({ games, stats }) {
       <div className="mx-auto grid min-h-[calc(100svh-4rem)] max-w-7xl items-center gap-10 px-4 pb-44 pt-10 sm:px-6 lg:grid-cols-[1.1fr_1fr]">
         <div>
           <motion.span initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="pill-count !bg-black/50 backdrop-blur">
-            <span className="size-2 animate-pulse rounded-full bg-neon" />
+            <span className="size-2 animate-pulse rounded-full bg-blood" />
             {t('hero.kicker', { games: games?.length ?? '…', questions: stats ? fmt(stats.questions) : '…' })}
           </motion.span>
 
@@ -118,7 +130,7 @@ function Ticker({ games }) {
   const items = STATIC ? all.slice(0, -1) : all; // last word is the leaderboard
   return (
     <div className="relative z-10 -mt-24 space-y-0">
-      <div className="-rotate-2 scale-105 border-y-2 border-black bg-blood py-3 text-white shadow-[0_20px_60px_-20px_rgba(225,29,46,.8)]"><Marquee items={items} /></div>
+      <div className="-rotate-2 scale-105 border-y-2 border-black bg-blood py-3 text-ink shadow-[0_20px_60px_-20px_rgba(255,204,0,.5)]"><Marquee items={items} /></div>
       <div className="rotate-1 scale-105 border-y border-white/10 bg-ink py-2 text-white/50"><Marquee items={items} reverse /></div>
     </div>
   );
@@ -309,7 +321,7 @@ function TodayBattle() {
   return (
     <div className="card relative flex h-full min-h-80 flex-col overflow-hidden">
       <div className="relative z-10 p-6 pb-3">
-        <span className="inline-flex items-center gap-2 rounded-full bg-blood px-3 py-1 text-xs font-extrabold uppercase tracking-widest text-white"><Swords size={13} />{t('home.todayBattle')}</span>
+        <span className="inline-flex items-center gap-2 rounded-full bg-blood px-3 py-1 text-xs font-extrabold uppercase tracking-widest text-ink"><Swords size={13} />{t('home.todayBattle')}</span>
         <p className="mt-2 text-sm text-mute">{t('home.todayBattleSub')}</p>
       </div>
       <div className="relative grid flex-1 grid-cols-2">
@@ -337,7 +349,7 @@ function Category({ index, cat, games }) {
   if (!games.length) return null;
   return (
     <section className="mx-auto mt-24 max-w-7xl px-4 sm:px-6">
-      <SectionHeader index={index} title={t(`cat.${cat}`)} right={<span className="pill-count"><span className="text-neon">{games.length}</span>{t('cat.count', { n: '' }).trim()}</span>} />
+      <SectionHeader index={index} title={t(`cat.${cat}`)} right={<span className="pill-count"><span className="text-blood">{games.length}</span>{t('cat.count', { n: '' }).trim()}</span>} />
       <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
         {games.map((g, i) => <Reveal key={g._id} delay={i * 0.05}><GameCard game={g} /></Reveal>)}
       </div>
@@ -374,11 +386,11 @@ export default function Home() {
       <Ticker games={list} />
 
       <section className="mx-auto mt-20 max-w-7xl px-4 sm:px-6">
-        <SectionHeader index={null} title={<span className="flex items-center gap-3"><span className="text-gold">★</span>{t('home.top')}</span>} right={<span className="pill-count"><span className="text-neon">{featured.length || '…'}</span>{t('home.mustPlays', { n: '' }).trim()}</span>} />
+        <SectionHeader index={null} title={<span className="flex items-center gap-3"><span className="text-gold">★</span>{t('home.top')}</span>} right={<span className="pill-count"><span className="text-blood">{featured.length || '…'}</span>{t('home.mustPlays', { n: '' }).trim()}</span>} />
         {games.error && <ErrorState error={games.error} onRetry={games.reload} />}
-        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
+        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
           {games.loading && [0, 1, 2, 3, 4].map((i) => <Skeleton key={i} className="h-80" />)}
-          {featured.map((g, i) => <Reveal key={g._id} delay={i * 0.06}><GameCard game={g} rank={i + 1} /></Reveal>)}
+          {featured.map((g, i) => <Reveal key={g._id} delay={i * 0.06} className={i === 0 ? "sm:col-span-2 lg:col-span-4" : ""}><GameCard game={g} rank={i + 1} size={i === 0 ? "hero" : "md"} /></Reveal>)}
         </div>
       </section>
 

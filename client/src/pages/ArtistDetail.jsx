@@ -19,7 +19,7 @@ export default function ArtistDetail() {
     <article>
       <section className="relative overflow-hidden border-b border-white/5" style={{ background: `radial-gradient(80% 100% at 80% 0%, ${c1}55, transparent 70%)` }}>
         <div className="mx-auto grid max-w-7xl items-end gap-8 px-4 py-12 sm:px-6 md:grid-cols-[320px_1fr]">
-          <motion.div initial={{ opacity: 0, scale: .9, rotate: -3 }} animate={{ opacity: 1, scale: 1, rotate: -2 }} className="card aspect-square overflow-hidden !rounded-[2rem] shadow-[0_40px_80px_-30px_rgba(225,29,46,.6)]">
+          <motion.div initial={{ opacity: 0, scale: .9, rotate: -3 }} animate={{ opacity: 1, scale: 1, rotate: -2 }} className="card aspect-square overflow-hidden !rounded-[2rem] shadow-[0_40px_80px_-30px_rgba(255,204,0,.6)]">
             <ArtistArt artist={a} big color fade={false} />
           </motion.div>
           <div>

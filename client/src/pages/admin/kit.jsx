@@ -10,7 +10,7 @@ export function I18nInput({ label, value, onChange, error, textarea = false, req
   const El = textarea ? 'textarea' : 'input';
   return (
     <fieldset>
-      <legend className="label">{label}{required && <span className="text-neon"> *</span>}</legend>
+      <legend className="label">{label}{required && <span className="text-blood"> *</span>}</legend>
       <div className="grid gap-2 sm:grid-cols-3">
         {[['en', 'EN'], ['fr', 'FR'], ['dr', 'دارجة']].map(([k, l]) => (
           <div key={k} className="relative">

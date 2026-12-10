@@ -108,7 +108,7 @@ export default function Mystery() {
   return (
     <div className="mx-auto max-w-5xl px-4 py-10 sm:px-6">
       <GameHeader title={tx(game.title)} sub={practice ? t('mystery.practiceSub') : t('mystery.sub', { date: fmtDate(`${today}T12:00:00`, { weekday: 'long', day: 'numeric', month: 'long' }) })} accent={game.accent}
-        right={<span className="pill-count"><span className="text-neon">{Math.max(0, MAX - guesses.length)}</span>{t('mystery.left')}</span>} />
+        right={<span className="pill-count"><span className="text-blood">{Math.max(0, MAX - guesses.length)}</span>{t('mystery.left')}</span>} />
 
       <div className="grid gap-8 lg:grid-cols-[1fr_300px]">
         <div>

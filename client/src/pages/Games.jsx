@@ -32,7 +32,7 @@ export default function Games() {
       <SectionHeader index="01" title={t('nav.games')} right={<span className="pill-count">{t('games.count', { n: shown.length })}</span>} />
       <div className="no-scrollbar mb-6 flex gap-2 overflow-x-auto">
         {types.map((ty) => (
-          <button key={ty} onClick={() => setType(ty)} className={`rounded-full border px-4 py-2 text-sm font-bold whitespace-nowrap transition ${type === ty ? 'border-blood bg-blood text-white' : 'border-line bg-panel text-mute hover:text-white'}`}>
+          <button key={ty} onClick={() => setType(ty)} className={`rounded-full border px-4 py-2 text-sm font-bold whitespace-nowrap transition ${type === ty ? 'border-blood bg-blood text-ink' : 'border-line bg-panel text-mute hover:text-white'}`}>
             {ty === 'all' ? t('common.all') : t(`cat.${ty}`)}
           </button>
         ))}

@@ -88,7 +88,7 @@ export function ResultCard({ kicker, headline, value, unit, stats = [], result, 
   const progress = result?.progress;
   return (
     <motion.div initial={{ opacity: 0, scale: .95 }} animate={{ opacity: 1, scale: 1 }} className="card relative mx-auto max-w-3xl overflow-hidden p-8 text-center sm:p-12">
-      <div className="absolute inset-0 bg-[radial-gradient(70%_60%_at_50%_0%,rgba(225,29,46,.35),transparent)]" />
+      <div className="absolute inset-0 bg-[radial-gradient(70%_60%_at_50%_0%,rgba(255,204,0,.35),transparent)]" />
       <Burst show={celebrate && shown} />
       <div className="relative">
         {kicker && <p className="text-xs font-extrabold uppercase tracking-widest text-mute">{kicker}</p>}

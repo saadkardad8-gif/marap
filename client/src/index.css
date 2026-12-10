@@ -1,16 +1,16 @@
 @import "tailwindcss";
 
 @theme {
-  --color-ink: #07070a;
-  --color-coal: #0f0e12;
-  --color-panel: #16141a;
-  --color-panel-2: #1d1a21;
-  --color-line: #2a2630;
-  --color-mute: #9b95a3;
-  --color-blood: #e11d2e;
-  --color-neon: #ff2a3d;
-  --color-ember: #7a0612;
-  --color-gold: #f5b301;
+  --color-ink: #14100c;
+  --color-coal: #1a1510;
+  --color-panel: #211b15;
+  --color-panel-2: #2a231b;
+  --color-line: #3a3027;
+  --color-mute: #b0a392;
+  --color-blood: #ffcc00; /* primary accent (yellow) */
+  --color-neon: #ff3b47; /* errors, live, danger */
+  --color-ember: #5c4300;
+  --color-gold: #ffcc00;
   --color-atlas: #0f7b3e;
   --color-mint: #22c55e;
   --font-display: "Anton", "Impact", "Arial Narrow", sans-serif;
@@ -35,15 +35,15 @@ body { overflow-x: clip; padding-bottom: env(safe-area-inset-bottom); }
 body {
   font-family: var(--font-body);
   background:
-    radial-gradient(1200px 600px at 80% -10%, rgb(225 29 46 / .14), transparent 60%),
-    radial-gradient(900px 500px at -10% 30%, rgb(122 6 18 / .18), transparent 60%),
+    radial-gradient(1200px 600px at 80% -10%, rgb(255 204 0 / .07), transparent 60%),
+    radial-gradient(900px 500px at -10% 30%, rgb(120 80 20 / .14), transparent 60%),
     var(--color-ink);
-  color: #f4f1f6;
+  color: #f7f2ea;
   -webkit-font-smoothing: antialiased;
   min-height: 100vh;
 }
 html[dir="rtl"] body { font-family: var(--font-arabic); }
-::selection { background: var(--color-blood); color: white; }
+::selection { background: var(--color-blood); color: #14100c; }
 
 /* Grain overlay for a printed-poster feel */
 /* Film grain was a fixed full-screen blend layer repainted on every scroll frame: removed for smooth scrolling. */
@@ -54,20 +54,17 @@ html[dir="rtl"] body { font-family: var(--font-arabic); }
   html[dir="rtl"] .display { font-family: var(--font-arabic); font-weight: 900; font-style: normal; line-height: 1.15; }
 
   /* Chrome lettering with a red outline (logo + hero) */
-  .chrome {
-    background: linear-gradient(180deg, #ffffff 0%, #e5e7eb 30%, #8b8f98 52%, #f8fafc 70%, #a1a1aa 100%);
-    -webkit-background-clip: text; background-clip: text; color: transparent;
-    -webkit-text-stroke: 0; filter: drop-shadow(0 0 0.5px #fff) drop-shadow(3px 3px 0 var(--color-blood)) drop-shadow(-1px -1px 0 #3a0006) drop-shadow(0 0 22px rgb(255 42 61 / .45));
-  }
-  .neon-text { color: var(--color-neon); text-shadow: 0 0 6px rgb(255 42 61 / .9), 0 0 22px rgb(255 42 61 / .6), 0 0 48px rgb(225 29 46 / .45); }
+  /* Solid poster lettering: white with a hard dark shadow (marap-style), no chrome gradient */
+  .chrome { color: #fff; text-shadow: 0 3px 0 rgb(0 0 0 / .35), 0 0 30px rgb(0 0 0 / .35); }
+  .neon-text { color: var(--color-blood); text-shadow: 0 0 24px rgb(255 204 0 / .35); }
   .gold-text { color: var(--color-gold); text-shadow: 0 0 18px rgb(245 179 1 / .35); }
 
   .card {
-    position: relative; border-radius: 1.5rem; background: linear-gradient(180deg, var(--color-panel-2), var(--color-panel));
+    position: relative; border-radius: 1.25rem; background: linear-gradient(180deg, var(--color-panel-2), var(--color-panel));
     border: 1px solid var(--color-line); box-shadow: 0 1px 0 rgb(255 255 255 / .04) inset, 0 20px 40px -24px rgb(0 0 0 / .8);
   }
   .card-hover { transition: transform .35s cubic-bezier(.2,.8,.2,1), border-color .3s, box-shadow .35s; }
-  .card-hover:hover { transform: translateY(-4px); border-color: rgb(225 29 46 / .55); box-shadow: 0 0 0 1px rgb(225 29 46 / .25), 0 30px 60px -30px rgb(225 29 46 / .55); }
+  .card-hover:hover { transform: translateY(-4px); border-color: rgb(255 204 0 / .6); box-shadow: 0 0 0 1px rgb(255 204 0 / .2), 0 30px 60px -30px rgb(255 204 0 / .35); }
 
   .chip { display: inline-flex; align-items: center; gap: .35rem; border-radius: 999px; padding: .25rem .7rem; font-size: .72rem; font-weight: 700; background: rgb(255 255 255 / .06); border: 1px solid rgb(255 255 255 / .08); color: #d9d4de; }
   .pill-count { display: inline-flex; align-items: center; gap: .4rem; border-radius: 999px; padding: .5rem 1rem; border: 1px solid var(--color-line); background: var(--color-panel); font-weight: 800; font-size: .8rem; text-transform: uppercase; }
@@ -75,15 +72,15 @@ html[dir="rtl"] body { font-family: var(--font-arabic); }
   .btn { display: inline-flex; align-items: center; justify-content: center; gap: .5rem; border-radius: 999px; font-weight: 800; padding: .8rem 1.4rem; transition: transform .15s, box-shadow .25s, background .2s, opacity .2s; text-transform: uppercase; letter-spacing: .04em; font-size: .85rem; white-space: nowrap; }
   .btn:active { transform: scale(.97); }
   .btn:disabled { opacity: .5; pointer-events: none; }
-  .btn-primary { background: linear-gradient(180deg, #ff3346, #c30f20); color: white; box-shadow: 0 0 0 1px rgb(255 255 255 / .12) inset, 0 10px 30px -10px rgb(255 42 61 / .8); }
-  .btn-primary:hover { box-shadow: 0 0 0 1px rgb(255 255 255 / .2) inset, 0 14px 40px -8px rgb(255 42 61 / .95); }
+  .btn-primary { background: linear-gradient(180deg, #ffd84d, #ffc400); color: #14100c; box-shadow: 0 0 0 1px rgb(255 255 255 / .25) inset, 0 10px 30px -10px rgb(255 204 0 / .7); }
+  .btn-primary:hover { box-shadow: 0 0 0 1px rgb(255 255 255 / .35) inset, 0 14px 40px -8px rgb(255 204 0 / .85); }
   .btn-gold { background: linear-gradient(180deg, #ffd04a, #e0a100); color: #1a1200; box-shadow: 0 10px 30px -12px rgb(245 179 1 / .8); }
-  .btn-ghost { background: rgb(255 255 255 / .05); border: 1px solid rgb(255 255 255 / .1); color: #f4f1f6; }
+  .btn-ghost { background: rgb(255 255 255 / .05); border: 1px solid rgb(255 255 255 / .1); color: #f7f2ea; }
   .btn-ghost:hover { background: rgb(255 255 255 / .1); }
   .btn-sm { padding: .5rem .9rem; font-size: .72rem; }
 
   .input { width: 100%; border-radius: .9rem; background: var(--color-coal); border: 1px solid var(--color-line); padding: .75rem 1rem; color: white; outline: none; transition: border-color .2s, box-shadow .2s; }
-  .input:focus { border-color: var(--color-blood); box-shadow: 0 0 0 3px rgb(225 29 46 / .25); }
+  .input:focus { border-color: var(--color-blood); box-shadow: 0 0 0 3px rgb(255 204 0 / .2); }
   .input[aria-invalid="true"] { border-color: #f87171; }
   .label { display: block; font-size: .72rem; font-weight: 800; text-transform: uppercase; letter-spacing: .08em; color: var(--color-mute); margin-bottom: .4rem; }
 

@@ -1,18 +1,41 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Menu, X, Trophy, Globe, LogOut, User, Settings, Shield, ChevronDown, Flame, Instagram, Youtube, Music2, Twitter } from 'lucide-react';
 import { Logo, MoroccoStar } from './Brand.jsx';
 import { Avatar } from './ui.jsx';
 import { InstallButton } from './AppInstall.jsx';
+import AllGames from './AllGames.jsx';
 import { useAuth } from '../lib/auth.jsx';
 import { LANGS, useI18n } from '../lib/i18n.jsx';
 import { levelFromXp } from '../lib/progression.js';
 import { SOCIAL, STATIC } from '../config.js';
 
+// Quick links next to "All games": the featured games (a dot marks the new ones). Labels are game titles
+// (the same in every language) or translation keys.
+const quick = [['/battle', 'Rapper Battle', true], ['/mystery', 'Mystery MC', true], ['/tier-list', 'Tier List', false], ['/daily', 'nav.daily', false]];
 const links = STATIC
   ? [['/games', 'nav.games'], ['/daily', 'nav.daily'], ['/artists', 'nav.artists']]
   : [['/games', 'nav.games'], ['/daily', 'nav.daily'], ['/artists', 'nav.artists'], ['/leaderboard', 'nav.leaderboard'], ['/community', 'nav.community']];
+
+/** Thin yellow bar under the header that fills as the page scrolls. */
+function ScrollProgress() {
+  const bar = useRef(null);
+  useEffect(() => {
+    let raf = 0;
+    const update = () => {
+      raf = 0;
+      const max = document.documentElement.scrollHeight - window.innerHeight;
+      if (bar.current) bar.current.style.transform = `scaleX(${max > 0 ? Math.min(1, window.scrollY / max) : 0})`;
+    };
+    const on = () => { if (!raf) raf = requestAnimationFrame(update); };
+    update();
+    window.addEventListener('scroll', on, { passive: true });
+    window.addEventListener('resize', on);
+    return () => { window.removeEventListener('scroll', on); window.removeEventListener('resize', on); cancelAnimationFrame(raf); };
+  }, []);
+  return <div ref={bar} className="absolute inset-x-0 bottom-0 h-[3px] origin-left bg-blood will-change-transform rtl:origin-right" style={{ transform: 'scaleX(0)' }} aria-hidden="true" />;
+}
 
 function LangSwitch({ compact = false }) {
   const { lang, setLang } = useI18n();
@@ -21,7 +44,7 @@ function LangSwitch({ compact = false }) {
       {!compact && <Globe size={14} className="mx-1.5 text-mute" />}
       {LANGS.map((l) => (
         <button key={l.code} onClick={() => setLang(l.code)} aria-pressed={lang === l.code}
-          className={`rounded-full px-2.5 py-1 text-[11px] font-extrabold transition ${lang === l.code ? 'bg-blood text-white' : 'text-mute hover:text-white'}`}>{l.short}</button>
+          className={`rounded-full px-2.5 py-1 text-[11px] font-extrabold transition ${lang === l.code ? 'bg-blood text-ink' : 'text-mute hover:text-white'}`}>{l.short}</button>
       ))}
     </div>
   );
@@ -67,9 +90,11 @@ function Navbar() {
   const { user, ready } = useAuth();
   const { t } = useI18n();
   const [open, setOpen] = useState(false);
+  const [all, setAll] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const loc = useLocation();
-  useEffect(() => { setOpen(false); }, [loc.pathname]);
+  useEffect(() => { setOpen(false); setAll(false); }, [loc.pathname]);
+  const closeAll = useCallback(() => setAll(false), []);
   useEffect(() => {
     const on = () => setScrolled(window.scrollY > 12);
     on(); window.addEventListener('scroll', on, { passive: true });
@@ -77,15 +102,21 @@ function Navbar() {
   }, []);
   const linkCls = ({ isActive }) => `relative rounded-full px-3.5 py-2 text-sm font-bold transition ${isActive ? 'text-white' : 'text-mute hover:text-white'}`;
   return (
-    <header className={`sticky top-0 z-40 pt-[env(safe-area-inset-top)] transition ${scrolled ? 'border-b border-white/5 bg-ink/80 backdrop-blur-xl' : 'bg-transparent'}`}>
-      <nav className="mx-auto flex h-16 max-w-7xl items-center gap-4 px-4 sm:px-6">
-        <Link to="/" className="me-2 pt-2" aria-label="MARAP home"><Logo /></Link>
-        <div className="hidden items-center lg:flex">
-          {links.map(([to, key]) => (
+    <>
+    <header className={`sticky top-0 z-40 pt-[env(safe-area-inset-top)] transition ${scrolled ? 'bg-ink/90 backdrop-blur-xl' : 'bg-transparent'}`}>
+      <nav className="mx-auto flex h-16 max-w-7xl items-center gap-3 px-4 sm:px-6">
+        <Link to="/" className="me-1 pt-2" aria-label="MARAP home"><Logo /></Link>
+        <span className="hidden h-7 w-px bg-white/10 lg:block" />
+        <button onClick={() => setAll(true)} className="hidden items-center gap-1.5 rounded-full border border-white/10 bg-white/[.06] px-4 py-2 text-sm font-bold hover:bg-white/10 sm:flex" aria-haspopup="dialog">
+          {t('nav.allGames')}<ChevronDown size={15} />
+        </button>
+        <div className="hidden items-center xl:flex">
+          {quick.map(([to, label, isNew]) => (
             <NavLink key={to} to={to} className={linkCls}>
-              {({ isActive }) => (<>{t(key)}{to === '/daily' && <span className="absolute end-1.5 top-1.5 size-1.5 rounded-full bg-gold" />}{isActive && <motion.span layoutId="nav-pill" className="absolute inset-0 -z-10 rounded-full bg-white/[.07]" />}</>)}
+              {({ isActive }) => (<>{label.includes('.') ? t(label) : label}{isNew && <span className="absolute end-1 top-1.5 size-1.5 rounded-full bg-blood" />}{isActive && <motion.span layoutId="nav-pill" className="absolute inset-0 -z-10 rounded-full bg-white/[.07]" />}</>)}
             </NavLink>
           ))}
+          <NavLink to="/artists" className={linkCls}>{t('nav.artists')}</NavLink>
         </div>
         <div className="ms-auto flex items-center gap-2">
           {!STATIC && <Link to="/leaderboard" className="hidden flex-col items-center px-2 text-[9px] font-extrabold uppercase tracking-wider text-gold md:flex"><Trophy size={18} />{t('nav.leaderboard')}</Link>}
@@ -100,13 +131,15 @@ function Navbar() {
           <button className="rounded-full p-2 hover:bg-white/10 lg:hidden" onClick={() => setOpen((o) => !o)} aria-label={t('nav.menu')} aria-expanded={open}>{open ? <X /> : <Menu />}</button>
         </div>
       </nav>
+      <ScrollProgress />
       <AnimatePresence>
         {open && (
           <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }} className="overflow-hidden border-b border-white/5 bg-ink/95 backdrop-blur-xl lg:hidden">
             <div className="mx-auto flex max-w-7xl flex-col gap-1 px-4 py-4">
-              {links.map(([to, key], i) => (
+              <button onClick={() => { setOpen(false); setAll(true); }} className="display flex items-center gap-2 rounded-xl px-3 py-2 text-start text-3xl text-blood">{t('nav.allGames')}<ChevronDown size={22} /></button>
+              {[...quick.map(([to, label]) => [to, label]), ...links.filter(([to]) => to !== '/games' && to !== '/daily')].map(([to, key], i) => (
                 <motion.div key={to} initial={{ x: -20, opacity: 0 }} animate={{ x: 0, opacity: 1 }} transition={{ delay: i * 0.04 }}>
-                  <NavLink to={to} className={({ isActive }) => `display block rounded-xl px-3 py-2 text-3xl ${isActive ? 'text-neon' : ''}`}>{t(key)}</NavLink>
+                  <NavLink to={to} className={({ isActive }) => `display block rounded-xl px-3 py-2 text-3xl ${isActive ? 'text-blood' : ''}`}>{key.includes('.') ? t(key) : key}</NavLink>
                 </motion.div>
               ))}
               <InstallButton full className="mt-3" />
@@ -119,6 +152,9 @@ function Navbar() {
         )}
       </AnimatePresence>
     </header>
+    {/* Outside the header: its backdrop blur would otherwise trap this fixed panel */}
+    <AllGames open={all} onClose={closeAll} />
+    </>
   );
 }
 

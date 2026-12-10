@@ -31,7 +31,7 @@ export default function Admin() {
         </div>
         <nav className="no-scrollbar flex gap-1 overflow-x-auto px-3 pb-3 lg:flex-col lg:pb-0">
           {nav.map(([to, label, I]) => (
-            <NavLink key={to} to={`/admin${to && `/${to}`}`} end={to === ''} className={({ isActive }) => `flex items-center gap-3 whitespace-nowrap rounded-xl px-3 py-2.5 text-sm font-bold transition ${isActive ? 'bg-blood text-white' : 'text-mute hover:bg-white/5 hover:text-white'}`}>
+            <NavLink key={to} to={`/admin${to && `/${to}`}`} end={to === ''} className={({ isActive }) => `flex items-center gap-3 whitespace-nowrap rounded-xl px-3 py-2.5 text-sm font-bold transition ${isActive ? 'bg-blood text-ink' : 'text-mute hover:bg-white/5 hover:text-white'}`}>
               <I size={17} />{label}
             </NavLink>
           ))}

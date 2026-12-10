@@ -45,7 +45,7 @@ function Intro({ mode, game, challenge, onStart, starting, error }) {
             <div className="mx-auto mt-2 grid max-w-md grid-cols-4 gap-2" role="radiogroup">
               {['easy', 'medium', 'hard', 'mixed'].map((d) => (
                 <button key={d} role="radio" aria-checked={difficulty === d} onClick={() => setDifficulty(d)}
-                  className={`rounded-2xl border px-2 py-3 text-sm font-extrabold transition ${difficulty === d ? 'border-blood bg-blood/20 text-white shadow-[0_0_30px_-10px_rgba(255,42,61,.9)]' : 'border-line bg-coal text-mute hover:text-white'}`}>{t(`diff.${d}`)}</button>
+                  className={`rounded-2xl border px-2 py-3 text-sm font-extrabold transition ${difficulty === d ? 'border-blood bg-blood/20 text-white shadow-[0_0_30px_-10px_rgba(255,204,0,.9)]' : 'border-line bg-coal text-mute hover:text-white'}`}>{t(`diff.${d}`)}</button>
               ))}
             </div>
           </div>
@@ -69,7 +69,7 @@ function Clues({ q, elapsedRatio, answered }) {
         const visible = answered || i === 0 || elapsedRatio >= i / n;
         return (
           <motion.div key={i} layout className={`flex items-center gap-3 rounded-2xl border px-4 py-3 ${visible ? 'border-white/10 bg-white/[.05]' : 'border-dashed border-white/10 bg-transparent'}`}>
-            <span className={`display grid size-8 shrink-0 place-items-center rounded-lg text-lg ${visible ? 'bg-blood text-white' : 'bg-white/5 text-mute'}`}>{i + 1}</span>
+            <span className={`display grid size-8 shrink-0 place-items-center rounded-lg text-lg ${visible ? 'bg-blood text-ink' : 'bg-white/5 text-mute'}`}>{i + 1}</span>
             <AnimatePresence mode="wait">
               {visible
                 ? <motion.span key="v" initial={{ opacity: 0, x: -10, filter: 'blur(6px)' }} animate={{ opacity: 1, x: 0, filter: 'blur(0px)' }} className="font-semibold">{tx(c)}</motion.span>
@@ -250,7 +250,7 @@ function Results({ res, onAgain, mode }) {
   return (
     <div className="mx-auto max-w-3xl">
       <motion.div initial={{ opacity: 0, scale: .95 }} animate={{ opacity: 1, scale: 1 }} className="card relative overflow-hidden p-8 text-center sm:p-12">
-        <div className="absolute inset-0 bg-[radial-gradient(70%_60%_at_50%_0%,rgba(225,29,46,.35),transparent)]" />
+        <div className="absolute inset-0 bg-[radial-gradient(70%_60%_at_50%_0%,rgba(255,204,0,.35),transparent)]" />
         <Burst show={ratio >= .7} />
         <div className="relative">
           <p className="text-xs font-extrabold uppercase tracking-widest text-mute">{t('result.title')}</p>
