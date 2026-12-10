@@ -18,6 +18,10 @@ const Settings = lazy(() => import('./pages/Settings.jsx'));
 const Auth = lazy(() => import('./pages/Auth.jsx'));
 const NotFound = lazy(() => import('./pages/NotFound.jsx'));
 const Admin = lazy(() => import('./pages/admin/Admin.jsx'));
+const Battle = lazy(() => import('./pages/games/Battle.jsx'));
+const TierList = lazy(() => import('./pages/games/TierList.jsx'));
+const Mystery = lazy(() => import('./pages/games/Mystery.jsx'));
+const Arcade = lazy(() => import('./pages/games/Arcade.jsx'));
 
 export default function App() {
   return (
@@ -31,6 +35,10 @@ export default function App() {
           <Route path="play/:slug" element={<Play mode="normal" />} />
           <Route path="daily" element={<Play mode="daily" />} />
           <Route path="challenge/:id" element={<Play mode="challenge" />} />
+          <Route path="battle" element={<Battle />} />
+          <Route path="tier-list" element={<TierList />} />
+          <Route path="mystery" element={<Mystery />} />
+          <Route path="arcade/:mode" element={<Arcade />} />
           <Route path="artists" element={<Artists />} />
           <Route path="artists/:slug" element={<ArtistDetail />} />
           <Route path="leaderboard" element={STATIC ? <Navigate to="/" replace /> : <Leaderboard />} />

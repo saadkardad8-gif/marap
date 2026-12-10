@@ -1,10 +1,10 @@
 import mongoose from 'mongoose';
 import { I18n } from './i18n.js';
-import { GAME_TYPES } from './Game.js';
+import { QUESTION_TYPES } from './Game.js';
 
 const questionSchema = new mongoose.Schema(
   {
-    type: { type: String, enum: GAME_TYPES, required: true, index: true },
+    type: { type: String, enum: QUESTION_TYPES, required: true, index: true },
     difficulty: { type: String, enum: ['easy', 'medium', 'hard'], default: 'medium', index: true },
     prompt: { type: I18n, required: true },
     // Lines shown before the options (clues, a lyric with a blank, track details...)

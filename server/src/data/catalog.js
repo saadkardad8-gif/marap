@@ -119,32 +119,103 @@ export const artists = [
   },
 ];
 
+// category: pictures | quizzes | battles | hardcore. `path` = client route for games outside the question engine.
+// `featured` games are the home page "Top games"; `order` sorts everything.
+const tag = (en, fr, dr) => t(en, fr, dr);
 export const games = [
+  // ---- Battles & rankings ----
   {
-    slug: 'shkoun-hada', covers: ['muslim','don-bigg'], type: 'guess-rapper', icon: 'ScanFace', accent: '#e11d2e', order: 1, featured: true, questionsPerRound: 8, timePerQuestion: 15,
+    slug: 'rapper-battle', category: 'battles', path: '/battle', badge: 'VS', covers: ['dizzy-dros', 'muslim'], type: 'battle', icon: 'Swords', accent: '#e11d2e', order: 1, featured: true, questionsPerRound: 7, timePerQuestion: 60,
+    title: t('Rapper Battle', 'Rapper Battle', 'باطل ديال الرابورات'),
+    description: t('Eight rappers, head to head. Knock them out one by one and crown your champion.', 'Huit rappeurs en face à face. Élimine-les un par un et couronne ton champion.', 'تمنية ديال الرابورات وجه لوجه. حيّدهم واحد بواحد وتوّج البطل ديالك.'),
+    tags: [tag('Knockout', 'Élimination', 'إقصاء'), tag('Your pick', 'Ton choix', 'الاختيار ديالك')],
+  },
+  {
+    slug: 'tier-list', category: 'battles', path: '/tier-list', badge: 'S', covers: ['elgrandetoto', 'don-bigg'], type: 'ranking', icon: 'Crown', accent: '#f5b301', order: 2, featured: true, questionsPerRound: 9, timePerQuestion: 60,
+    title: t('Tier List', 'Tier List', 'تير ليست'),
+    description: t('Rank the scene from S to D, then share your list as an image.', 'Classe la scène de S à D, puis partage ta liste en image.', 'رتّب السين من S ل D، ومن بعد بارطاجي الليستة ديالك كتصويرة.'),
+    tags: [tag('Rank', 'Classe', 'رتّب'), tag('Share', 'Partage', 'بارطاجي')],
+  },
+  // ---- Picture games ----
+  {
+    slug: 'mystery-mc', category: 'pictures', path: '/mystery', badge: '?', covers: ['elgrandetoto'], type: 'mystery', icon: 'Ghost', accent: '#a855f7', order: 3, featured: true, questionsPerRound: 8, timePerQuestion: 60,
+    title: t('Mystery MC', 'Mystery MC', 'Mystery MC'),
+    description: t('Who is today’s rapper? Eight guesses, and each one tells you how close you are.', 'C’est qui le rappeur du jour ? Huit essais, chacun te dit si tu chauffes.', 'شكون هو الرابور ديال اليوم؟ تمنية ديال المحاولات، وكل وحدة كتقولك واش قربتي.'),
+    tags: [tag('Daily', 'Quotidien', 'كل نهار'), tag('8 guesses', '8 essais', '8 محاولات')],
+  },
+  {
+    slug: 'shkoun-hada', category: 'pictures', covers: ['muslim', 'don-bigg'], badge: '?', type: 'guess-rapper', icon: 'ScanFace', accent: '#e11d2e', order: 4, featured: true, questionsPerRound: 8, timePerQuestion: 15,
     title: t('Shkoun Hada?', 'Shkoun Hada ?', 'شكون هادا؟'),
     description: t('A profile card, four names. Who is it?', 'Une fiche, quatre noms. C’est qui ?', 'بطاقة وربعة ديال الأسماء. شكون هو؟'),
   },
+  // ---- Quizzes ----
   {
-    slug: 'smiya-dyal-track', covers: ['lartiste'], type: 'guess-song', icon: 'Disc3', accent: '#f59e0b', order: 2, featured: true, questionsPerRound: 6, timePerQuestion: 15,
-    title: t('Name the Track', 'Trouve le son', 'جيب سمية التراك'),
-    description: t('Release details, artists and titles. Connect them.', 'Détails de sortie, artistes et titres. Relie-les.', 'التفاصيل، الفنانين والعناوين. ربط بيناتهم.'),
-  },
-  {
-    slug: 'kmel-l-bar', covers: ['dizzy-dros'], type: 'complete-lyrics', icon: 'PenLine', accent: '#22c55e', order: 3, featured: true, questionsPerRound: 8, timePerQuestion: 15,
+    slug: 'kmel-l-bar', category: 'quizzes', covers: ['dizzy-dros'], type: 'complete-lyrics', icon: 'PenLine', accent: '#22c55e', order: 5, featured: true, questionsPerRound: 8, timePerQuestion: 15,
     title: t('Finish the Bar', 'Complète la rime', 'كمّل البار'),
     description: t('Original Darija bars with a missing word. Find the punch.', 'Des rimes originales en darija avec un mot manquant.', 'بارات أصلية بالدارجة ناقصاها كلمة. لقا البانش.'),
   },
   {
-    slug: 'tlata-dyal-clues', covers: ['elgrandetoto'], type: 'clues', icon: 'Search', accent: '#38bdf8', order: 4, featured: true, questionsPerRound: 6, timePerQuestion: 21,
+    slug: 'rap-iq', category: 'quizzes', covers: ['manal'], type: 'quiz', icon: 'Brain', accent: '#a855f7', order: 6, featured: false, questionsPerRound: 10, timePerQuestion: 15,
+    title: t('Rap IQ Quiz', 'Quiz Rap IQ', 'كويز Rap IQ'),
+    description: t('Culture, slang, scenes and history. Prove your level.', 'Culture, argot, scènes et histoire. Montre ton niveau.', 'الثقافة، الكلمات، السينات والتاريخ. بيّن المستوى ديالك.'),
+  },
+  {
+    slug: 'tlata-dyal-clues', category: 'quizzes', covers: ['elgrandetoto'], type: 'clues', icon: 'Search', accent: '#38bdf8', order: 7, featured: false, questionsPerRound: 6, timePerQuestion: 21,
     title: t('Three Clues', 'Trois indices', 'تلاتة ديال الكلوز'),
     description: t('Clues drop one by one. Answer early for big points.', 'Les indices tombent un par un. Réponds tôt pour plus de points.', 'الكلوز كيطيحو وحدة بوحدة. جاوب بكري تاخد پوانات كثر.'),
   },
   {
-    slug: 'rap-iq', covers: ['manal'], type: 'quiz', icon: 'Brain', accent: '#a855f7', order: 5, featured: true, questionsPerRound: 10, timePerQuestion: 15,
-    title: t('Rap IQ Quiz', 'Quiz Rap IQ', 'كويز Rap IQ'),
-    description: t('Culture, slang, scenes and history. Prove your level.', 'Culture, argot, scènes et histoire. Montre ton niveau.', 'الثقافة، الكلمات، السينات والتاريخ. بيّن المستوى ديالك.'),
+    slug: 'smiya-dyal-track', category: 'quizzes', covers: ['lartiste'], type: 'guess-song', icon: 'Disc3', accent: '#f59e0b', order: 8, featured: false, questionsPerRound: 6, timePerQuestion: 15,
+    title: t('Name the Track', 'Trouve le son', 'جيب سمية التراك'),
+    description: t('Release details, artists and titles. Connect them.', 'Détails de sortie, artistes et titres. Relie-les.', 'التفاصيل، الفنانين والعناوين. ربط بيناتهم.'),
   },
+  {
+    slug: 'vrai-ou-faux', category: 'quizzes', path: '/arcade/true-false', badge: '✓✕', covers: ['lartiste'], type: 'arcade', icon: 'CheckCircle2', accent: '#22c55e', order: 9, featured: false, questionsPerRound: 12, timePerQuestion: 6,
+    title: t('True or False', 'Vrai ou faux', 'صحيح ولا غلط'),
+    description: t('Fast calls on the scene. Six seconds per statement.', 'Des affirmations sur la scène. Six secondes pour trancher.', 'جمل على السين. ستة ديال الثواني باش تقرر.'),
+    tags: [tag('Fast', 'Rapide', 'زربة'), tag('12 calls', '12 réponses', '12 جواب')],
+  },
+  {
+    slug: 'devine-annee', category: 'quizzes', path: '/arcade/year', badge: '20??', covers: ['manal'], type: 'arcade', icon: 'CalendarCheck', accent: '#38bdf8', order: 10, featured: false, questionsPerRound: 6, timePerQuestion: 15,
+    title: t('Guess the Year', 'Devine l’année', 'خمّن العام'),
+    description: t('Put each release in the right year.', 'Replace chaque sortie à la bonne année.', 'رجّع كل إصدار للعام ديالو.'),
+    tags: [tag('Releases', 'Sorties', 'إصدارات'), tag('Years', 'Années', 'سنين')],
+  },
+  // ---- Hardcore ----
+  {
+    slug: 'survie', category: 'hardcore', path: '/arcade/survival', badge: '♥♥♥', covers: ['muslim'], type: 'arcade', icon: 'Flame', accent: '#e11d2e', order: 11, featured: false, questionsPerRound: 10, timePerQuestion: 12,
+    title: t('Survival', 'Survie', 'البقاء'),
+    description: t('Three lives. It gets harder every five answers. How far can you go?', 'Trois vies. Ça se corse toutes les cinq réponses. Jusqu’où tu tiens ?', 'تلاتة ديال الأرواح. كتصعاب كل خمسة ديال الأجوبة. حتى فين توصل؟'),
+    tags: [tag('3 lives', '3 vies', '3 أرواح'), tag('Endless', 'Sans fin', 'بلا نهاية')],
+  },
+  {
+    slug: '60-secondes', category: 'hardcore', path: '/arcade/sixty', badge: '60s', covers: ['dizzy-dros'], type: 'arcade', icon: 'Zap', accent: '#f5b301', order: 12, featured: false, questionsPerRound: 10, timePerQuestion: 60,
+    title: t('60 Seconds', '60 secondes', '60 ثانية'),
+    description: t('As many right answers as you can in one minute. Misses cost time.', 'Un maximum de bonnes réponses en une minute. Une erreur coûte du temps.', 'جاوب صحيح على قد ما تقدر فدقيقة. الغلط كيكلفك وقت.'),
+    tags: [tag('Timer', 'Chrono', 'كرونو'), tag('Arcade', 'Arcade', 'أركاد')],
+  },
+  {
+    slug: 'perfect-10', category: 'hardcore', path: '/arcade/perfect', badge: '10/10', covers: ['elgrandetoto'], type: 'arcade', icon: 'Target', accent: '#a855f7', order: 13, featured: false, questionsPerRound: 10, timePerQuestion: 12,
+    title: t('Perfect 10', 'Perfect 10', 'Perfect 10'),
+    description: t('Ten hard questions. One miss and it’s over.', 'Dix questions difficiles. Une seule erreur et c’est fini.', 'عشرة ديال الأسئلة صعاب. غلطة وحدة وسالات.'),
+    tags: [tag('1 life', '1 vie', 'روح وحدة'), tag('Hard', 'Difficile', 'صعيب')],
+  },
+];
+
+// Artists that perform as a group (Mystery MC uses it as a hint).
+export const groups = ['shayfeen', 'h-kayne', 'fnaire'];
+
+// Dated facts for "Guess the Year". Only widely documented dates; releases match the artist entries above.
+export const yearFacts = [
+  [t('Don Bigg releases the album "Mgharba Tal Moute"', 'Don Bigg sort l’album « Mgharba Tal Moute »', 'دون بيگ كيخرج الألبوم «مغاربة تال الموت»'), 2006],
+  [t('ElGrandeToto releases the album "Caméléon"', 'ElGrandeToto sort l’album « Caméléon »', 'الگراندي طوطو كيخرج الألبوم «Caméléon»'), 2022],
+  [t('Lartiste releases "Mafiosa"', 'Lartiste sort « Mafiosa »', 'لارتيست كيخرج «Mafiosa»'), 2018],
+  [t('Lartiste releases "Chocolat"', 'Lartiste sort « Chocolat »', 'لارتيست كيخرج «Chocolat»'), 2016],
+  [t('First edition of the Gnaoua World Music Festival in Essaouira', 'Première édition du Festival Gnaoua d’Essaouira', 'أول دورة ديال مهرجان كناوة فالصويرة'), 1998],
+  [t('First edition of L’Boulevard in Casablanca', 'Première édition du Boulevard à Casablanca', 'أول دورة ديال البولفار فكازا'), 1999],
+  [t('First edition of the Mawazine festival in Rabat', 'Première édition du festival Mawazine à Rabat', 'أول دورة ديال مهرجان موازين فالرباط'), 2001],
+  [t('Roland launches the TR-808 drum machine', 'Roland lance la boîte à rythmes TR-808', 'Roland كتخرج آلة الإيقاع TR-808'), 1980],
+  [t('DJ Kool Herc’s Bronx party, often called the birth of hip-hop', 'La soirée de DJ Kool Herc dans le Bronx, souvent vue comme la naissance du hip-hop', 'الحفلة ديال DJ Kool Herc فالبرونكس، اللي كيتعتابر ولادة الهيپ هوپ'), 1973],
 ];
 
 // Original bars: [bar with ___, options (first is correct), meaning en, fr, dr, difficulty]

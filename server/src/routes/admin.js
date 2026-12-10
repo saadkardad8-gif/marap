@@ -4,7 +4,7 @@ import { requireAdmin } from '../middleware/auth.js';
 import { validate, objectId, i18n, i18nOptional } from '../middleware/validate.js';
 import { User } from '../models/User.js';
 import { Artist } from '../models/Artist.js';
-import { Game, GAME_TYPES } from '../models/Game.js';
+import { Game, GAME_TYPES, QUESTION_TYPES } from '../models/Game.js';
 import { Question } from '../models/Question.js';
 import { Challenge } from '../models/Challenge.js';
 import { Post } from '../models/Post.js';
@@ -108,7 +108,7 @@ r.delete('/games/:id', idParam, async (req, res) => { found(await Game.findByIdA
 
 // ---------- Questions ----------
 const questionBody = z.object({
-  type: z.enum(GAME_TYPES),
+  type: z.enum(QUESTION_TYPES),
   difficulty: z.enum(['easy', 'medium', 'hard']),
   prompt: i18n,
   clues: z.array(i18n).max(6).default([]),
@@ -119,7 +119,7 @@ const questionBody = z.object({
   active: z.boolean().default(true),
 }).refine((q) => q.answerIndex < q.options.length, { message: 'Correct answer must be one of the options', path: ['answerIndex'] });
 
-r.get('/questions', validate({ query: page.extend({ type: z.enum(GAME_TYPES).optional(), difficulty: z.enum(['easy', 'medium', 'hard']).optional(), source: z.enum(['manual', 'generated']).optional() }) }), async (req, res) => {
+r.get('/questions', validate({ query: page.extend({ type: z.enum(QUESTION_TYPES).optional(), difficulty: z.enum(['easy', 'medium', 'hard']).optional(), source: z.enum(['manual', 'generated']).optional() }) }), async (req, res) => {
   const { q, page: p, limit, type, difficulty, source } = req.q;
   const filter = {};
   if (type) filter.type = type;

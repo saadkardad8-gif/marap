@@ -1,6 +1,7 @@
+import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { ArrowRight, Dices, Flame, Trophy, CalendarDays, Zap, Heart, MessageCircle, Users, Gamepad2, HelpCircle, Mic2 } from 'lucide-react';
+import { ArrowRight, Check, Swords, Dices, Flame, Trophy, CalendarDays, Zap, Heart, MessageCircle, Users, Gamepad2, HelpCircle, Mic2 } from 'lucide-react';
 import { useApi, useDocumentMeta } from '../lib/hooks.js';
 import { useAuth } from '../lib/auth.jsx';
 import { useI18n } from '../lib/i18n.jsx';
@@ -9,6 +10,9 @@ import { Crown, Crowd, Flag, Koutoubia, MoroccoStar } from '../components/Brand.
 import { ArtistArt, Avatar, ErrorState, Marquee, Photo, Progress, Reveal, SectionHeader, Skeleton } from '../components/ui.jsx';
 import GameCard from '../components/GameCard.jsx';
 import { STATIC } from '../config.js';
+import { dailyBattle, dailyMystery, games as allGames, moroccoDate } from '../lib/content.js';
+
+const CATEGORIES = ['battles', 'pictures', 'quizzes', 'hardcore'];
 
 // Three slanted panels across the right side of the hero (photos: Wikimedia Commons, credited on artist pages).
 // Each panel is its own box so its photo is framed inside it; clip coordinates are local to that box.
@@ -179,7 +183,7 @@ function Artists() {
   const { data, loading, error, reload } = useApi('/artists?featured=true');
   return (
     <section className="mx-auto mt-24 max-w-7xl px-4 sm:px-6">
-      <SectionHeader index="03" title={t('home.artists')} sub={t('home.artists.sub')} right={<Link to="/artists" className="pill-count hover:border-blood">{t('common.seeAll')} <ArrowRight size={14} className="rtl:rotate-180" /></Link>} />
+      <SectionHeader index="05" title={t('home.artists')} sub={t('home.artists.sub')} right={<Link to="/artists" className="pill-count hover:border-blood">{t('common.seeAll')} <ArrowRight size={14} className="rtl:rotate-180" /></Link>} />
       {error && <ErrorState error={error} onRetry={reload} />}
       <div className="no-scrollbar -mx-4 flex snap-x gap-4 overflow-x-auto px-4 pb-2 sm:mx-0 sm:grid sm:grid-cols-2 sm:px-0 lg:grid-cols-4">
         {loading && [0, 1, 2, 3].map((i) => <Skeleton key={i} className="h-80 min-w-[260px]" />)}
@@ -209,7 +213,7 @@ function Board() {
   return (
     <section className="mx-auto mt-24 grid max-w-7xl gap-6 px-4 sm:px-6 lg:grid-cols-[1.3fr_1fr]">
       <div>
-        <SectionHeader index="04" title={t('home.board')} sub={t('home.board.sub')} right={<Link to="/leaderboard" className="pill-count hover:border-blood">{t('common.seeAll')} <ArrowRight size={14} className="rtl:rotate-180" /></Link>} />
+        <SectionHeader index="06" title={t('home.board')} sub={t('home.board.sub')} right={<Link to="/leaderboard" className="pill-count hover:border-blood">{t('common.seeAll')} <ArrowRight size={14} className="rtl:rotate-180" /></Link>} />
         <div className="card divide-y divide-white/5 overflow-hidden">
           {loading && [0, 1, 2, 3, 4].map((i) => <div key={i} className="p-4"><Skeleton className="h-10" /></div>)}
           {data?.players.length === 0 && (
@@ -248,7 +252,7 @@ function Community() {
   const { data, loading } = useApi('/posts?limit=3');
   return (
     <section className="mx-auto mt-24 max-w-7xl px-4 sm:px-6">
-      <SectionHeader index="05" title={t('home.community')} sub={t('home.community.sub')} right={<Link to="/community" className="pill-count hover:border-blood"><MessageCircle size={14} />{t('common.seeAll')}</Link>} />
+      <SectionHeader index="07" title={t('home.community')} sub={t('home.community.sub')} right={<Link to="/community" className="pill-count hover:border-blood"><MessageCircle size={14} />{t('common.seeAll')}</Link>} />
       <div className="grid gap-4 md:grid-cols-3">
         {loading && [0, 1, 2].map((i) => <Skeleton key={i} className="h-40" />)}
         {data?.posts.length === 0 && (
@@ -269,10 +273,83 @@ function Community() {
   );
 }
 
+/** Mystery MC teaser: silhouette until solved, then the rapper's photo. */
+function MysteryCard() {
+  const { t, tx } = useI18n();
+  const target = dailyMystery();
+  const state = (() => { try { const s = JSON.parse(localStorage.getItem('marap_mystery')); return s?.date === moroccoDate() ? s : null; } catch { return null; } })();
+  const solved = state?.done;
+  return (
+    <Link to="/mystery" className="card card-hover group relative flex h-full min-h-80 flex-col overflow-hidden p-7">
+      <div className="absolute inset-0">
+        {solved ? <ArtistArt artist={target} /> : <div className="absolute inset-0 bg-[radial-gradient(80%_70%_at_70%_20%,rgba(168,85,247,.45),transparent_70%)]" />}
+        {!solved && <span className="display absolute -bottom-10 end-2 text-[16rem] leading-none text-white/10 transition duration-700 group-hover:scale-110 group-hover:text-white/20">?</span>}
+      </div>
+      <div className="relative">
+        <span className="inline-flex items-center gap-2 rounded-full bg-[#a855f7] px-3 py-1 text-xs font-extrabold uppercase tracking-widest text-white">Mystery MC · {t('type.mystery')}</span>
+        <h3 className="display mt-5 text-5xl">{t('home.mysteryToday')}</h3>
+        <p className="mt-3 max-w-xs font-semibold text-white/80">{tx(allGames.find((g) => g.slug === 'mystery-mc').description)}</p>
+      </div>
+      <div className="relative mt-auto pt-8">
+        {solved ? <p className="rounded-2xl bg-black/70 px-4 py-3 text-sm font-bold text-gold backdrop-blur">{t('home.mysteryDone')}</p>
+          : <span className="btn btn-primary">{t('home.mysteryCta')}<ArrowRight size={16} className="rtl:rotate-180" /></span>}
+      </div>
+    </Link>
+  );
+}
+
+/** Today's battle: one click to pick a side; the choice is kept on this device for the day. */
+function TodayBattle() {
+  const { t } = useI18n();
+  const today = moroccoDate();
+  const pair = dailyBattle(today);
+  const key = 'marap_today_battle';
+  const [vote, setVote] = useState(() => { try { const s = JSON.parse(localStorage.getItem(key)); return s?.date === today ? s.slug : null; } catch { return null; } });
+  const choose = (slug) => { setVote(slug); localStorage.setItem(key, JSON.stringify({ date: today, slug })); };
+  const picked = pair.find((a) => a.slug === vote);
+  return (
+    <div className="card relative flex h-full min-h-80 flex-col overflow-hidden">
+      <div className="relative z-10 p-6 pb-3">
+        <span className="inline-flex items-center gap-2 rounded-full bg-blood px-3 py-1 text-xs font-extrabold uppercase tracking-widest text-white"><Swords size={13} />{t('home.todayBattle')}</span>
+        <p className="mt-2 text-sm text-mute">{t('home.todayBattleSub')}</p>
+      </div>
+      <div className="relative grid flex-1 grid-cols-2">
+        {pair.map((a) => (
+          <button key={a.slug} onClick={() => choose(a.slug)} disabled={!!vote} aria-pressed={vote === a.slug}
+            className={`group relative min-h-48 overflow-hidden transition ${vote && vote !== a.slug ? 'opacity-30' : ''}`}>
+            <ArtistArt artist={a} />
+            <span className="display absolute inset-x-3 bottom-3 text-start text-2xl leading-none sm:text-3xl">{a.name}</span>
+            {vote === a.slug && <span className="absolute end-3 top-3 grid size-10 place-items-center rounded-full bg-gold text-ink"><Check size={20} /></span>}
+          </button>
+        ))}
+        <span className="display pointer-events-none absolute left-1/2 top-1/2 grid size-14 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full border-4 border-ink bg-gold text-2xl text-ink">VS</span>
+      </div>
+      <div className="relative flex items-center justify-between gap-3 p-4">
+        <p className="text-sm font-bold">{picked ? t('home.voted', { name: picked.name }) : ' '}</p>
+        <Link to="/battle" className="text-sm font-extrabold text-gold hover:underline">{t('home.battleCta')} →</Link>
+      </div>
+    </div>
+  );
+}
+
+/** One numbered section per category, like a record's tracklist. */
+function Category({ index, cat, games }) {
+  const { t } = useI18n();
+  if (!games.length) return null;
+  return (
+    <section className="mx-auto mt-24 max-w-7xl px-4 sm:px-6">
+      <SectionHeader index={index} title={t(`cat.${cat}`)} right={<span className="pill-count"><span className="text-neon">{games.length}</span>{t('cat.count', { n: '' }).trim()}</span>} />
+      <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+        {games.map((g, i) => <Reveal key={g._id} delay={i * 0.05}><GameCard game={g} /></Reveal>)}
+      </div>
+    </section>
+  );
+}
+
 function CantChoose({ games }) {
   const { t } = useI18n();
   const nav = useNavigate();
-  const go = () => games?.length && nav(`/play/${games[Math.floor(Math.random() * games.length)].slug}`);
+  const go = () => { if (!games?.length) return; const g = games[Math.floor(Math.random() * games.length)]; nav(g.path || `/play/${g.slug}`); };
   return (
     <section className="mt-24 overflow-hidden">
       <div className="-rotate-1 border-y-2 border-black bg-gold py-3 text-black"><Marquee items={[t('home.cantChoose'), t('hero.surprise'), t('common.playNow')]} /></div>
@@ -298,7 +375,7 @@ export default function Home() {
       <Ticker games={list} />
 
       <section className="mx-auto mt-20 max-w-7xl px-4 sm:px-6">
-        <SectionHeader index="01" title={<span className="flex items-center gap-3"><span className="text-gold">★</span>{t('home.top')}</span>} right={<span className="pill-count"><span className="text-neon">{featured.length || '…'}</span>{t('home.mustPlays', { n: '' }).trim()}</span>} />
+        <SectionHeader index={null} title={<span className="flex items-center gap-3"><span className="text-gold">★</span>{t('home.top')}</span>} right={<span className="pill-count"><span className="text-neon">{featured.length || '…'}</span>{t('home.mustPlays', { n: '' }).trim()}</span>} />
         {games.error && <ErrorState error={games.error} onRetry={games.reload} />}
         <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
           {games.loading && [0, 1, 2, 3, 4].map((i) => <Skeleton key={i} className="h-80" />)}
@@ -307,11 +384,18 @@ export default function Home() {
       </section>
 
       <section className="mx-auto mt-24 max-w-7xl px-4 sm:px-6">
-        <SectionHeader index="02" title={t('home.today')} />
-        <div className="grid gap-5 lg:grid-cols-2">
+        <SectionHeader index="00" title={t('home.today')} />
+        <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
           <Reveal><DailyCard /></Reveal>
-          <Reveal delay={0.1}><Challenges /></Reveal>
+          <Reveal delay={0.08}><MysteryCard /></Reveal>
+          <Reveal delay={0.16} className="md:col-span-2 lg:col-span-1"><TodayBattle /></Reveal>
         </div>
+      </section>
+
+      {CATEGORIES.map((cat, i) => <Category key={cat} index={`0${i + 1}`} cat={cat} games={(list ?? []).filter((g) => (g.category || 'quizzes') === cat)} />)}
+
+      <section className="mx-auto mt-24 max-w-7xl px-4 sm:px-6">
+        <Challenges />
       </section>
 
       <Artists />

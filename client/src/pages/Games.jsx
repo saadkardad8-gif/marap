@@ -12,8 +12,9 @@ export default function Games() {
   const { data, loading, error, reload } = useApi('/games');
   const [type, setType] = useState('all');
   const games = data?.games ?? [];
-  const types = useMemo(() => ['all', ...new Set(games.map((g) => g.type))], [games]);
-  const shown = type === 'all' ? games : games.filter((g) => g.type === type);
+  const order = ['battles', 'pictures', 'quizzes', 'hardcore'];
+  const types = useMemo(() => ['all', ...order.filter((c) => games.some((g) => (g.category || 'quizzes') === c))], [games]); // eslint-disable-line react-hooks/exhaustive-deps
+  const shown = type === 'all' ? games : games.filter((g) => (g.category || 'quizzes') === type);
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6">
@@ -32,7 +33,7 @@ export default function Games() {
       <div className="no-scrollbar mb-6 flex gap-2 overflow-x-auto">
         {types.map((ty) => (
           <button key={ty} onClick={() => setType(ty)} className={`rounded-full border px-4 py-2 text-sm font-bold whitespace-nowrap transition ${type === ty ? 'border-blood bg-blood text-white' : 'border-line bg-panel text-mute hover:text-white'}`}>
-            {ty === 'all' ? t('common.all') : t(`type.${ty}`)}
+            {ty === 'all' ? t('common.all') : t(`cat.${ty}`)}
           </button>
         ))}
       </div>

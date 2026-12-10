@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import { AnimatePresence, animate, motion, useMotionValue, useTransform } from 'framer-motion';
+import { AnimatePresence, motion } from 'framer-motion';
 import { ArrowLeft, Check, Clock, Flame, Lock, RotateCcw, Share2, Trophy, X, Zap, Gamepad2, LogIn, Crown as CrownIcon } from 'lucide-react';
 import { api } from '../lib/api.js';
 import { useApi, useCountdown, useDocumentMeta } from '../lib/hooks.js';
@@ -11,28 +11,9 @@ import { ACHIEVEMENT_ICONS } from '../lib/progression.js';
 import { Icon, ErrorState, PageLoader, Spinner } from '../components/ui.jsx';
 import { MoroccoStar } from '../components/Brand.jsx';
 import { STATIC } from '../config.js';
+import { Burst, Counter } from '../components/GameKit.jsx';
 
-const LETTERS = ['A', 'B', 'C', 'D', 'E', 'F'];
-
-function Counter({ value, className = '' }) {
-  const mv = useMotionValue(0);
-  const rounded = useTransform(mv, (v) => Math.round(v).toLocaleString());
-  useEffect(() => { const c = animate(mv, value, { duration: 0.6, ease: 'easeOut' }); return c.stop; }, [value, mv]);
-  return <motion.span className={className}>{rounded}</motion.span>;
-}
-
-function Burst({ show, color = '#f5b301' }) {
-  const parts = useMemo(() => Array.from({ length: 28 }, (_, i) => ({ a: (i / 28) * Math.PI * 2, d: 120 + Math.random() * 160, s: 6 + Math.random() * 8, c: [color, '#e11d2e', '#22c55e', '#fff'][i % 4] })), [color]);
-  if (!show) return null;
-  return (
-    <div className="pointer-events-none absolute inset-0 flex items-center justify-center" aria-hidden="true">
-      {parts.map((p, i) => (
-        <motion.span key={i} className="absolute rounded-sm" style={{ width: p.s, height: p.s, background: p.c }}
-          initial={{ x: 0, y: 0, opacity: 1, rotate: 0 }} animate={{ x: Math.cos(p.a) * p.d, y: Math.sin(p.a) * p.d + 60, opacity: 0, rotate: 360 }} transition={{ duration: 1.3, ease: 'easeOut' }} />
-      ))}
-    </div>
-  );
-}
+export const LETTERS = ['A', 'B', 'C', 'D', 'E', 'F'];
 
 // ---------- Intro ----------
 function Intro({ mode, game, challenge, onStart, starting, error }) {
@@ -129,7 +110,7 @@ function ProfileCard({ q }) {
   );
 }
 
-function QuestionBody({ q, elapsedRatio, result }) {
+export function QuestionBody({ q, elapsedRatio, result }) {
   const { tx } = useI18n();
   if (q.type === 'complete-lyrics') return <Bar q={q} filled={result ? tx(q.options[result.correctIndex]) : null} />;
   if (q.type === 'clues') return <Clues q={q} elapsedRatio={elapsedRatio} answered={!!result} />;

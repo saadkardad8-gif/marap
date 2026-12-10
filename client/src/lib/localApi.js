@@ -2,7 +2,8 @@
 // Content comes from the same catalog as the server; the player's progress lives in localStorage.
 // Scoring mirrors server/src/services/gameEngine.js. Without a server it cannot be tamper-proof,
 // which is fine: there is no shared leaderboard in this build.
-import { artists as rawArtists, games as rawGames, bars, quiz, challenges as rawChallenges } from '../../../server/src/data/catalog.js';
+import { challenges as rawChallenges } from '../../../server/src/data/catalog.js';
+import { moroccoDate, previousDate, seededRandom, shuffle, artists, games, questions, questionById } from './content.js';
 import { ACHIEVEMENT_KEYS, levelFromXp, rankFromXp } from './progression.js';
 
 const FEEDBACK_DELAY_MS = 1400;
@@ -16,88 +17,6 @@ class LocalError extends Error {
   constructor(status, message, fields) { super(message); this.status = status; this.fields = fields || {}; }
 }
 
-/* ---------- helpers (same as server/src/utils/dates.js) ---------- */
-const moroccoDate = (d = new Date()) =>
-  new Intl.DateTimeFormat('en-CA', { timeZone: 'Africa/Casablanca', year: 'numeric', month: '2-digit', day: '2-digit' }).format(d);
-const previousDate = (iso) => { const d = new Date(`${iso}T12:00:00Z`); d.setUTCDate(d.getUTCDate() - 1); return d.toISOString().slice(0, 10); };
-function seededRandom(seedStr) {
-  let h = 2166136261;
-  for (const c of seedStr) h = Math.imul(h ^ c.charCodeAt(0), 16777619);
-  return () => {
-    h += 0x6d2b79f5;
-    let t = h;
-    t = Math.imul(t ^ (t >>> 15), t | 1);
-    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-}
-function shuffle(arr, rand = Math.random) {
-  const a = [...arr];
-  for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rand() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
-  return a;
-}
-const t3 = (en, fr, dr) => ({ en, fr: fr ?? en, dr: dr ?? en });
-const loc = (v) => (typeof v === 'string' ? t3(v) : v);
-
-/* ---------- content ---------- */
-const BUILT_AT = new Date('2026-01-01T00:00:00Z');
-const artists = rawArtists.map((a) => ({ ...a, _id: a.slug, imageUrl: a.imageUrl || '', createdAt: BUILT_AT.toISOString() }));
-const games = rawGames.map((g) => ({ ...g, _id: g.slug, active: true, plays: 0 }));
-
-function buildQuestions() {
-  const rand = seededRandom('marap-content'); // stable ids and distractors between visits
-  const pick = (arr) => shuffle(arr, rand);
-  const out = [];
-  bars.forEach(([bar, options, en, fr, dr, difficulty]) => out.push({
-    type: 'complete-lyrics', difficulty, prompt: t3('Finish the bar', 'Complète la rime', 'كمّل البار'),
-    clues: [loc(bar)], options: options.map(loc), answerIndex: 0, explanation: { en, fr, dr },
-  }));
-  quiz.forEach(([prompt, options, answerIndex, difficulty]) => out.push({ type: 'quiz', difficulty, prompt, clues: [], options: options.map(loc), answerIndex }));
-  out.push(
-    { type: 'guess-song', difficulty: 'medium', prompt: t3('Which release title means "Moroccans until death"?', 'Quel titre veut dire « Marocains jusqu’à la mort » ?', 'شمن عنوان كيعني «مغاربة حتى للموت»؟'), clues: [], options: ['Mgharba Tal Moute', 'Mafiosa', 'Caméléon', 'Niya'].map(loc), answerIndex: 0 },
-    { type: 'guess-song', difficulty: 'easy', prompt: t3('Which title is a 2022 album by ElGrandeToto?', 'Quel titre est un album d’ElGrandeToto sorti en 2022 ?', 'شمن عنوان هو ألبوم ديال الگراندي طوطو ف 2022؟'), clues: [], options: ['Caméléon', 'Mgharba Tal Moute', 'Chocolat', 'Mafiosa'].map(loc), answerIndex: 0 },
-  );
-
-  // Same rules as server/src/services/questionGenerator.js
-  const GEN = {
-    pioneer: t3('Era: pioneers of the scene', 'Époque : pionniers de la scène', 'الجيل: الرواد ديال السين'),
-    golden: t3('Era: the 2000s–2010s generation', 'Époque : la génération 2000–2010', 'الجيل: جيل 2000–2010'),
-    'new-wave': t3('Era: the new wave', 'Époque : la nouvelle vague', 'الجيل: الموجة الجديدة'),
-  };
-  const names = artists.map((a) => a.name);
-  const withDistractors = (answer, pool, n = 3) => [answer, ...pick(pool.filter((p) => p !== answer)).slice(0, n)];
-  const releases = artists.flatMap((a) => a.tracks.map((tr) => ({ ...tr, artist: a })));
-  const titles = [...new Set(releases.flatMap((r) => [r.title, r.album].filter(Boolean)))];
-  for (const a of artists) {
-    const others = names.filter((n) => n !== a.name);
-    const profile = [
-      a.city && t3(`City: ${a.city}`, `Ville : ${a.city}`, `المدينة: ${a.city}`),
-      a.styles.length && t3(`Style: ${a.styles.join(', ')}`, `Style : ${a.styles.join(', ')}`, `الستيل: ${a.styles.join(', ')}`),
-      GEN[a.generation],
-    ].filter(Boolean);
-    const explanation = t3(`It’s ${a.name}.`, `C’est ${a.name}.`, `هو ${a.name}.`);
-    out.push({ type: 'guess-rapper', difficulty: a.featured ? 'easy' : 'medium', prompt: t3('Who matches this profile?', 'Qui correspond à ce profil ?', 'شكون كيجي فهاد البروفايل؟'), clues: profile, options: withDistractors(a.name, others).map(loc), answerIndex: 0, explanation });
-    if (a.clues?.length) {
-      out.push({ type: 'clues', difficulty: a.featured ? 'easy' : 'medium', prompt: t3('Who is it? Clues are revealed one by one.', 'C’est qui ? Les indices arrivent un par un.', 'شكون هو؟ الكلوز كيبانو وحدة بوحدة.'), clues: [...a.clues.map(loc), ...(a.clues.length < 3 ? [GEN[a.generation]] : [])], options: withDistractors(a.name, others).map(loc), answerIndex: 0, explanation });
-    }
-  }
-  for (const r of releases) {
-    const others = names.filter((n) => n !== r.artist.name);
-    const yr = r.year ? ` (${r.year})` : '';
-    out.push({ type: 'guess-rapper', difficulty: 'easy', prompt: t3(`Who released "${r.title}"${yr}?`, `Qui a sorti « ${r.title} »${yr} ?`, `شكون خرج «${r.title}»${yr}؟`), clues: [], options: withDistractors(r.artist.name, others).map(loc), answerIndex: 0 });
-    const foreign = titles.filter((x) => !r.artist.tracks.some((tr) => tr.title === x || tr.album === x));
-    if (foreign.length >= 2) {
-      out.push({ type: 'guess-song', difficulty: 'medium', prompt: t3(`Which of these is a release by ${r.artist.name}?`, `Lequel de ces titres est de ${r.artist.name} ?`, `شمن وحدة فهادو ديال ${r.artist.name}؟`), clues: r.year ? [t3(`Released in ${r.year}`, `Sorti en ${r.year}`, `خرج ف ${r.year}`)] : [], options: withDistractors(r.title, foreign).map(loc), answerIndex: 0 });
-    }
-    if (r.year) {
-      const years = pick([r.year - 2, r.year - 1, r.year + 1, r.year + 2]).slice(0, 3);
-      out.push({ type: 'guess-song', difficulty: 'hard', prompt: t3(`In which year did ${r.artist.name} release "${r.title}"?`, `En quelle année ${r.artist.name} a sorti « ${r.title} » ?`, `فشمن عام خرج ${r.artist.name} «${r.title}»؟`), clues: [], options: [r.year, ...years].map((y) => loc(String(y))), answerIndex: 0 });
-    }
-  }
-  return out.map((q, i) => ({ ...q, _id: `q${i}`, active: true }));
-}
-const questions = buildQuestions();
-const questionById = new Map(questions.map((q) => [q._id, q]));
 
 // Challenges repeat weekly so the static site always has some running.
 function currentChallenges(now = new Date()) {
@@ -259,6 +178,33 @@ function finishGame(id) {
   return summarize(s, s.progress, s.challengeMet);
 }
 
+/** Saves a finished client-only game (tier list, battle, Mystery MC, arcade) to the local profile. */
+function recordExtra(body) {
+  const gameSlug = String(body.gameSlug || '').slice(0, 40);
+  if (!games.some((g) => g.slug === gameSlug)) throw new LocalError(404, 'Game not found');
+  const clamp = (v, max) => Math.max(0, Math.min(max, Math.round(Number(v) || 0)));
+  const score = clamp(body.score, 100000), correct = clamp(body.correct, 1000), total = clamp(body.total, 1000);
+  const maxStreak = clamp(body.maxStreak, 1000), fast = clamp(body.fast, 1000);
+  const xpEarned = clamp(body.xp ?? Math.round(score / 10) + correct * 2, 2000);
+  const u = player();
+  const levelBefore = levelFromXp(u.xp);
+  u.xp += xpEarned;
+  u.stats.gamesPlayed += 1;
+  u.stats.answered += total;
+  u.stats.correct += correct;
+  if (total >= 5 && correct === total) u.stats.perfectRounds += 1; // a full round, not a one-shot guess
+  u.stats.bestAnswerStreak = Math.max(u.stats.bestAnswerStreak, maxStreak);
+  u.stats.fastAnswers += fast;
+  const owned = new Set(u.achievements.map((x) => x.key));
+  const unlocked = ACHIEVEMENT_KEYS.filter((k) => !owned.has(k) && ACHIEVEMENT_TESTS[k]?.(u));
+  unlocked.forEach((key) => u.achievements.push({ key, unlockedAt: new Date().toISOString() }));
+  write(PLAYER_KEY, u);
+  const history = read(HISTORY_KEY, []);
+  history.unshift({ _id: `x${Date.now().toString(36)}`, gameSlug, mode: 'normal', difficulty: String(body.difficulty || 'mixed'), score, correct, total, xpEarned, finishedAt: new Date().toISOString() });
+  write(HISTORY_KEY, history.slice(0, 30));
+  return { xpEarned, progress: { xp: u.xp, level: levelFromXp(u.xp), leveledUp: levelFromXp(u.xp) > levelBefore, rank: rankFromXp(u.xp), unlocked } };
+}
+
 function summarize(s, progress, challengeMet = false) {
   return {
     sessionId: s.id, gameSlug: s.gameSlug, mode: s.mode, score: s.score, correct: s.correctCount, total: s.answers.length,
@@ -313,6 +259,7 @@ function route(method, path, body) {
   if (key === 'GET /challenges') return { challenges: currentChallenges() };
   if (key === 'POST /play/start') return startGame(body || {});
   if (key === 'GET /play/daily') return dailyStatus();
+  if (key === 'POST /play/extra') return recordExtra(body || {});
   if (key === 'POST /play/daily/start') return startDaily();
   if (method === 'POST' && seg[0] === 'play' && seg[1] === 'sessions') {
     if (seg[3] === 'answer') return submitAnswer(seg[2], body || {});

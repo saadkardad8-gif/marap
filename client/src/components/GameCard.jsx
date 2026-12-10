@@ -16,13 +16,16 @@ function Cover({ game, tall }) {
       </div>
     );
   }
-  if (covers.length === 1) return <div className="absolute inset-0"><Photo src={`artists/${covers[0]}.webp`} /></div>;
+  const badge = game.badge && (
+    <span className={`display absolute left-1/2 top-1/2 grid min-w-14 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full border-4 border-ink bg-gold px-3 text-ink shadow-xl transition duration-500 group-hover:scale-110 ${game.badge.length > 2 ? 'h-12 text-2xl' : 'h-14 text-3xl'}`}>{game.badge}</span>
+  );
+  if (covers.length === 1) return <div className="absolute inset-0"><Photo src={`artists/${covers[0]}.webp`} />{badge}</div>;
   return (
     <div className="absolute inset-0">
       <div className="absolute inset-0 [clip-path:polygon(0_0,62%_0,38%_100%,0_100%)]"><Photo src={`artists/${covers[0]}.webp`} /></div>
       <div className="absolute inset-0 [clip-path:polygon(62%_0,100%_0,100%_100%,38%_100%)]"><Photo src={`artists/${covers[1]}.webp`} tint="gold" /></div>
       <div className="absolute inset-y-0 left-1/2 w-1 -translate-x-1/2 rotate-[13deg] bg-gold shadow-[0_0_18px_rgba(245,179,1,.8)]" />
-      <span className="display absolute left-1/2 top-1/2 grid size-14 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full border-4 border-ink bg-gold text-3xl text-ink shadow-xl">?</span>
+      {badge}
     </div>
   );
 }
@@ -34,7 +37,7 @@ export default function GameCard({ game, rank, size = 'md' }) {
   const tall = size === 'lg';
   return (
     <motion.div whileHover={{ y: -6 }} transition={{ type: 'spring', stiffness: 300, damping: 22 }} className="h-full">
-      <Link to={`/play/${game.slug}`} className="card card-hover group flex h-full flex-col overflow-hidden" aria-label={`${tx(game.title)} — ${t('common.play')}`}>
+      <Link to={game.path || `/play/${game.slug}`} className="card card-hover group flex h-full flex-col overflow-hidden" aria-label={`${tx(game.title)} — ${t('common.play')}`}>
         <div className={`relative overflow-hidden ${tall ? 'h-64' : 'h-52'}`}>
           <Cover game={game} tall={tall} />
           {rank && <span className="display absolute start-4 top-3 text-5xl text-white drop-shadow-[2px_2px_0_rgba(0,0,0,.6)]">#{rank}</span>}
@@ -48,8 +51,12 @@ export default function GameCard({ game, rank, size = 'md' }) {
           <p className="mt-2 flex-1 text-sm text-mute">{tx(game.description)}</p>
           <div className="mt-4 flex items-center justify-between gap-2">
             <div className="flex flex-wrap gap-1.5">
-              <span className="chip"><ListOrdered size={12} />{game.questionsPerRound}</span>
-              <span className="chip"><Clock size={12} />{game.timePerQuestion}{t('common.sec')}</span>
+              {game.tags?.length ? game.tags.map((tg, i) => <span key={i} className="chip">{tx(tg)}</span>) : (
+                <>
+                  <span className="chip"><ListOrdered size={12} />{game.questionsPerRound}</span>
+                  <span className="chip"><Clock size={12} />{game.timePerQuestion}{t('common.sec')}</span>
+                </>
+              )}
             </div>
             <span className="grid size-10 place-items-center rounded-full bg-blood text-white shadow-[0_0_24px_-4px_rgba(255,42,61,.8)] transition group-hover:scale-110"><Play size={16} fill="currentColor" className="rtl:rotate-180" /></span>
           </div>
