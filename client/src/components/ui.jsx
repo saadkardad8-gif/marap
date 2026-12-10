@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { AlertTriangle, Loader2, RotateCcw, X, Mic, ScanFace, Disc3, PenLine, Search, Brain, Swords, Target, Flame, Zap, Footprints, BookOpen, Star, Crown, CalendarCheck, CalendarHeart, Trophy, Ghost, Music, Headphones, Radio, Sparkles, Gamepad2, CheckCircle2 } from 'lucide-react';
 
@@ -96,12 +96,24 @@ export const assetUrl = (src) => {
 };
 
 /** Moody photo treatment shared by hero, game cards and artist cards: B&W, red tint, dark fade. */
-export function Photo({ src, alt = '', position = '50% 30%', className = '', tint = 'red', fade = true, color = false, eager = false }) {
+// Built-in artist photos ship pre-processed (see public/artists): colour and black & white with the red wash,
+// each at 480 and 960 px. Using the files instead of CSS filters keeps scrolling smooth.
+const BAKED = /^\/?artists\/([a-z0-9-]+)\.webp$/;
+
+export function Photo({ src, alt = '', position = '50% 30%', className = '', tint = 'red', fade = true, color = false, eager = false, sizes = '(min-width: 1024px) 33vw, 50vw' }) {
+  const [loaded, setLoaded] = useState(false);
+  const baked = src?.match(BAKED);
+  const variant = color || !tint ? '' : '-bw';
+  const imgProps = baked
+    ? { src: assetUrl(`artists/${baked[1]}${variant}-480.webp`), srcSet: `${assetUrl(`artists/${baked[1]}${variant}-480.webp`)} 480w, ${assetUrl(`artists/${baked[1]}${variant}-960.webp`)} 960w`, sizes }
+    : { src: assetUrl(src) };
   return (
     <div className={`relative size-full overflow-hidden bg-coal ${className}`}>
-      <img src={assetUrl(src)} alt={alt} loading={eager ? 'eager' : 'lazy'} decoding="async" style={{ objectPosition: position }}
-        className={`size-full object-cover transition duration-700 ${color ? '' : 'photo-bw'}`} />
-      {tint && <div className={`photo-tint-${tint} pointer-events-none absolute inset-0 mix-blend-multiply transition-opacity duration-700`} />}
+      <img {...imgProps} alt={alt} loading={eager ? 'eager' : 'lazy'} fetchPriority={eager ? 'high' : 'auto'} decoding="async" onLoad={() => setLoaded(true)}
+        style={{ objectPosition: position }}
+        className={`photo-img size-full object-cover transition-[opacity,transform] duration-700 ease-out ${loaded ? 'opacity-100' : 'opacity-0'} ${!baked && !color ? 'photo-bw' : ''}`} />
+      {!baked && tint && <div className={`photo-tint-${tint} pointer-events-none absolute inset-0 mix-blend-multiply`} />}
+      {baked && tint === 'gold' && <div className="pointer-events-none absolute inset-0 bg-gold/25 mix-blend-color" />}
       {fade && <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-ink via-ink/10 to-transparent" />}
     </div>
   );

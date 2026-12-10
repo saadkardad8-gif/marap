@@ -46,10 +46,7 @@ html[dir="rtl"] body { font-family: var(--font-arabic); }
 ::selection { background: var(--color-blood); color: white; }
 
 /* Grain overlay for a printed-poster feel */
-body::after {
-  content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 60; opacity: .06; mix-blend-mode: overlay;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-}
+/* Film grain was a fixed full-screen blend layer repainted on every scroll frame: removed for smooth scrolling. */
 
 @layer components {
   /* Heavy italic display type, like a gig poster */
@@ -96,8 +93,8 @@ body::after {
   .photo-tint-red { background: linear-gradient(160deg, rgb(255 42 61 / .55), rgb(120 6 18 / .35) 55%, rgb(10 6 8 / .2)); }
   .photo-tint-soft { background: linear-gradient(170deg, rgb(255 42 61 / .45), rgb(255 42 61 / .12) 60%, transparent); }
   .photo-tint-gold { background: linear-gradient(160deg, rgb(245 179 1 / .5), rgb(120 60 0 / .3) 60%, transparent); }
-  .group:hover .photo-bw { filter: grayscale(.15) contrast(1.08); transform: scale(1.05); }
-  .group:hover [class*="photo-tint-"] { opacity: .35; }
+  /* Hover only scales (GPU transform); no filter recalculation while scrolling. */
+  .group:hover .photo-img { transform: scale(1.05); }
 
   .shake { animation: shake .45s cubic-bezier(.36,.07,.19,.97) both; }
   .no-scrollbar::-webkit-scrollbar { display: none; }

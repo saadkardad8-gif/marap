@@ -55,7 +55,6 @@ function Hero({ games, stats }) {
             </g>
           </svg>
         </div>
-        <div className="animate-smoke absolute -inset-20 bg-[radial-gradient(40%_30%_at_30%_70%,rgba(255,255,255,.06),transparent),radial-gradient(35%_25%_at_80%_85%,rgba(255,80,90,.14),transparent)] blur-2xl" />
 
         {/* Darken behind the copy so it stays readable over the photos */}
         <div className="absolute inset-0 bg-gradient-to-r from-ink from-20% via-ink/70 via-40% to-transparent to-60% rtl:bg-gradient-to-l" />

@@ -43,7 +43,7 @@ async function renderPng(tiers, title) {
 
   const imgs = {};
   await Promise.all(artists.filter((a) => a.imageUrl).map((a) => new Promise((res) => {
-    const im = new Image(); im.onload = () => { imgs[a.slug] = im; res(); }; im.onerror = res; im.src = assetUrl(a.imageUrl);
+    const im = new Image(); im.onload = () => { imgs[a.slug] = im; res(); }; im.onerror = res; im.src = assetUrl(a.imageUrl.replace(/\.webp$/, '-bw-480.webp')); // pre-processed black & white
   })));
 
   TIERS.forEach(({ key, color }, r) => {
@@ -61,9 +61,9 @@ async function renderPng(tiers, title) {
       const im = imgs[slug];
       if (im) {
         const s = Math.max(TILE / im.width, TILE / im.height);
-        ctx.filter = 'grayscale(1) contrast(1.15) brightness(1.1)';
+
         ctx.drawImage(im, x + (TILE - im.width * s) / 2, ty + (TILE - im.height * s) / 3, im.width * s, im.height * s);
-        ctx.filter = 'none'; ctx.fillStyle = 'rgba(225,29,46,0.28)'; ctx.fillRect(x, ty, TILE, TILE);
+
       } else { ctx.fillStyle = '#1a1216'; ctx.fillRect(x, ty, TILE, TILE); }
       const fade = ctx.createLinearGradient(0, ty + TILE * 0.45, 0, ty + TILE);
       fade.addColorStop(0, 'rgba(7,7,10,0)'); fade.addColorStop(1, 'rgba(7,7,10,0.95)');
