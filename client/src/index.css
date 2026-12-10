@@ -89,6 +89,14 @@ body::after {
   .label { display: block; font-size: .72rem; font-weight: 800; text-transform: uppercase; letter-spacing: .08em; color: var(--color-mute); margin-bottom: .4rem; }
 
   .zellige { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='56' viewBox='0 0 56 56'%3E%3Cg fill='none' stroke='%23ffffff' stroke-opacity='.05'%3E%3Cpath d='M28 4l7 17 17 7-17 7-7 17-7-17-17-7 17-7z'/%3E%3Crect x='18' y='18' width='20' height='20' transform='rotate(45 28 28)'/%3E%3C/g%3E%3C/svg%3E"); }
+  /* Photo treatment: contrasty B&W with a red wash; hovering a card brings the colour back. */
+  .photo-bw { filter: grayscale(1) contrast(1.15) brightness(1.15); }
+  .photo-tint-red { background: linear-gradient(160deg, rgb(255 42 61 / .55), rgb(120 6 18 / .35) 55%, rgb(10 6 8 / .2)); }
+  .photo-tint-soft { background: linear-gradient(170deg, rgb(255 42 61 / .45), rgb(255 42 61 / .12) 60%, transparent); }
+  .photo-tint-gold { background: linear-gradient(160deg, rgb(245 179 1 / .5), rgb(120 60 0 / .3) 60%, transparent); }
+  .group:hover .photo-bw { filter: grayscale(.15) contrast(1.08); transform: scale(1.05); }
+  .group:hover [class*="photo-tint-"] { opacity: .35; }
+
   .shake { animation: shake .45s cubic-bezier(.36,.07,.19,.97) both; }
   .no-scrollbar::-webkit-scrollbar { display: none; }
   .no-scrollbar { scrollbar-width: none; }

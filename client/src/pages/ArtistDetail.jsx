@@ -20,7 +20,7 @@ export default function ArtistDetail() {
       <section className="relative overflow-hidden border-b border-white/5" style={{ background: `radial-gradient(80% 100% at 80% 0%, ${c1}55, transparent 70%)` }}>
         <div className="mx-auto grid max-w-7xl items-end gap-8 px-4 py-12 sm:px-6 md:grid-cols-[320px_1fr]">
           <motion.div initial={{ opacity: 0, scale: .9, rotate: -3 }} animate={{ opacity: 1, scale: 1, rotate: -2 }} className="card aspect-square overflow-hidden !rounded-[2rem] shadow-[0_40px_80px_-30px_rgba(225,29,46,.6)]">
-            <ArtistArt artist={a} big />
+            <ArtistArt artist={a} big color fade={false} />
           </motion.div>
           <div>
             <Link to="/artists" className="mb-4 inline-flex items-center gap-2 text-sm font-bold text-mute hover:text-white"><ArrowLeft size={16} className="rtl:rotate-180" />{t('artists.title')}</Link>
@@ -30,6 +30,11 @@ export default function ArtistDetail() {
               <span className="chip !text-sm !text-gold">{t(`era.${a.generation}`)}</span>
               {a.styles.map((s) => <span key={s} className="chip !text-sm">{s}</span>)}
             </div>
+            {a.imageCredit?.author && (
+              <p className="mt-5 text-xs text-mute">
+                {t('artists.photo')} : {a.imageCredit.author} · <a href={a.imageCredit.licenseUrl} target="_blank" rel="noopener noreferrer" className="underline hover:text-white">{a.imageCredit.license}</a> · <a href={a.imageCredit.source} target="_blank" rel="noopener noreferrer" className="underline hover:text-white">Wikimedia Commons</a>
+              </p>
+            )}
           </div>
         </div>
       </section>

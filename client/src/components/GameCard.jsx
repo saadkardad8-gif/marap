@@ -1,31 +1,50 @@
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { Play, Clock, ListOrdered } from 'lucide-react';
-import { Icon } from './ui.jsx';
+import { Icon, Photo } from './ui.jsx';
 import { useI18n } from '../lib/i18n.jsx';
 
-/** Poster-style game card. Big art area, rank badge, chips, play button. */
+/** Photo cover for a game: one artist, or two split by a diagonal with a "?" badge. */
+function Cover({ game, tall }) {
+  const covers = game.covers ?? [];
+  const accent = game.accent || '#e11d2e';
+  if (covers.length === 0) {
+    return (
+      <div className="absolute inset-0" style={{ background: `radial-gradient(120% 120% at 20% 0%, ${accent}cc, #120b10 70%)` }}>
+        <div className="zellige absolute inset-0" />
+        <div className="absolute -bottom-10 -end-6 opacity-25"><Icon name={game.icon} size={tall ? 190 : 150} strokeWidth={1.2} /></div>
+      </div>
+    );
+  }
+  if (covers.length === 1) return <div className="absolute inset-0"><Photo src={`artists/${covers[0]}.webp`} /></div>;
+  return (
+    <div className="absolute inset-0">
+      <div className="absolute inset-0 [clip-path:polygon(0_0,62%_0,38%_100%,0_100%)]"><Photo src={`artists/${covers[0]}.webp`} /></div>
+      <div className="absolute inset-0 [clip-path:polygon(62%_0,100%_0,100%_100%,38%_100%)]"><Photo src={`artists/${covers[1]}.webp`} tint="gold" /></div>
+      <div className="absolute inset-y-0 left-1/2 w-1 -translate-x-1/2 rotate-[13deg] bg-gold shadow-[0_0_18px_rgba(245,179,1,.8)]" />
+      <span className="display absolute left-1/2 top-1/2 grid size-14 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full border-4 border-ink bg-gold text-3xl text-ink shadow-xl">?</span>
+    </div>
+  );
+}
+
+/** Poster-style game card: photo cover, rank, type chip, play button. */
 export default function GameCard({ game, rank, size = 'md' }) {
   const { t, tx } = useI18n();
   const accent = game.accent || '#e11d2e';
+  const tall = size === 'lg';
   return (
     <motion.div whileHover={{ y: -6 }} transition={{ type: 'spring', stiffness: 300, damping: 22 }} className="h-full">
       <Link to={`/play/${game.slug}`} className="card card-hover group flex h-full flex-col overflow-hidden" aria-label={`${tx(game.title)} — ${t('common.play')}`}>
-        <div className={`relative overflow-hidden ${size === 'lg' ? 'h-52' : 'h-40'}`} style={{ background: `radial-gradient(120% 120% at 20% 0%, ${accent}cc, #120b10 70%)` }}>
-          <div className="zellige absolute inset-0" />
-          <div className="absolute -bottom-10 -end-6 opacity-25 transition duration-500 group-hover:scale-110 group-hover:opacity-40">
-            <Icon name={game.icon} size={size === 'lg' ? 190 : 150} strokeWidth={1.2} />
-          </div>
-          <div className="absolute inset-0 flex items-center justify-center">
-            <span className="grid size-16 place-items-center rounded-2xl border border-white/20 bg-black/30 backdrop-blur-sm transition group-hover:rotate-[-6deg] group-hover:scale-110" style={{ boxShadow: `0 0 40px -6px ${accent}` }}>
-              <Icon name={game.icon} size={30} />
-            </span>
-          </div>
-          {rank && <span className="display absolute start-4 top-3 text-4xl text-white/90 drop-shadow">#{rank}</span>}
-          <span className="chip absolute end-3 top-3 !bg-black/40 backdrop-blur">{t(`type.${game.type}`)}</span>
+        <div className={`relative overflow-hidden ${tall ? 'h-64' : 'h-52'}`}>
+          <Cover game={game} tall={tall} />
+          {rank && <span className="display absolute start-4 top-3 text-5xl text-white drop-shadow-[2px_2px_0_rgba(0,0,0,.6)]">#{rank}</span>}
+          <span className="chip absolute end-3 top-3 !border-white/15 !bg-black/50 backdrop-blur">{t(`type.${game.type}`)}</span>
+          <span className="absolute bottom-3 start-4 grid size-11 place-items-center rounded-xl border border-white/20 bg-black/45 backdrop-blur-sm transition group-hover:rotate-[-6deg] group-hover:scale-110" style={{ boxShadow: `0 0 30px -6px ${accent}` }}>
+            <Icon name={game.icon} size={20} />
+          </span>
         </div>
-        <div className="flex flex-1 flex-col p-5">
-          <h3 className="display text-3xl">{tx(game.title)}</h3>
+        <div className="flex flex-1 flex-col p-5 pt-3">
+          <h3 className="display text-3xl leading-none">{tx(game.title)}</h3>
           <p className="mt-2 flex-1 text-sm text-mute">{tx(game.description)}</p>
           <div className="mt-4 flex items-center justify-between gap-2">
             <div className="flex flex-wrap gap-1.5">

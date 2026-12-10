@@ -89,15 +89,36 @@ export function Avatar({ user, size = 40, className = '' }) {
   );
 }
 
-/** Artist visual: real image when the admin set one, otherwise a poster-style monogram. */
-export function ArtistArt({ artist, className = '', big = false }) {
-  const [a, b] = artist?.palette || ['#e11d2e', '#111'];
-  if (artist?.imageUrl) return <img src={artist.imageUrl} alt={artist.name} loading="lazy" className={`size-full object-cover ${className}`} />;
+/** Resolves a public asset path ('artists/x.webp') against the site base (/ or /marap/). Full URLs pass through. */
+export const assetUrl = (src) => {
+  if (!src || /^(https?:)?\/\//.test(src) || src.startsWith('data:')) return src;
+  return `${import.meta.env.BASE_URL}${src.replace(/^\//, '')}`;
+};
+
+/** Moody photo treatment shared by hero, game cards and artist cards: B&W, red tint, dark fade. */
+export function Photo({ src, alt = '', position = '50% 30%', className = '', tint = 'red', fade = true, color = false, eager = false }) {
   return (
-    <div className={`relative flex size-full items-center justify-center overflow-hidden ${className}`} style={{ background: `radial-gradient(120% 90% at 30% 20%, ${a}, ${b} 75%)` }}>
-      <div className="zellige absolute inset-0 opacity-70" />
-      <svg viewBox="0 0 100 100" className="absolute -bottom-4 -right-4 w-2/3 opacity-20"><path d="M50 8 74.7 84 10 37h80L25.3 84z" fill="none" stroke="#fff" strokeWidth="3" /></svg>
-      <span className={`display relative text-white drop-shadow-[3px_3px_0_rgba(0,0,0,.45)] ${big ? 'text-8xl' : 'text-5xl'}`}>{initials(artist?.name)}</span>
+    <div className={`relative size-full overflow-hidden bg-coal ${className}`}>
+      <img src={assetUrl(src)} alt={alt} loading={eager ? 'eager' : 'lazy'} decoding="async" style={{ objectPosition: position }}
+        className={`size-full object-cover transition duration-700 ${color ? '' : 'photo-bw'}`} />
+      {tint && <div className={`photo-tint-${tint} pointer-events-none absolute inset-0 mix-blend-multiply transition-opacity duration-700`} />}
+      {fade && <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-ink via-ink/10 to-transparent" />}
+    </div>
+  );
+}
+
+/** Artist visual: photo when there is one, otherwise a poster-style monogram. */
+export function ArtistArt({ artist, className = '', big = false, fade = true, color = false }) {
+  const [a] = artist?.palette || ['#e11d2e', '#111'];
+  if (artist?.imageUrl) return <Photo src={artist.imageUrl} alt={artist.name} position={artist.imagePosition} className={className} fade={fade} eager={big} color={color} tint={color ? null : 'red'} />;
+  // No photo: a dark poster in the same red/black language as the photos, with the artist's colour as a glow.
+  return (
+    <div className={`relative flex size-full items-center justify-center overflow-hidden bg-[#0d0a0c] ${className}`}>
+      <div className="absolute inset-0" style={{ background: `radial-gradient(90% 70% at 70% 15%, ${a}55, transparent 65%), radial-gradient(80% 60% at 10% 100%, rgba(225,29,46,.35), transparent 70%)` }} />
+      <div className="zellige absolute inset-0 opacity-80" />
+      <svg viewBox="0 0 100 100" className="absolute -bottom-[12%] -end-[12%] w-[85%] opacity-25" aria-hidden="true"><path d="M50 8 74.7 84 10 37h80L25.3 84z" fill="none" stroke="#e11d2e" strokeWidth="2.5" /></svg>
+      <span className={`display chrome relative ${big ? 'text-9xl' : 'text-7xl'}`} aria-hidden="true">{initials(artist?.name)}</span>
+      <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-ink via-transparent to-transparent" />
     </div>
   );
 }

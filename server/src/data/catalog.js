@@ -1,12 +1,15 @@
 // Seed catalog. Artist entries stick to widely documented, non-controversial facts
 // (city, group membership, well-known releases). Admins can enrich everything from the dashboard.
+// Photos come from Wikimedia Commons under free licenses; imageCredit holds the required attribution.
 // Lyric snippets in `bars` are ORIGINAL lines written for this platform, not quotes.
 
 const t = (en, fr, dr) => ({ en, fr, dr });
 
 export const artists = [
   {
-    name: 'Don Bigg', slug: 'don-bigg', city: 'Casablanca', generation: 'golden', featured: true,
+    name: 'Don Bigg', slug: 'don-bigg', imageUrl: 'artists/don-bigg.webp', imagePosition: '50% 35%',
+    imageCredit: { author: 'Spy-jones', license: 'CC BY-SA 3.0', licenseUrl: 'https://creativecommons.org/licenses/by-sa/3.0/', source: 'https://commons.wikimedia.org/wiki/File:BiggTaoufiqHazeb.jpg' },
+    city: 'Casablanca', generation: 'golden', featured: true,
     styles: ['Conscious', 'Boom bap'], palette: ['#e11d2e', '#1a1a1a'],
     bio: t(
       'One of the most influential voices in Moroccan rap. Don Bigg rose through the Casablanca scene in the 2000s and became known for direct, socially engaged lyrics in Darija. His 2006 album "Mgharba Tal Moute" is widely cited as a landmark for the genre in Morocco.',
@@ -17,7 +20,9 @@ export const artists = [
     clues: ['Casablanca', 'Rose to fame in the 2000s', 'Album "Mgharba Tal Moute" (2006)'],
   },
   {
-    name: 'ElGrandeToto', slug: 'elgrandetoto', city: 'Casablanca', generation: 'new-wave', featured: true,
+    name: 'ElGrandeToto', slug: 'elgrandetoto', imageUrl: 'artists/elgrandetoto.webp', imagePosition: '50% 30%',
+    imageCredit: { author: 'Mohamed ElAmine Ould Mamar (drawing)', license: 'CC BY-SA 4.0', licenseUrl: 'https://creativecommons.org/licenses/by-sa/4.0/', source: 'https://commons.wikimedia.org/wiki/File:Portrait_de_ElGrande_Toto_02.jpg' },
+    city: 'Casablanca', generation: 'new-wave', featured: true,
     styles: ['Trap', 'Street rap'], palette: ['#f43f5e', '#0b0b0f'],
     bio: t(
       'A leading figure of the new Moroccan wave. ElGrandeToto built a massive streaming audience with trap-driven records mixing Darija, French and English. His album "Caméléon" was released in 2022.',
@@ -28,7 +33,9 @@ export const artists = [
     clues: ['Casablanca', 'New wave, trap sound', 'Album "Caméléon" (2022)'],
   },
   {
-    name: 'Dizzy DROS', slug: 'dizzy-dros', city: 'Casablanca', generation: 'golden', featured: true,
+    name: 'Dizzy DROS', slug: 'dizzy-dros', imageUrl: 'artists/dizzy-dros.webp', imagePosition: '75% 28%',
+    imageCredit: { author: 'Zmhamdi', license: 'CC BY-SA 4.0', licenseUrl: 'https://creativecommons.org/licenses/by-sa/4.0/', source: 'https://commons.wikimedia.org/wiki/File:LS_FESTIVAL_x_Dizzy_DROS.jpg' },
+    city: 'Casablanca', generation: 'golden', featured: true,
     styles: ['Lyrical', 'Boom bap', 'Trap'], palette: ['#22c55e', '#111827'],
     bio: t(
       'A Casablanca rapper respected for dense wordplay and technical delivery in Darija. Dizzy DROS is often named among the strongest lyricists of his generation and moves comfortably between boom bap and modern production.',
@@ -50,7 +57,9 @@ export const artists = [
     clues: ['A duo', 'From Safi', 'Members: Shobee and Small X'],
   },
   {
-    name: 'Manal', slug: 'manal', city: '', generation: 'new-wave', featured: false,
+    name: 'Manal', slug: 'manal', imageUrl: 'artists/manal.webp', imagePosition: '50% 25%',
+    imageCredit: { author: 'Lalla plus', license: 'CC BY 3.0', licenseUrl: 'https://creativecommons.org/licenses/by/3.0/', source: 'https://commons.wikimedia.org/wiki/File:Manal.png' },
+    city: '', generation: 'new-wave', featured: false,
     styles: ['R&B', 'Pop-rap'], palette: ['#ec4899', '#1f1235'],
     bio: t(
       'Singer and songwriter who blends R&B, pop and urban sounds with Darija. Manal is one of the most visible women in the Moroccan urban scene.',
@@ -61,7 +70,9 @@ export const artists = [
     clues: ['Singer and songwriter', 'Blends R&B and pop', 'Track "Niya"'],
   },
   {
-    name: 'Lartiste', slug: 'lartiste', city: 'France / Morocco', generation: 'new-wave', featured: false,
+    name: 'Lartiste', slug: 'lartiste', imageUrl: 'artists/lartiste.webp', imagePosition: '50% 35%',
+    imageCredit: { author: 'Polkakaoba38', license: 'CC BY-SA 4.0', licenseUrl: 'https://creativecommons.org/licenses/by-sa/4.0/', source: 'https://commons.wikimedia.org/wiki/File:Lartiste_en_concert.png' },
+    city: 'France / Morocco', generation: 'new-wave', featured: false,
     styles: ['Pop-rap', 'Urban'], palette: ['#f59e0b', '#111111'],
     bio: t(
       'French-Moroccan artist whose melodic, pop-leaning rap reached audiences across Europe and North Africa. His single "Mafiosa" (2018) became a major hit.',
@@ -72,7 +83,9 @@ export const artists = [
     clues: ['French-Moroccan', 'Melodic, pop-leaning rap', 'Hit single "Mafiosa" (2018)'],
   },
   {
-    name: 'Muslim', slug: 'muslim', city: 'Tangier', generation: 'golden', featured: false,
+    name: 'Muslim', slug: 'muslim', imageUrl: 'artists/muslim.webp', imagePosition: '50% 30%',
+    imageCredit: { author: 'MRE24 Archive', license: 'CC BY-SA 4.0', licenseUrl: 'https://creativecommons.org/licenses/by-sa/4.0/', source: 'https://commons.wikimedia.org/wiki/File:Muslim_rap.jpg' },
+    city: 'Tangier', generation: 'golden', featured: false,
     styles: ['Conscious', 'Boom bap'], palette: ['#38bdf8', '#0b1220'],
     bio: t(
       'A rapper from Tangier known for socially conscious themes and a loyal following built over many years in the Moroccan scene.',
@@ -108,27 +121,27 @@ export const artists = [
 
 export const games = [
   {
-    slug: 'shkoun-hada', type: 'guess-rapper', icon: 'ScanFace', accent: '#e11d2e', order: 1, featured: true, questionsPerRound: 8, timePerQuestion: 15,
+    slug: 'shkoun-hada', covers: ['muslim','don-bigg'], type: 'guess-rapper', icon: 'ScanFace', accent: '#e11d2e', order: 1, featured: true, questionsPerRound: 8, timePerQuestion: 15,
     title: t('Shkoun Hada?', 'Shkoun Hada ?', 'شكون هادا؟'),
     description: t('A profile card, four names. Who is it?', 'Une fiche, quatre noms. C’est qui ?', 'بطاقة وربعة ديال الأسماء. شكون هو؟'),
   },
   {
-    slug: 'smiya-dyal-track', type: 'guess-song', icon: 'Disc3', accent: '#f59e0b', order: 2, featured: true, questionsPerRound: 6, timePerQuestion: 15,
+    slug: 'smiya-dyal-track', covers: ['lartiste'], type: 'guess-song', icon: 'Disc3', accent: '#f59e0b', order: 2, featured: true, questionsPerRound: 6, timePerQuestion: 15,
     title: t('Name the Track', 'Trouve le son', 'جيب سمية التراك'),
     description: t('Release details, artists and titles. Connect them.', 'Détails de sortie, artistes et titres. Relie-les.', 'التفاصيل، الفنانين والعناوين. ربط بيناتهم.'),
   },
   {
-    slug: 'kmel-l-bar', type: 'complete-lyrics', icon: 'PenLine', accent: '#22c55e', order: 3, featured: true, questionsPerRound: 8, timePerQuestion: 15,
+    slug: 'kmel-l-bar', covers: ['dizzy-dros'], type: 'complete-lyrics', icon: 'PenLine', accent: '#22c55e', order: 3, featured: true, questionsPerRound: 8, timePerQuestion: 15,
     title: t('Finish the Bar', 'Complète la rime', 'كمّل البار'),
     description: t('Original Darija bars with a missing word. Find the punch.', 'Des rimes originales en darija avec un mot manquant.', 'بارات أصلية بالدارجة ناقصاها كلمة. لقا البانش.'),
   },
   {
-    slug: 'tlata-dyal-clues', type: 'clues', icon: 'Search', accent: '#38bdf8', order: 4, featured: true, questionsPerRound: 6, timePerQuestion: 21,
+    slug: 'tlata-dyal-clues', covers: ['elgrandetoto'], type: 'clues', icon: 'Search', accent: '#38bdf8', order: 4, featured: true, questionsPerRound: 6, timePerQuestion: 21,
     title: t('Three Clues', 'Trois indices', 'تلاتة ديال الكلوز'),
     description: t('Clues drop one by one. Answer early for big points.', 'Les indices tombent un par un. Réponds tôt pour plus de points.', 'الكلوز كيطيحو وحدة بوحدة. جاوب بكري تاخد پوانات كثر.'),
   },
   {
-    slug: 'rap-iq', type: 'quiz', icon: 'Brain', accent: '#a855f7', order: 5, featured: true, questionsPerRound: 10, timePerQuestion: 15,
+    slug: 'rap-iq', covers: ['manal'], type: 'quiz', icon: 'Brain', accent: '#a855f7', order: 5, featured: true, questionsPerRound: 10, timePerQuestion: 15,
     title: t('Rap IQ Quiz', 'Quiz Rap IQ', 'كويز Rap IQ'),
     description: t('Culture, slang, scenes and history. Prove your level.', 'Culture, argot, scènes et histoire. Montre ton niveau.', 'الثقافة، الكلمات، السينات والتاريخ. بيّن المستوى ديالك.'),
   },

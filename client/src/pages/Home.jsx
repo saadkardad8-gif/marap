@@ -5,10 +5,18 @@ import { useApi, useDocumentMeta } from '../lib/hooks.js';
 import { useAuth } from '../lib/auth.jsx';
 import { useI18n } from '../lib/i18n.jsx';
 import { rankInfo } from '../lib/progression.js';
-import { Crown, Crowd, Flag, Koutoubia, Palms, MoroccoStar } from '../components/Brand.jsx';
-import { ArtistArt, Avatar, ErrorState, Marquee, Progress, Reveal, SectionHeader, Skeleton } from '../components/ui.jsx';
+import { Crown, Crowd, Flag, Koutoubia, MoroccoStar } from '../components/Brand.jsx';
+import { ArtistArt, Avatar, ErrorState, Marquee, Photo, Progress, Reveal, SectionHeader, Skeleton } from '../components/ui.jsx';
 import GameCard from '../components/GameCard.jsx';
 import { STATIC } from '../config.js';
+
+// Three slanted panels across the right side of the hero (photos: Wikimedia Commons, credited on artist pages).
+// Each panel is its own box so its photo is framed inside it; clip coordinates are local to that box.
+const HERO_PANELS = [
+  { slug: 'dizzy-dros', name: 'Dizzy DROS', pos: '72% 20%', left: '0%', width: '46%', clip: 'polygon(0 0, 100% 0, 74% 100%, 0 100%)', labelLeft: '10%' },
+  { slug: 'elgrandetoto', name: 'ElGrandeToto', pos: '50% 25%', left: '34%', width: '42%', clip: 'polygon(28.6% 0, 100% 0, 71.4% 100%, 0 100%)', labelLeft: '14%' },
+  { slug: 'muslim', name: 'Muslim', pos: '50% 35%', left: '64%', width: '36%', clip: 'polygon(33.3% 0, 100% 0, 100% 100%, 0 100%)', labelLeft: '28%' },
+];
 
 function Hero({ games, stats }) {
   const { t, fmt, rtl } = useI18n();
@@ -21,23 +29,38 @@ function Hero({ games, stats }) {
 
   return (
     <section className="relative isolate -mt-16 overflow-hidden pt-16">
-      {/* Stage: user artwork (if provided) + drawn Marrakech night scene */}
+      {/* Stage: red night sky, Koutoubia, and a slanted collage of artist photos on the right */}
       <div className="absolute inset-0 -z-10">
-        <div className="absolute inset-0 bg-cover bg-center opacity-40" style={{ backgroundImage: `url(${import.meta.env.BASE_URL}brand/hero.jpg)` }} />
-        <div className="absolute inset-0 bg-[radial-gradient(70%_60%_at_70%_40%,rgba(225,29,46,.45),transparent_70%),radial-gradient(50%_50%_at_10%_80%,rgba(122,6,18,.6),transparent_70%)]" />
-        <div className="animate-smoke absolute -inset-20 bg-[radial-gradient(40%_30%_at_30%_70%,rgba(255,255,255,.07),transparent),radial-gradient(35%_25%_at_80%_80%,rgba(255,80,90,.12),transparent)] blur-2xl" />
-        <Flag className="absolute -start-24 -top-6 w-[520px] rotate-[-6deg] opacity-35 blur-[2px] [mask-image:radial-gradient(70%_70%_at_40%_40%,#000,transparent)] sm:w-[720px]" />
-        <div className="absolute end-[24%] top-16 size-20 rounded-full bg-[radial-gradient(circle_at_35%_35%,#f5f5f4,#a8a29e_60%,#57534e)] opacity-70 shadow-[0_0_80px_rgba(255,255,255,.25)] sm:size-28" />
-        <Koutoubia className="absolute bottom-24 end-[2%] h-[38%] opacity-50 sm:h-[60%] lg:end-[5%] lg:h-[72%] lg:opacity-80 drop-shadow-[0_0_60px_rgba(255,120,40,.45)] [mask-image:linear-gradient(to_bottom,#000_55%,transparent)]" />
-        <Palms className="absolute bottom-16 end-[-3%] hidden h-[42%] opacity-90 sm:block" />
-        {/* Darken behind the copy so it stays readable over any artwork */}
-        <div className="absolute inset-0 bg-gradient-to-r from-ink/95 via-ink/60 to-transparent rtl:bg-gradient-to-l" />
+        <div className="absolute inset-0 bg-[radial-gradient(70%_60%_at_75%_35%,rgba(225,29,46,.5),transparent_70%),radial-gradient(50%_50%_at_10%_80%,rgba(122,6,18,.55),transparent_70%)]" />
+        <Flag className="absolute -start-24 -top-6 w-[520px] rotate-[-6deg] opacity-25 blur-[2px] [mask-image:radial-gradient(70%_70%_at_40%_40%,#000,transparent)] sm:w-[720px]" />
+        <Koutoubia className="absolute bottom-24 end-[38%] hidden h-[62%] opacity-40 lg:block drop-shadow-[0_0_60px_rgba(255,120,40,.45)] [mask-image:linear-gradient(to_bottom,#000_55%,transparent)]" />
+
+        <div dir="ltr" className="absolute inset-y-0 end-0 w-full opacity-45 sm:w-[78%] lg:w-[58%] lg:opacity-100 [mask-image:linear-gradient(to_left,#000_75%,transparent)] rtl:[mask-image:linear-gradient(to_right,#000_75%,transparent)]">
+          {HERO_PANELS.map((p, i) => (
+            <motion.div key={p.slug} initial={{ opacity: 0, x: 60 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.15 + i * 0.12, duration: 0.8, ease: [0.2, 0.8, 0.2, 1] }}
+              className="absolute inset-y-0" style={{ left: p.left, width: p.width, clipPath: p.clip }}>
+              <Photo src={`artists/${p.slug}.webp`} position={p.pos} fade={false} tint="soft" eager />
+              <span className="display absolute bottom-[24%] hidden text-3xl text-white drop-shadow-[2px_2px_0_rgba(0,0,0,.75)] lg:block" style={{ left: p.labelLeft }}>{p.name}</span>
+            </motion.div>
+          ))}
+          {/* gold seams along the panel edges (bottom 34%/64% → top 46%/76%) */}
+          <svg className="pointer-events-none absolute inset-0 size-full" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+            <g stroke="#f5b301" strokeWidth="0.45" vectorEffect="non-scaling-stroke" style={{ filter: 'drop-shadow(0 0 6px rgba(245,179,1,.8))' }}>
+              <line x1="46" y1="0" x2="34" y2="100" strokeWidth="3" vectorEffect="non-scaling-stroke" />
+              <line x1="76" y1="0" x2="64" y2="100" strokeWidth="3" vectorEffect="non-scaling-stroke" />
+            </g>
+          </svg>
+        </div>
+        <div className="animate-smoke absolute -inset-20 bg-[radial-gradient(40%_30%_at_30%_70%,rgba(255,255,255,.06),transparent),radial-gradient(35%_25%_at_80%_85%,rgba(255,80,90,.14),transparent)] blur-2xl" />
+
+        {/* Darken behind the copy so it stays readable over the photos */}
+        <div className="absolute inset-0 bg-gradient-to-r from-ink from-20% via-ink/70 via-40% to-transparent to-60% rtl:bg-gradient-to-l" />
         <div className="absolute inset-x-0 top-0 h-32 bg-gradient-to-b from-ink to-transparent" />
         <Crowd className="absolute inset-x-0 bottom-0 h-40 w-full opacity-95" />
-        <div className="absolute inset-x-0 bottom-0 h-40 bg-gradient-to-t from-ink to-transparent" />
+        <div className="absolute inset-x-0 bottom-0 h-48 bg-gradient-to-t from-ink via-ink/80 to-transparent" />
       </div>
 
-      <div className="mx-auto grid min-h-[calc(100svh-4rem)] max-w-7xl items-center gap-10 px-4 pb-44 pt-10 sm:px-6 lg:grid-cols-[1.25fr_1fr]">
+      <div className="mx-auto grid min-h-[calc(100svh-4rem)] max-w-7xl items-center gap-10 px-4 pb-44 pt-10 sm:px-6 lg:grid-cols-[1.1fr_1fr]">
         <div>
           <motion.span initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="pill-count !bg-black/50 backdrop-blur">
             <span className="size-2 animate-pulse rounded-full bg-neon" />
@@ -60,31 +83,27 @@ function Hero({ games, stats }) {
             <Link to="/games" className="btn btn-primary !px-7 !py-4 !text-base">{t('hero.cta')}<ArrowRight size={18} className="rtl:rotate-180" /></Link>
             <button onClick={surprise} className="btn btn-ghost !py-4 backdrop-blur"><Dices size={18} />{t('hero.surprise')}</button>
           </motion.div>
-        </div>
 
-        {/* Rap IQ card */}
-        <motion.div initial={{ opacity: 0, x: 40 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: .4, type: 'spring' }} className="lg:justify-self-end">
-          <div className="card w-full max-w-sm overflow-hidden !bg-black/55 p-6 backdrop-blur-xl">
-            <div className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-blood via-gold to-atlas" />
-            <p className="text-xs font-extrabold uppercase tracking-widest text-gold">{t('hero.iq')}</p>
-            <div className="mt-2 flex items-end gap-4">
-              <span className="display text-7xl">{fmt(xp)}</span>
-              <div className="pb-2">
-                <p className="font-extrabold">{t(`rank.${rank.key}`)}</p>
-                {rank.next && <p className="text-xs text-mute">{t('hero.next', { xp: fmt(rank.next.min) })}</p>}
+          {/* Compact Rap IQ card */}
+          <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: .8 }} className="mt-8 max-w-md">
+            <div className="flex items-center gap-4 overflow-hidden rounded-2xl border border-gold/40 bg-black/60 p-4 backdrop-blur-xl">
+              <span className="display grid h-16 min-w-16 place-items-center rounded-xl bg-gradient-to-b from-gold to-[#c98a00] px-3 text-4xl text-ink">{fmt(xp)}</span>
+              <div className="min-w-0 flex-1">
+                <p className="text-[10px] font-extrabold uppercase tracking-widest text-gold">{t('hero.iq')}</p>
+                <p className="truncate font-extrabold">{t(`rank.${rank.key}`)}{rank.next && <span className="ms-2 text-xs font-semibold text-mute">{t('hero.next', { xp: fmt(rank.next.min) })}</span>}</p>
+                <Progress value={rank.progress} className="mt-2" color="bg-gradient-to-r from-blood to-gold" />
+                <p className="mt-2 flex items-center gap-1.5 text-xs font-bold"><Flame size={13} className="text-neon" />{t('hero.streak', { n: user?.dailyStreak?.count ?? 0 })}</p>
               </div>
             </div>
-            <Progress value={rank.progress} className="mt-4" color="bg-gradient-to-r from-blood to-gold" />
-            <div className="mt-4 flex items-center justify-between text-sm">
-              <span className="flex items-center gap-1.5 font-bold"><Flame size={16} className="text-neon" />{t('hero.streak', { n: user?.dailyStreak?.count ?? 0 })}</span>
-              {!user && <Link to="/register" className="text-xs font-bold text-gold hover:underline">{t('nav.register')} →</Link>}
-            </div>
-            {!user && <p className="mt-3 text-xs text-mute">{t('hero.guest')}</p>}
-            <Link to={STATIC ? `/u/${user?.username ?? ""}` : "/leaderboard"} className="mt-5 flex items-center justify-between rounded-2xl border border-white/10 bg-white/5 px-4 py-3 text-sm font-bold hover:border-gold/60">
-              <span className="flex items-center gap-2"><Trophy size={16} className="text-gold" />{t(STATIC ? 'hero.seeProfile' : 'hero.seeBoard')}</span><ArrowRight size={16} className="rtl:rotate-180" />
+            <Link to={STATIC ? `/u/${user?.username ?? ''}` : '/leaderboard'} className="mt-3 inline-flex items-center gap-2 text-sm font-bold text-white/85 hover:text-gold">
+              <Trophy size={15} className="text-gold" />{t(STATIC ? 'hero.seeProfile' : 'hero.seeBoard')}<ArrowRight size={15} className="rtl:rotate-180" />
             </Link>
-          </div>
-        </motion.div>
+            {!user && !STATIC && <p className="mt-2 text-xs text-mute">{t('hero.guest')} · <Link to="/register" className="font-bold text-gold hover:underline">{t('nav.register')}</Link></p>}
+          </motion.div>
+        </div>
+
+        {/* Right column stays empty: the photo collage shows through */}
+        <div className="hidden lg:block" aria-hidden="true" />
       </div>
     </section>
   );
@@ -167,7 +186,7 @@ function Artists() {
         {data?.artists.map((a, i) => (
           <Reveal key={a._id} delay={i * 0.06} className="min-w-[260px] snap-start">
             <Link to={`/artists/${a.slug}`} className="card card-hover group block overflow-hidden">
-              <div className="relative h-60 overflow-hidden"><div className="size-full transition duration-700 group-hover:scale-105"><ArtistArt artist={a} /></div>
+              <div className="relative h-80 overflow-hidden"><ArtistArt artist={a} />
                 <div className="absolute inset-0 bg-gradient-to-t from-black via-black/10 to-transparent" />
                 <div className="absolute inset-x-4 bottom-3"><h3 className="display text-4xl">{a.name}</h3><p className="text-xs font-bold text-white/70">{a.city} · {t(`era.${a.generation}`)}</p></div>
               </div>

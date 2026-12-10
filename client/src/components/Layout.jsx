@@ -146,7 +146,7 @@ function Footer() {
       </div>
       <div className="border-t border-white/5">
         <div className="mx-auto flex max-w-7xl flex-col gap-2 px-4 py-6 text-xs text-mute sm:px-6 md:flex-row md:justify-between">
-          <span>© {new Date().getFullYear()} MARAP · {t('footer.rights')}</span>
+          <span>© {new Date().getFullYear()} MARAP · {t('footer.rights')}<br />{t('footer.photos')}</span>
           <span className="flex items-center gap-1.5"><Flame size={12} className="text-neon" />{t('footer.disclaimer')}</span>
         </div>
       </div>
