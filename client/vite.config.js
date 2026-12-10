@@ -16,7 +16,7 @@ export default defineConfig(({ mode }) => {
       tailwindcss(),
       // Installable web app: manifest, icons, and a service worker that caches the app for offline play.
       VitePWA({
-        registerType: 'prompt',
+        registerType: 'autoUpdate', // new versions replace the cached app on the next load, no button to press
         injectRegister: false, // registered from src/lib/pwa.js so the UI can offer updates
         includeAssets: ['favicon.svg', 'icons/apple-touch-icon.png', 'artists/*.webp'],
         manifest: {
@@ -50,6 +50,8 @@ export default defineConfig(({ mode }) => {
           navigateFallback: `${base}index.html`,
           navigateFallbackDenylist: [/^\/api\//],
           cleanupOutdatedCaches: true,
+          skipWaiting: true,
+          clientsClaim: true,
           runtimeCaching: [
             {
               urlPattern: ({ url }) => url.origin === 'https://fonts.googleapis.com',
