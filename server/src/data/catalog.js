@@ -7,7 +7,7 @@ const t = (en, fr, dr) => ({ en, fr, dr });
 
 export const artists = [
   {
-    name: 'Don Bigg', slug: 'don-bigg', imageUrl: 'artists/don-bigg.webp', imagePosition: '50% 35%',
+    name: 'Don Bigg', slug: 'don-bigg', deezerId: 342437, imageUrl: 'artists/don-bigg.webp', imagePosition: '50% 35%',
     imageCredit: { author: 'Spy-jones', license: 'CC BY-SA 3.0', licenseUrl: 'https://creativecommons.org/licenses/by-sa/3.0/', source: 'https://commons.wikimedia.org/wiki/File:BiggTaoufiqHazeb.jpg' },
     city: 'Casablanca', generation: 'golden', featured: true,
     styles: ['Conscious', 'Boom bap'], palette: ['#e11d2e', '#1a1a1a'],
@@ -20,7 +20,7 @@ export const artists = [
     clues: ['Casablanca', 'Rose to fame in the 2000s', 'Album "Mgharba Tal Moute" (2006)'],
   },
   {
-    name: 'ElGrandeToto', slug: 'elgrandetoto', imageUrl: 'artists/elgrandetoto.webp', imagePosition: '50% 30%',
+    name: 'ElGrandeToto', slug: 'elgrandetoto', deezerId: 52463032, imageUrl: 'artists/elgrandetoto.webp', imagePosition: '50% 30%',
     imageCredit: { author: 'Mohamed ElAmine Ould Mamar (drawing)', license: 'CC BY-SA 4.0', licenseUrl: 'https://creativecommons.org/licenses/by-sa/4.0/', source: 'https://commons.wikimedia.org/wiki/File:Portrait_de_ElGrande_Toto_02.jpg' },
     city: 'Casablanca', generation: 'new-wave', featured: true,
     styles: ['Trap', 'Street rap'], palette: ['#f43f5e', '#0b0b0f'],
@@ -33,7 +33,7 @@ export const artists = [
     clues: ['Casablanca', 'New wave, trap sound', 'Album "Caméléon" (2022)'],
   },
   {
-    name: 'Dizzy DROS', slug: 'dizzy-dros', imageUrl: 'artists/dizzy-dros.webp', imagePosition: '75% 28%',
+    name: 'Dizzy DROS', slug: 'dizzy-dros', deezerId: 5361605, imageUrl: 'artists/dizzy-dros.webp', imagePosition: '75% 28%',
     imageCredit: { author: 'Zmhamdi', license: 'CC BY-SA 4.0', licenseUrl: 'https://creativecommons.org/licenses/by-sa/4.0/', source: 'https://commons.wikimedia.org/wiki/File:LS_FESTIVAL_x_Dizzy_DROS.jpg' },
     city: 'Casablanca', generation: 'golden', featured: true,
     styles: ['Lyrical', 'Boom bap', 'Trap'], palette: ['#22c55e', '#111827'],
@@ -46,7 +46,7 @@ export const artists = [
     clues: ['Casablanca', 'Known for wordplay and technique', 'Moves between boom bap and trap'],
   },
   {
-    name: 'Shayfeen', slug: 'shayfeen', city: 'Safi', generation: 'new-wave', featured: true,
+    name: 'Shayfeen', slug: 'shayfeen', deezerId: 9841534, city: 'Safi', generation: 'new-wave', featured: true,
     styles: ['Trap', 'Experimental'], palette: ['#0f7b3e', '#e11d2e'],
     bio: t(
       'A duo from Safi made up of Shobee and Small X. Shayfeen helped put cities outside the Casablanca–Rabat axis on the map with a modern, experimental sound and strong visual identity.',
@@ -57,7 +57,7 @@ export const artists = [
     clues: ['A duo', 'From Safi', 'Members: Shobee and Small X'],
   },
   {
-    name: 'Manal', slug: 'manal', imageUrl: 'artists/manal.webp', imagePosition: '50% 25%',
+    name: 'Manal', slug: 'manal', deezerId: 451940, imageUrl: 'artists/manal.webp', imagePosition: '50% 25%',
     imageCredit: { author: 'Lalla plus', license: 'CC BY 3.0', licenseUrl: 'https://creativecommons.org/licenses/by/3.0/', source: 'https://commons.wikimedia.org/wiki/File:Manal.png' },
     city: '', generation: 'new-wave', featured: false,
     styles: ['R&B', 'Pop-rap'], palette: ['#ec4899', '#1f1235'],
@@ -70,7 +70,7 @@ export const artists = [
     clues: ['Singer and songwriter', 'Blends R&B and pop', 'Track "Niya"'],
   },
   {
-    name: 'Lartiste', slug: 'lartiste', imageUrl: 'artists/lartiste.webp', imagePosition: '50% 35%',
+    name: 'Lartiste', slug: 'lartiste', deezerId: 1670355, imageUrl: 'artists/lartiste.webp', imagePosition: '50% 35%',
     imageCredit: { author: 'Polkakaoba38', license: 'CC BY-SA 4.0', licenseUrl: 'https://creativecommons.org/licenses/by-sa/4.0/', source: 'https://commons.wikimedia.org/wiki/File:Lartiste_en_concert.png' },
     city: 'France / Morocco', generation: 'new-wave', featured: false,
     styles: ['Pop-rap', 'Urban'], palette: ['#f59e0b', '#111111'],
@@ -83,7 +83,7 @@ export const artists = [
     clues: ['French-Moroccan', 'Melodic, pop-leaning rap', 'Hit single "Mafiosa" (2018)'],
   },
   {
-    name: 'Muslim', slug: 'muslim', imageUrl: 'artists/muslim.webp', imagePosition: '50% 30%',
+    name: 'Muslim', slug: 'muslim', deezerId: 341109, imageUrl: 'artists/muslim.webp', imagePosition: '50% 30%',
     imageCredit: { author: 'MRE24 Archive', license: 'CC BY-SA 4.0', licenseUrl: 'https://creativecommons.org/licenses/by-sa/4.0/', source: 'https://commons.wikimedia.org/wiki/File:Muslim_rap.jpg' },
     city: 'Tangier', generation: 'golden', featured: false,
     styles: ['Conscious', 'Boom bap'], palette: ['#38bdf8', '#0b1220'],
@@ -96,7 +96,7 @@ export const artists = [
     clues: ['From Tangier', 'Socially conscious themes', 'A long-standing name of the scene'],
   },
   {
-    name: 'H-Kayne', slug: 'h-kayne', city: 'Meknes', generation: 'pioneer', featured: false,
+    name: 'H-Kayne', slug: 'h-kayne', deezerId: 1343557, city: 'Meknes', generation: 'pioneer', featured: false,
     styles: ['Old school', 'Boom bap'], palette: ['#a3e635', '#14140f'],
     bio: t(
       'A group from Meknes counted among the pioneers of Moroccan rap. H-Kayne helped bring rap in Darija to festival stages in the 2000s.',
@@ -107,7 +107,7 @@ export const artists = [
     clues: ['A group', 'From Meknes', 'Pioneers of the 2000s scene'],
   },
   {
-    name: 'Fnaïre', slug: 'fnaire', city: 'Marrakech', generation: 'pioneer', featured: false,
+    name: 'Fnaïre', slug: 'fnaire', deezerId: 2469601, city: 'Marrakech', generation: 'pioneer', featured: false,
     styles: ['Fusion', 'Traditional'], palette: ['#fb923c', '#1c1008'],
     bio: t(
       'A group from Marrakech known for fusing rap with traditional Moroccan music. Fnaïre showed that rap and heritage sounds could live on the same track.',
@@ -127,8 +127,8 @@ export const games = [
   {
     slug: 'rapper-battle', category: 'battles', path: '/battle', badge: 'VS', covers: ['dizzy-dros', 'muslim'], type: 'battle', icon: 'Swords', accent: '#e11d2e', order: 1, featured: true, questionsPerRound: 7, timePerQuestion: 60,
     title: t('Rapper Battle', 'Rapper Battle', 'باطل ديال الرابورات'),
-    description: t('Eight rappers, head to head. Knock them out one by one and crown your champion.', 'Huit rappeurs en face à face. Élimine-les un par un et couronne ton champion.', 'تمنية ديال الرابورات وجه لوجه. حيّدهم واحد بواحد وتوّج البطل ديالك.'),
-    tags: [tag('Knockout', 'Élimination', 'إقصاء'), tag('Your pick', 'Ton choix', 'الاختيار ديالك')],
+    description: t('Rappers head to head, 15 seconds of their biggest track each. Knock them out and crown your champion.', 'Rappeurs en face à face, 15 secondes de leur plus gros son chacun. Élimine-les et couronne ton champion.', 'رابورات وجه لوجه، 15 ثانية من أكبر تراك ديال كل واحد. حيّدهم وتوّج البطل ديالك.'),
+    tags: [tag('Listen', 'Écoute', 'سمع'), tag('Knockout', 'Élimination', 'إقصاء')],
   },
   {
     slug: 'tier-list', category: 'battles', path: '/tier-list', badge: 'S', covers: ['elgrandetoto', 'don-bigg'], type: 'ranking', icon: 'Crown', accent: '#f5b301', order: 2, featured: true, questionsPerRound: 9, timePerQuestion: 60,
