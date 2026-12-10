@@ -7,9 +7,11 @@ import { Avatar } from './ui.jsx';
 import { useAuth } from '../lib/auth.jsx';
 import { LANGS, useI18n } from '../lib/i18n.jsx';
 import { levelFromXp } from '../lib/progression.js';
-import { SOCIAL } from '../config.js';
+import { SOCIAL, STATIC } from '../config.js';
 
-const links = [['/games', 'nav.games'], ['/daily', 'nav.daily'], ['/artists', 'nav.artists'], ['/leaderboard', 'nav.leaderboard'], ['/community', 'nav.community']];
+const links = STATIC
+  ? [['/games', 'nav.games'], ['/daily', 'nav.daily'], ['/artists', 'nav.artists']]
+  : [['/games', 'nav.games'], ['/daily', 'nav.daily'], ['/artists', 'nav.artists'], ['/leaderboard', 'nav.leaderboard'], ['/community', 'nav.community']];
 
 function LangSwitch({ compact = false }) {
   const { lang, setLang } = useI18n();
@@ -52,7 +54,7 @@ function UserMenu() {
             <Link to={`/u/${user.username}`} className={item}><User size={15} />{t('nav.profile')}</Link>
             <Link to="/settings" className={item}><Settings size={15} />{t('nav.settings')}</Link>
             {isAdmin && <Link to="/admin" className={`${item} text-gold`}><Shield size={15} />{t('nav.admin')}</Link>}
-            <button className={`${item} text-red-300`} onClick={() => { logout(); nav('/'); }}><LogOut size={15} />{t('nav.logout')}</button>
+            {!STATIC && <button className={`${item} text-red-300`} onClick={() => { logout(); nav('/'); }}><LogOut size={15} />{t('nav.logout')}</button>}
           </motion.div>
         )}
       </AnimatePresence>
@@ -85,7 +87,7 @@ function Navbar() {
           ))}
         </div>
         <div className="ms-auto flex items-center gap-2">
-          <Link to="/leaderboard" className="hidden flex-col items-center px-2 text-[9px] font-extrabold uppercase tracking-wider text-gold md:flex"><Trophy size={18} />{t('nav.leaderboard')}</Link>
+          {!STATIC && <Link to="/leaderboard" className="hidden flex-col items-center px-2 text-[9px] font-extrabold uppercase tracking-wider text-gold md:flex"><Trophy size={18} />{t('nav.leaderboard')}</Link>}
           <div className="hidden md:block"><LangSwitch compact /></div>
           {!ready ? <span className="h-9 w-24 animate-pulse rounded-full bg-white/5" /> : user ? <UserMenu /> : (
             <>
@@ -137,9 +139,9 @@ function Footer() {
           </div>
         </div>
         <div><p className={col}>{t('footer.play')}</p>
-          <Link to="/games" className={a}>{t('nav.games')}</Link><Link to="/daily" className={a}>{t('nav.daily')}</Link><Link to="/leaderboard" className={a}>{t('nav.leaderboard')}</Link></div>
+          <Link to="/games" className={a}>{t('nav.games')}</Link><Link to="/daily" className={a}>{t('nav.daily')}</Link>{!STATIC && <Link to="/leaderboard" className={a}>{t('nav.leaderboard')}</Link>}</div>
         <div><p className={col}>{t('footer.explore')}</p>
-          <Link to="/artists" className={a}>{t('nav.artists')}</Link><Link to="/community" className={a}>{t('nav.community')}</Link><Link to="/register" className={a}>{t('nav.register')}</Link></div>
+          <Link to="/artists" className={a}>{t('nav.artists')}</Link>{STATIC ? <Link to="/settings" className={a}>{t('nav.settings')}</Link> : <><Link to="/community" className={a}>{t('nav.community')}</Link><Link to="/register" className={a}>{t('nav.register')}</Link></>}</div>
         <div><p className={col}>{t('settings.language')}</p><LangSwitch /></div>
       </div>
       <div className="border-t border-white/5">

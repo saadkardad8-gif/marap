@@ -22,7 +22,20 @@ npm run dev
 - Liens réseaux sociaux : `client/src/config.js`.
 - Artistes, questions, jeux et défis : depuis `/admin`.
 
-## Mettre en ligne (Render + MongoDB Atlas)
+## Version GitHub Pages (sans serveur)
+
+Site : https://saadkardad8-gif.github.io/marap/
+
+Chaque envoi sur `main` reconstruit et publie automatiquement cette version (`.github/workflows/pages.yml`).
+Les 5 jeux, le défi du jour, les défis de la semaine et les fiches artistes tournent dans le navigateur.
+L'XP, les succès et l'historique sont gardés sur l'appareil du joueur (localStorage).
+Pas de comptes, de classement partagé, de communauté ni d'admin dans cette version : pour ça, il faut la version serveur ci-dessous.
+
+Tester en local, dans `client` : `npm run build:pages` puis `npx vite preview --mode pages` → http://localhost:4173/marap/
+
+Le contenu (artistes, jeux, rimes, quiz) vient de `server/src/data/catalog.js` : le modifier puis pousser suffit à mettre à jour le site.
+
+## Version complète (Render + MongoDB Atlas)
 
 1. Créer une base gratuite sur MongoDB Atlas et copier la chaîne de connexion (`mongodb+srv://…/marap`). Dans *Network Access*, autoriser `0.0.0.0/0`.
 2. Pousser ce dossier sur un dépôt GitHub (le `.env` n'est pas envoyé).

@@ -6,6 +6,7 @@ import { useAuth } from '../lib/auth.jsx';
 import { useI18n } from '../lib/i18n.jsx';
 import { ACHIEVEMENT_ICONS, levelProgress } from '../lib/progression.js';
 import { Avatar, EmptyState, ErrorState, Icon, PageLoader, Progress } from '../components/ui.jsx';
+import { STATIC } from '../config.js';
 
 export default function Profile() {
   const { username } = useParams();
@@ -23,7 +24,7 @@ export default function Profile() {
   const gameName = (slug) => (slug === 'daily' ? t('play.daily') : tx(games.find((g) => g.slug === slug)?.title) || slug);
   const stats = [
     [Gamepad2, t('profile.games'), fmt(u.stats.gamesPlayed)], [Percent, t('profile.accuracy'), `${accuracy}%`], [Flame, t('profile.bestStreak'), u.stats.bestAnswerStreak],
-    [Target, t('profile.perfect'), u.stats.perfectRounds], [Star, t('profile.daily'), u.dailyStreak.count], [Trophy, t('profile.rank'), u.position ? `#${u.position}` : '—'],
+    [Target, t('profile.perfect'), u.stats.perfectRounds], [Star, t('profile.daily'), u.dailyStreak.count], STATIC ? [Trophy, 'XP', fmt(u.xp)] : [Trophy, t('profile.rank'), u.position ? `#${u.position}` : '—'],
   ];
 
   return (

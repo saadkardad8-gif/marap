@@ -1,14 +1,15 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { api, tokenStore } from './api.js';
+import { STATIC } from '../config.js';
 
 const AuthCtx = createContext(null);
 
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
-  const [ready, setReady] = useState(!tokenStore.get());
+  const [ready, setReady] = useState(!STATIC && !tokenStore.get());
 
   const refresh = useCallback(async () => {
-    if (!tokenStore.get()) { setUser(null); setReady(true); return; }
+    if (!STATIC && !tokenStore.get()) { setUser(null); setReady(true); return; }
     try { setUser((await api('/auth/me')).user); } catch { tokenStore.set(null); setUser(null); } finally { setReady(true); }
   }, []);
 

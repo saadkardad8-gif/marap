@@ -8,6 +8,7 @@ import { rankInfo } from '../lib/progression.js';
 import { Crown, Crowd, Flag, Koutoubia, Palms, MoroccoStar } from '../components/Brand.jsx';
 import { ArtistArt, Avatar, ErrorState, Marquee, Progress, Reveal, SectionHeader, Skeleton } from '../components/ui.jsx';
 import GameCard from '../components/GameCard.jsx';
+import { STATIC } from '../config.js';
 
 function Hero({ games, stats }) {
   const { t, fmt, rtl } = useI18n();
@@ -22,7 +23,7 @@ function Hero({ games, stats }) {
     <section className="relative isolate -mt-16 overflow-hidden pt-16">
       {/* Stage: user artwork (if provided) + drawn Marrakech night scene */}
       <div className="absolute inset-0 -z-10">
-        <div className="absolute inset-0 bg-[url('/brand/hero.jpg')] bg-cover bg-center opacity-40" />
+        <div className="absolute inset-0 bg-cover bg-center opacity-40" style={{ backgroundImage: `url(${import.meta.env.BASE_URL}brand/hero.jpg)` }} />
         <div className="absolute inset-0 bg-[radial-gradient(70%_60%_at_70%_40%,rgba(225,29,46,.45),transparent_70%),radial-gradient(50%_50%_at_10%_80%,rgba(122,6,18,.6),transparent_70%)]" />
         <div className="animate-smoke absolute -inset-20 bg-[radial-gradient(40%_30%_at_30%_70%,rgba(255,255,255,.07),transparent),radial-gradient(35%_25%_at_80%_80%,rgba(255,80,90,.12),transparent)] blur-2xl" />
         <Flag className="absolute -start-24 -top-6 w-[520px] rotate-[-6deg] opacity-35 blur-[2px] [mask-image:radial-gradient(70%_70%_at_40%_40%,#000,transparent)] sm:w-[720px]" />
@@ -79,8 +80,8 @@ function Hero({ games, stats }) {
               {!user && <Link to="/register" className="text-xs font-bold text-gold hover:underline">{t('nav.register')} →</Link>}
             </div>
             {!user && <p className="mt-3 text-xs text-mute">{t('hero.guest')}</p>}
-            <Link to="/leaderboard" className="mt-5 flex items-center justify-between rounded-2xl border border-white/10 bg-white/5 px-4 py-3 text-sm font-bold hover:border-gold/60">
-              <span className="flex items-center gap-2"><Trophy size={16} className="text-gold" />{t('hero.seeBoard')}</span><ArrowRight size={16} className="rtl:rotate-180" />
+            <Link to={STATIC ? `/u/${user?.username ?? ""}` : "/leaderboard"} className="mt-5 flex items-center justify-between rounded-2xl border border-white/10 bg-white/5 px-4 py-3 text-sm font-bold hover:border-gold/60">
+              <span className="flex items-center gap-2"><Trophy size={16} className="text-gold" />{t(STATIC ? 'hero.seeProfile' : 'hero.seeBoard')}</span><ArrowRight size={16} className="rtl:rotate-180" />
             </Link>
           </div>
         </motion.div>
@@ -91,7 +92,8 @@ function Hero({ games, stats }) {
 
 function Ticker({ games }) {
   const { t } = useI18n();
-  const items = t('ticker', { games: games?.length ?? 5 });
+  const all = t('ticker', { games: games?.length ?? 5 });
+  const items = STATIC ? all.slice(0, -1) : all; // last word is the leaderboard
   return (
     <div className="relative z-10 -mt-24 space-y-0">
       <div className="-rotate-2 scale-105 border-y-2 border-black bg-blood py-3 text-white shadow-[0_20px_60px_-20px_rgba(225,29,46,.8)]"><Marquee items={items} /></div>
@@ -294,8 +296,9 @@ export default function Home() {
       </section>
 
       <Artists />
-      <Board />
-      <Community />
+      {/* The Pages build has no shared leaderboard or community wall */}
+      {!STATIC && <Board />}
+      {!STATIC && <Community />}
       <CantChoose games={list} />
     </>
   );

@@ -10,6 +10,7 @@ import { useToast } from '../lib/toast.jsx';
 import { ACHIEVEMENT_ICONS } from '../lib/progression.js';
 import { Icon, ErrorState, PageLoader, Spinner } from '../components/ui.jsx';
 import { MoroccoStar } from '../components/Brand.jsx';
+import { STATIC } from '../config.js';
 
 const LETTERS = ['A', 'B', 'C', 'D', 'E', 'F'];
 
@@ -303,7 +304,7 @@ function Results({ res, onAgain, mode }) {
           <div className="mt-8 flex flex-wrap justify-center gap-3">
             {mode !== 'daily' && <button onClick={onAgain} className="btn btn-primary"><RotateCcw size={16} />{t('result.again')}</button>}
             <Link to="/games" className="btn btn-ghost"><Gamepad2 size={16} />{t('result.other')}</Link>
-            <Link to="/leaderboard" className="btn btn-ghost"><Trophy size={16} />{t('nav.leaderboard')}</Link>
+            <Link to={STATIC ? `/u/${user?.username ?? ''}` : '/leaderboard'} className="btn btn-ghost"><Trophy size={16} />{t(STATIC ? 'nav.profile' : 'nav.leaderboard')}</Link>
             <button onClick={share} className="btn btn-ghost"><Share2 size={16} />{t('result.share')}</button>
           </div>
         </div>

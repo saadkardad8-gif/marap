@@ -1,3 +1,5 @@
+import { STATIC } from '../config.js';
+
 const TOKEN_KEY = 'marap_token';
 export const tokenStore = {
   get: () => localStorage.getItem(TOKEN_KEY),
@@ -10,6 +12,10 @@ export class ApiError extends Error {
 
 /** Small fetch wrapper: JSON in/out, bearer token, typed errors. */
 export async function api(path, { method = 'GET', body, signal } = {}) {
+  if (STATIC) {
+    const { localApi } = await import('./localApi.js');
+    try { return await localApi(path, { method, body }); } catch (e) { throw new ApiError(e.status ?? 500, e.message, e.fields); }
+  }
   const headers = { Accept: 'application/json' };
   if (body !== undefined) headers['Content-Type'] = 'application/json';
   const token = tokenStore.get();

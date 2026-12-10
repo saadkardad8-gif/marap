@@ -1,5 +1,6 @@
 import { lazy, Suspense } from 'react';
-import { Route, Routes } from 'react-router-dom';
+import { Navigate, Route, Routes } from 'react-router-dom';
+import { STATIC } from './config.js';
 import Layout from './components/Layout.jsx';
 import Home from './pages/Home.jsx';
 import { PageLoader } from './components/ui.jsx';
@@ -21,7 +22,7 @@ export default function App() {
   return (
     <Suspense fallback={<PageLoader />}>
       <Routes>
-        <Route path="/admin/*" element={<RequireAuth admin><Admin /></RequireAuth>} />
+        <Route path="/admin/*" element={STATIC ? <Navigate to="/" replace /> : <RequireAuth admin><Admin /></RequireAuth>} />
         <Route element={<Layout />}>
           <Route index element={<Home />} />
           <Route path="games" element={<Games />} />
@@ -30,12 +31,12 @@ export default function App() {
           <Route path="challenge/:id" element={<Play mode="challenge" />} />
           <Route path="artists" element={<Artists />} />
           <Route path="artists/:slug" element={<ArtistDetail />} />
-          <Route path="leaderboard" element={<Leaderboard />} />
-          <Route path="community" element={<Community />} />
+          <Route path="leaderboard" element={STATIC ? <Navigate to="/" replace /> : <Leaderboard />} />
+          <Route path="community" element={STATIC ? <Navigate to="/" replace /> : <Community />} />
           <Route path="u/:username" element={<Profile />} />
           <Route path="settings" element={<RequireAuth><Settings /></RequireAuth>} />
-          <Route path="login" element={<GuestOnly><Auth mode="login" /></GuestOnly>} />
-          <Route path="register" element={<GuestOnly><Auth mode="register" /></GuestOnly>} />
+          <Route path="login" element={STATIC ? <Navigate to="/" replace /> : <GuestOnly><Auth mode="login" /></GuestOnly>} />
+          <Route path="register" element={STATIC ? <Navigate to="/" replace /> : <GuestOnly><Auth mode="register" /></GuestOnly>} />
           <Route path="*" element={<NotFound />} />
         </Route>
       </Routes>

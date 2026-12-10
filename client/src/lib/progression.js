@@ -21,3 +21,5 @@ export const ACHIEVEMENT_ICONS = {
   'first-blood': 'Swords', 'perfect-round': 'Target', 'on-fire': 'Flame', speedster: 'Zap', marathon: 'Footprints',
   encyclopedia: 'BookOpen', 'xp-1000': 'Star', 'xp-5000': 'Crown', 'daily-3': 'CalendarCheck', 'daily-7': 'CalendarHeart', challenger: 'Trophy',
 };
+export const ACHIEVEMENT_KEYS = Object.keys(ACHIEVEMENT_ICONS);
+export const rankFromXp = (xp) => rankInfo(xp).key;
