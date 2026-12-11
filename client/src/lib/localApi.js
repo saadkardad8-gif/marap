@@ -6,6 +6,7 @@ import { challenges as rawChallenges } from '../../../server/src/data/catalog.js
 import { moroccoDate, previousDate, seededRandom, shuffle, artists, games, questions, questionById } from './content.js';
 import { ACHIEVEMENT_KEYS, levelFromXp, rankFromXp } from './progression.js';
 import { fetchDbArtists, mergeArtists } from './artistsDb.js';
+import { isSafePhoto } from './photo.js';
 
 const FEEDBACK_DELAY_MS = 1400;
 const GRACE_MS = 2500;
@@ -244,6 +245,10 @@ function updateMe(body) {
     else if (name.length > 24) fields.username = 'At most 24 characters';
     else if (!/^[A-Za-z0-9_.-]+$/.test(name)) fields.username = 'Letters, numbers, _ . - only';
     else u.username = name;
+  }
+  if (body.photo !== undefined) {
+    if (body.photo === '' || isSafePhoto(body.photo)) u.photo = body.photo;
+    else fields.photo = 'Unsupported picture';
   }
   if (Object.keys(fields).length) throw new LocalError(400, 'Validation failed', fields);
   for (const k of ['city', 'bio', 'avatarHue', 'favoriteArtist']) if (body[k] !== undefined) u[k] = body[k];

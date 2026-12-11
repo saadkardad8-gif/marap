@@ -1,3 +1,4 @@
+import { isSafePhoto } from './photo.js';
 // Google sign-in and cloud save for the GitHub Pages build, through Firebase.
 //
 // Security model:
@@ -86,6 +87,7 @@ export async function saveCloud(uid, { player, history }) {
     bio: String(p.bio || '').slice(0, 160),
     avatarHue: Number(p.avatarHue) || 0,
     favoriteArtist: p.favoriteArtist || null,
+    photo: isSafePhoto(p.photo) ? p.photo : '',
     xp: Math.max(0, Math.round(p.xp) || 0),
     stats: p.stats,
     dailyStreak: p.dailyStreak,
@@ -95,4 +97,8 @@ export async function saveCloud(uid, { player, history }) {
     createdAt: p.createdAt || new Date().toISOString(),
     updatedAt: fs.serverTimestamp(),
   });
+  // Lets the account panel show when the last cloud save happened.
+  const at = new Date().toISOString();
+  localStorage.setItem('marap_last_sync', at);
+  window.dispatchEvent(new CustomEvent('marap:synced', { detail: at }));
 }

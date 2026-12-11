@@ -81,6 +81,10 @@ const initials = (name = '?') => name.replace(/[^A-Za-z0-9À-ÿ ]/g, ' ').trim()
 
 export function Avatar({ user, size = 40, className = '' }) {
   const hue = user?.avatarHue ?? 0;
+  if (user?.photo) {
+    return <img src={user.photo} alt={user.username || ''} width={size} height={size} referrerPolicy="no-referrer" loading="lazy"
+      className={`shrink-0 rounded-full object-cover ring-2 ring-black/40 ${className}`} style={{ width: size, height: size }} />;
+  }
   return (
     <span className={`inline-flex shrink-0 items-center justify-center rounded-full font-display italic text-white ring-2 ring-black/40 ${className}`}
       style={{ width: size, height: size, fontSize: size * 0.4, background: `linear-gradient(135deg, hsl(${hue} 80% 55%), hsl(${(hue + 40) % 360} 85% 28%))` }}>

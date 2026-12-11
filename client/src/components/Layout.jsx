@@ -65,7 +65,7 @@ function UserMenu() {
   return (
     <div className="relative" ref={ref}>
       <button onClick={() => setOpen((o) => !o)} className="flex items-center gap-2 rounded-full border border-line bg-coal py-1 pe-3 ps-1 hover:border-blood/60" aria-expanded={open} aria-haspopup="menu">
-        {google?.photo ? <img src={google.photo} alt="" referrerPolicy="no-referrer" className="size-[30px] rounded-full" /> : <Avatar user={user} size={30} />}
+        <Avatar user={user?.photo || !google?.photo ? user : { ...user, photo: google.photo }} size={30} />
         <span className="hidden text-left leading-tight sm:block">
           <span className="block text-xs font-extrabold">{user.username}</span>
           <span className="block text-[10px] font-bold text-gold">{t('common.level')} {levelFromXp(user.xp)} · {user.xp} XP</span>

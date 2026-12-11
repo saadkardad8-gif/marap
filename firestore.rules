@@ -9,13 +9,15 @@ service cloud.firestore {
     }
 
     function validPlayer(d) {
-      return d.keys().hasOnly(['username', 'city', 'bio', 'avatarHue', 'favoriteArtist', 'xp', 'stats', 'dailyStreak',
+      return d.keys().hasOnly(['username', 'city', 'bio', 'avatarHue', 'favoriteArtist', 'photo', 'xp', 'stats', 'dailyStreak',
                                'achievements', 'dailyResults', 'history', 'createdAt', 'updatedAt'])
         && d.username is string && d.username.size() >= 1 && d.username.size() <= 24
         && d.city is string && d.city.size() <= 40
         && d.bio is string && d.bio.size() <= 160
         && d.avatarHue is number && d.avatarHue >= 0 && d.avatarHue < 360
         && (d.favoriteArtist == null || (d.favoriteArtist is string && d.favoriteArtist.size() <= 40))
+        && (!('photo' in d) || (d.photo is string && d.photo.size() <= 100000
+            && (d.photo == '' || d.photo.matches('^(data:image/(webp|jpeg);base64,[A-Za-z0-9+/=]+|https://lh3[.]googleusercontent[.]com/[^ ]+)$'))))
         && d.xp is int && d.xp >= 0 && d.xp <= 10000000
         && d.stats is map && d.dailyStreak is map
         && d.achievements is list && d.achievements.size() <= 50
