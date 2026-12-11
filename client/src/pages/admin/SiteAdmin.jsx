@@ -3,12 +3,12 @@
 // not the security boundary, the rules are.
 import { useEffect, useMemo, useState } from 'react';
 import { Link, Navigate, useLocation } from 'react-router-dom';
-import { Activity, ArrowDownUp, Database, Gamepad2, KeyRound, LayoutDashboard, RefreshCw, Search, ShieldAlert, ShieldCheck, Star, Users } from 'lucide-react';
+import { Activity, ArrowDownUp, Ban, Undo2, Database, Gamepad2, KeyRound, LayoutDashboard, RefreshCw, Search, ShieldAlert, ShieldCheck, Star, Users } from 'lucide-react';
 import { useAuth } from '../../lib/auth.jsx';
 import { useI18n } from '../../lib/i18n.jsx';
 import { useToast } from '../../lib/toast.jsx';
 import { useDocumentMeta } from '../../lib/hooks.js';
-import { adminListPlayers, passwordLoginEnabled } from '../../lib/firebase.js';
+import { adminBan, adminListBanned, adminListPlayers, adminUnban, passwordLoginEnabled } from '../../lib/firebase.js';
 import { fetchDbArtists, publishCatalogToDb } from '../../lib/artistsDb.js';
 import { seedDemoAccounts } from '../../lib/demoSeed.js';
 import { DEMO_ACCOUNTS, usernameFromEmail } from '../../lib/accounts.js';
@@ -53,6 +53,7 @@ export default function SiteAdmin() {
   const [players, setPlayers] = useState(null);
   const [dbArtists, setDbArtists] = useState(null);
   const [pwLogin, setPwLogin] = useState(null);
+  const [banned, setBanned] = useState(new Set());
   const [error, setError] = useState(null);
   const [busy, setBusy] = useState('');
   const [q, setQ] = useState('');
@@ -61,8 +62,8 @@ export default function SiteAdmin() {
   const load = async () => {
     setError(null);
     try {
-      const [p, a, pw] = await Promise.all([adminListPlayers(), fetchDbArtists({ fresh: true }), passwordLoginEnabled().catch(() => null)]);
-      setPlayers(p); setDbArtists(a ?? []); setPwLogin(pw);
+      const [p, a, pw, b] = await Promise.all([adminListPlayers(), fetchDbArtists({ fresh: true }), passwordLoginEnabled().catch(() => null), adminListBanned().catch(() => new Set())]);
+      setPlayers(p); setDbArtists(a ?? []); setPwLogin(pw); setBanned(b);
     } catch (e) { setError(e?.code || e?.message || 'error'); setPlayers([]); }
   };
   useEffect(() => { if (isSiteAdmin) load(); }, [isSiteAdmin]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -108,6 +109,11 @@ export default function SiteAdmin() {
     try { await fn(); await load(); } catch (e) { toast(`${t('common.error')} · ${e?.code || e?.message}`, 'error'); } finally { setBusy(''); }
   };
   const publish = () => run('publish', async () => toast(t('artists.published', { n: await publishCatalogToDb() })));
+  const toggleBan = (p) => {
+    const isBanned = banned.has(p.uid);
+    if (!isBanned && !window.confirm(t('adm.banConfirm', { name: p.username }))) return;
+    run(`ban-${p.uid}`, async () => { await (isBanned ? adminUnban : adminBan)(p.uid); toast(t(isBanned ? 'adm.unbanned' : 'adm.banned', { name: p.username })); });
+  };
   const seed = () => run('seed', async () => {
     const r = await seedDemoAccounts({ apiKey: import.meta.env.VITE_FIREBASE_API_KEY, projectId: PROJECT });
     toast(t('adm.seeded', { n: r.length }));
@@ -157,15 +163,15 @@ export default function SiteAdmin() {
             </label>
           </div>
           <div className="overflow-x-auto">
-            <table className="w-full min-w-[640px] text-left text-sm">
+            <table className="w-full min-w-[760px] text-left text-sm">
               <thead className="bg-black/30"><tr>
                 <Th k="username">{t('adm.colPlayer')}</Th><Th k="city">{t('adm.colCity')}</Th>
                 <Th k="xp" className="text-right">XP</Th><Th k="games" className="text-right">{t('adm.colGames')}</Th>
-                <Th k="updatedAt">{t('adm.colSeen')}</Th><Th>{t('adm.colAccount')}</Th>
+                <Th k="updatedAt">{t('adm.colSeen')}</Th><Th>{t('adm.colAccount')}</Th><Th className="text-right">{t('adm.colBoard')}</Th>
               </tr></thead>
               <tbody>
-                {!players && <tr><td colSpan={6} className="px-4 py-10 text-center"><Spinner className="mx-auto size-6" /></td></tr>}
-                {players && !rows.length && <tr><td colSpan={6} className="px-4 py-10 text-center text-mute">{t('adm.none')}</td></tr>}
+                {!players && <tr><td colSpan={7} className="px-4 py-10 text-center"><Spinner className="mx-auto size-6" /></td></tr>}
+                {players && !rows.length && <tr><td colSpan={7} className="px-4 py-10 text-center text-mute">{t('adm.none')}</td></tr>}
                 {rows.map((p) => (
                   <tr key={p.uid} className="border-t border-white/5 hover:bg-white/[.03]">
                     <td className="px-4 py-3">
@@ -185,6 +191,16 @@ export default function SiteAdmin() {
                       {isDemo(p) ? <span className="rounded-full bg-white/10 px-2 py-0.5 font-mono text-[10px] uppercase">demo</span>
                         : p.uid === google.uid ? <span className="rounded-full bg-blood px-2 py-0.5 font-mono text-[10px] font-bold uppercase text-ink">{t('adm.you')}</span>
                         : <span className="font-mono text-[10px] uppercase text-mute">{t('adm.player')}</span>}
+                    </td>
+                    <td className="px-4 py-3 text-right">
+                      {p.uid !== google.uid && (
+                        <button type="button" onClick={() => toggleBan(p)} disabled={!!busy}
+                          className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 font-mono text-[10px] uppercase transition ${banned.has(p.uid) ? 'bg-neon/15 text-neon hover:bg-neon/25' : 'bg-white/5 text-mute hover:bg-neon/15 hover:text-neon'}`}
+                          aria-label={t(banned.has(p.uid) ? 'adm.unban' : 'adm.ban', { name: p.username })}>
+                          {busy === `ban-${p.uid}` ? <Spinner className="size-3" /> : banned.has(p.uid) ? <Undo2 size={11} /> : <Ban size={11} />}
+                          {t(banned.has(p.uid) ? 'adm.bannedTag' : 'adm.visible')}
+                        </button>
+                      )}
                     </td>
                   </tr>
                 ))}

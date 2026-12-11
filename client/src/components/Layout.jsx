@@ -5,6 +5,7 @@ import { Cloud, Menu, X, Trophy, Globe, LogOut, User, Settings, Shield, ChevronD
 import { Logo, MoroccoStar } from './Brand.jsx';
 import { Avatar } from './ui.jsx';
 import { usernameFromEmail } from '../lib/accounts.js';
+import { leaderboardEnabled } from '../lib/leaderboard.js';
 import { InstallButton } from './AppInstall.jsx';
 import AllGames from './AllGames.jsx';
 import { useAuth } from '../lib/auth.jsx';
@@ -16,7 +17,7 @@ import { SOCIAL, STATIC } from '../config.js';
 // (the same in every language) or translation keys.
 const quick = [['/battle', 'Rapper Battle', true], ['/mystery', 'Mystery MC', true], ['/tier-list', 'Tier List', false], ['/daily', 'nav.daily', false]];
 const links = STATIC
-  ? [['/games', 'nav.games'], ['/daily', 'nav.daily'], ['/artists', 'nav.artists']]
+  ? [['/games', 'nav.games'], ['/daily', 'nav.daily'], ['/artists', 'nav.artists'], ...(leaderboardEnabled ? [['/leaderboard', 'nav.leaderboard']] : [])]
   : [['/games', 'nav.games'], ['/daily', 'nav.daily'], ['/artists', 'nav.artists'], ['/leaderboard', 'nav.leaderboard'], ['/community', 'nav.community']];
 
 /** Thin yellow bar under the header that fills as the page scrolls. */
@@ -123,7 +124,7 @@ function Navbar() {
           <NavLink to="/artists" className={linkCls}>{t('nav.artists')}</NavLink>
         </div>
         <div className="ms-auto flex items-center gap-2">
-          {!STATIC && <Link to="/leaderboard" className="hidden flex-col items-center px-2 text-[9px] font-extrabold uppercase tracking-wider text-gold md:flex"><Trophy size={18} />{t('nav.leaderboard')}</Link>}
+          {(!STATIC || leaderboardEnabled) && <Link to="/leaderboard" className="hidden flex-col items-center px-2 text-[9px] font-extrabold uppercase tracking-wider text-gold md:flex"><Trophy size={18} />{t('nav.leaderboard')}</Link>}
           <InstallButton className="hidden sm:inline-flex" />
           {STATIC && googleEnabled && !google && <Link to="/login" className="btn btn-primary btn-sm">{t('nav.login')}</Link>}
           <div className="hidden md:block"><LangSwitch compact /></div>
@@ -183,7 +184,7 @@ function Footer() {
           </div>
         </div>
         <div><p className={col}>{t('footer.play')}</p>
-          <Link to="/games" className={a}>{t('nav.games')}</Link><Link to="/daily" className={a}>{t('nav.daily')}</Link>{!STATIC && <Link to="/leaderboard" className={a}>{t('nav.leaderboard')}</Link>}</div>
+          <Link to="/games" className={a}>{t('nav.games')}</Link><Link to="/daily" className={a}>{t('nav.daily')}</Link>{(!STATIC || leaderboardEnabled) && <Link to="/leaderboard" className={a}>{t('nav.leaderboard')}</Link>}</div>
         <div><p className={col}>{t('footer.explore')}</p>
           <Link to="/artists" className={a}>{t('nav.artists')}</Link>{STATIC ? <Link to="/settings" className={a}>{t('nav.settings')}</Link> : <><Link to="/community" className={a}>{t('nav.community')}</Link><Link to="/register" className={a}>{t('nav.register')}</Link></>}</div>
         <div><p className={col}>{t('settings.language')}</p><LangSwitch /></div>

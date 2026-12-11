@@ -7,6 +7,7 @@ import { moroccoDate, previousDate, seededRandom, shuffle, artists, games, quest
 import { ACHIEVEMENT_KEYS, levelFromXp, rankFromXp } from './progression.js';
 import { fetchDbArtists, mergeArtists } from './artistsDb.js';
 import { isSafePhoto } from './photo.js';
+import { fetchLeaderboard, fetchPublicPlayer, leaderboardEnabled } from './leaderboard.js';
 
 const FEEDBACK_DELAY_MS = 1400;
 const GRACE_MS = 2500;
@@ -307,10 +308,51 @@ function route(method, path, body, allArtists = artists) {
   throw new LocalError(404, 'Not available in this version');
 }
 
+/**
+ * World leaderboard and other players' profiles come from the cloud (public cards, see leaderboard.js).
+ * Returns null to fall back to the local routes (offline, or no Firebase config).
+ */
+async function cloudRoute(method, path, allArtists) {
+  if (method !== 'GET' || !leaderboardEnabled) return null;
+  const url = new URL(path, 'http://local');
+  const seg = url.pathname.split('/').filter(Boolean);
+  try {
+    if (seg[0] === 'leaderboard') {
+      const period = url.searchParams.get('period') === 'week' ? 'week' : 'all';
+      const players = await fetchLeaderboard(period, Math.min(100, Number(url.searchParams.get('limit')) || 50));
+      return { period, cloud: true, players };
+    }
+    if (seg[0] === 'users' && seg[1]) {
+      const name = decodeURIComponent(seg[1]);
+      if (name.toLowerCase() === String(player().username || '').toLowerCase()) return null; // my own profile: full local data
+      const e = await fetchPublicPlayer(name);
+      if (!e) throw new LocalError(404, 'Player not found');
+      const fav = e.favoriteArtist ? allArtists.find((a) => a.slug === e.favoriteArtist || a._id === e.favoriteArtist) : null;
+      return {
+        user: {
+          ...decorate({ ...e, _id: e.uid }),
+          stats: { gamesPlayed: 0, answered: 0, correct: 0, perfectRounds: 0, bestAnswerStreak: 0, ...e.stats },
+          dailyStreak: { count: e.dailyStreak || 0 },
+          achievements: (e.achievements || []).map((key) => ({ key, unlockedAt: e.updatedAt || e.createdAt })),
+          favoriteArtist: fav ? { _id: fav._id, name: fav.name, slug: fav.slug, palette: fav.palette } : null,
+          public: true,
+        },
+        history: [],
+      };
+    }
+  } catch (err) {
+    if (err instanceof LocalError) throw err;
+    return null; // network trouble: local fallback
+  }
+  return null;
+}
+
 export async function localApi(path, { method = 'GET', body } = {}) {
   await new Promise((r) => setTimeout(r, 0)); // keep callers asynchronous, like a network call
   // Artist pages read the database (public, cached); everything else stays local.
   const allArtists = path.startsWith('/artists') ? mergeArtists(await fetchDbArtists()) : artists;
+  const cloud = await cloudRoute(method, path, allArtists);
+  if (cloud) return structuredClone(cloud);
   return structuredClone(route(method, path, body, allArtists));
 }
 export { LocalError };

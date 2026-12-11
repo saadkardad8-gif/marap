@@ -55,6 +55,41 @@ service cloud.firestore {
       allow delete: if isAdmin();
     }
 
+    // Public leaderboard card. Its XP and username must equal the owner's private save, so a score
+    // can't be posted without being earned. Banned players (admin) can't publish a card.
+    function validEntry(uid, d) {
+      let save = get(/databases/$(database)/documents/players/$(uid)).data;
+      return d.keys().hasOnly(['username', 'city', 'bio', 'avatarHue', 'photo', 'favoriteArtist', 'xp', 'weekKey', 'weekXp',
+                               'stats', 'dailyStreak', 'achievements', 'createdAt', 'updatedAt'])
+        && d.username is string && d.username == save.username
+        && d.xp is int && d.xp == save.xp
+        && d.weekKey is string && d.weekKey.matches('^[0-9]{4}-W[0-9]{2}$')
+        && d.weekXp is int && d.weekXp >= 0 && d.weekXp <= d.xp
+        && d.city is string && d.city.size() <= 40
+        && d.bio is string && d.bio.size() <= 160
+        && d.avatarHue is number
+        && d.photo is string && (d.photo == '' || d.photo.matches('^https://lh3[.]googleusercontent[.]com/[^ ]{1,400}$'))
+        && (d.favoriteArtist == null || (d.favoriteArtist is string && d.favoriteArtist.size() <= 40))
+        && d.stats is map && d.stats.size() <= 10
+        && d.dailyStreak is int
+        && d.achievements is list && d.achievements.size() <= 50
+        && d.createdAt is string && d.createdAt.size() <= 40
+        && d.updatedAt == request.time;
+    }
+
+    match /leaderboard/{uid} {
+      allow read: if true;
+      allow create, update: if signedInAs(uid)
+        && !exists(/databases/$(database)/documents/banned/$(uid))
+        && validEntry(uid, request.resource.data);
+      allow delete: if signedInAs(uid) || isAdmin();
+    }
+
+    // Leaderboard bans, managed from the admin dashboard.
+    match /banned/{uid} {
+      allow read, write: if isAdmin();
+    }
+
     match /players/{uid} {
       allow read: if signedInAs(uid) || isAdmin(); // admins see players in the dashboard
       allow delete: if signedInAs(uid);

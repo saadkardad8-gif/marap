@@ -9,7 +9,8 @@ import { Avatar, EmptyState, ErrorState, Skeleton } from '../components/ui.jsx';
 
 export default function Leaderboard() {
   const { t, fmt } = useI18n();
-  const { user } = useAuth();
+  const { user, google } = useAuth();
+  const isMe = (p) => user?._id === p._id || (google && p.uid === google.uid);
   useDocumentMeta(t('board.title'), t('board.sub'));
   const [period, setPeriod] = useState('all');
   const { data, loading, error, reload } = useApi(`/leaderboard?period=${period}&limit=50`);
@@ -26,6 +27,8 @@ export default function Leaderboard() {
         <Crown className="mx-auto w-20" color="#f5b301" />
         <h1 className="display mt-2 text-6xl sm:text-8xl"><span className="chrome">{t('board.title')}</span></h1>
         <p className="mt-2 text-mute">{t('board.sub')}</p>
+        {data?.cloud && <p className="mt-2 inline-flex items-center gap-2 rounded-full border border-emerald-400/30 bg-emerald-400/10 px-3 py-1 font-mono text-[11px] uppercase tracking-wider text-emerald-300"><span className="size-1.5 rounded-full bg-emerald-400" />{t('board.live', { n: players.length })}</p>}
+        {data?.cloud && !google && <p className="mt-3 text-sm text-mute"><Link to="/login" className="font-bold text-blood hover:underline">{t('board.joinCta')}</Link></p>}
         <div className="mt-6 inline-flex rounded-full border border-line bg-panel p-1" role="tablist">
           {['all', 'week'].map((p) => (
             <button key={p} role="tab" aria-selected={period === p} onClick={() => setPeriod(p)} className={`rounded-full px-5 py-2 text-sm font-extrabold transition ${period === p ? 'bg-blood text-ink' : 'text-mute hover:text-white'}`}>{t(`board.${p}`)}</button>
@@ -64,9 +67,9 @@ export default function Leaderboard() {
           <div className="grid grid-cols-[3rem_1fr_auto] gap-3 px-5 py-3 text-xs font-extrabold uppercase tracking-widest text-mute"><span>#</span><span>{t('board.player')}</span><span>XP</span></div>
           {rest.map((p, i) => (
             <motion.div key={p._id} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: Math.min(i, 10) * .03 }}>
-              <Link to={`/u/${p.username}`} className={`grid grid-cols-[3rem_1fr_auto] items-center gap-3 px-5 py-3.5 hover:bg-white/[.03] ${user?._id === p._id ? 'bg-blood/10' : ''}`}>
+              <Link to={`/u/${p.username}`} className={`grid grid-cols-[3rem_1fr_auto] items-center gap-3 px-5 py-3.5 hover:bg-white/[.03] ${isMe(p) ? 'bg-blood/10' : ''}`}>
                 <span className="display text-2xl text-mute">{p.position}</span>
-                <span className="flex min-w-0 items-center gap-3"><Avatar user={p} size={36} /><span className="min-w-0"><span className="block truncate font-extrabold">{p.username} {user?._id === p._id && <span className="chip !py-0">{t('board.you')}</span>}</span><span className="text-xs text-mute">{t(`rank.${p.rank}`)} · {t('common.level')} {p.level}</span></span></span>
+                <span className="flex min-w-0 items-center gap-3"><Avatar user={p} size={36} /><span className="min-w-0"><span className="block truncate font-extrabold">{p.username} {isMe(p) && <span className="chip !py-0">{t('board.you')}</span>}</span><span className="text-xs text-mute">{t(`rank.${p.rank}`)} · {t('common.level')} {p.level}</span></span></span>
                 <span className="display text-2xl">{fmt(p.periodXp)}</span>
               </Link>
             </motion.div>

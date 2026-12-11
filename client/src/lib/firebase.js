@@ -1,5 +1,6 @@
 import { isSafePhoto } from './photo.js';
 import { usernameToEmail } from './accounts.js';
+import { toEntry } from './leaderboard.js';
 // Google sign-in and cloud save for the GitHub Pages build, through Firebase.
 //
 // Security model:
@@ -113,6 +114,10 @@ export async function saveCloud(uid, { player, history }) {
     createdAt: p.createdAt || new Date().toISOString(),
     updatedAt: fs.serverTimestamp(),
   });
+  // Public leaderboard card (the rules check it matches the save just written). A banned player
+  // is refused here, which must not break their own save, hence the separate write.
+  try { await fs.setDoc(fs.doc(db, 'leaderboard', uid), { ...toEntry(p, history), updatedAt: fs.serverTimestamp() }); }
+  catch (e) { if (e?.code !== 'permission-denied') console.warn('leaderboard', e?.code || e); }
   // Lets the account panel show when the last cloud save happened.
   const at = new Date().toISOString();
   localStorage.setItem('marap_last_sync', at);
@@ -134,4 +139,23 @@ export async function passwordLoginEnabled() {
   });
   const msg = (await res.json()).error?.message || '';
   return !/PASSWORD_LOGIN_DISABLED|OPERATION_NOT_ALLOWED/.test(msg);
+}
+
+/** Admin: uids banned from the leaderboard. */
+export async function adminListBanned() {
+  const { fs, db } = await load();
+  return new Set((await fs.getDocs(fs.collection(db, 'banned'))).docs.map((d) => d.id));
+}
+
+/** Admin: removes a player's card from the leaderboard and stops them publishing a new one. */
+export async function adminBan(uid) {
+  const { fs, db } = await load();
+  await fs.setDoc(fs.doc(db, 'banned', uid), { at: fs.serverTimestamp() });
+  await fs.deleteDoc(fs.doc(db, 'leaderboard', uid));
+}
+
+/** Admin: lets a player appear again (their card comes back at their next save). */
+export async function adminUnban(uid) {
+  const { fs, db } = await load();
+  await fs.deleteDoc(fs.doc(db, 'banned', uid));
 }

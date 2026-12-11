@@ -2,6 +2,7 @@
 // as each demo account, so the Firestore rules apply exactly as for a real player. Used by the admin
 // dashboard and by scripts/seed-demo-accounts.mjs.
 import { DEMO_ACCOUNTS, DEMO_PASSWORD, usernameToEmail } from './accounts.js';
+import { toEntry } from './leaderboard.js';
 
 const AUTH = 'https://identitytoolkit.googleapis.com/v1';
 
@@ -21,34 +22,38 @@ export async function seedDemoAccounts({ apiKey: KEY, projectId: PROJECT }, onPr
     return { ...(await post(`${AUTH}/accounts:signInWithPassword?key=${KEY}`, creds)), created: false };
   }
   
-  const str = (v) => ({ stringValue: v });
-  const int = (v) => ({ integerValue: String(v) });
-  const map = (o) => ({ mapValue: { fields: o } });
-  
-  function playerDoc(d) {
+  // Plain JS -> Firestore REST values.
+  const enc = (v) => (v === null ? { nullValue: null }
+    : Array.isArray(v) ? { arrayValue: { values: v.map(enc) } }
+    : typeof v === 'object' ? { mapValue: { fields: Object.fromEntries(Object.entries(v).map(([k, x]) => [k, enc(x)])) } }
+    : typeof v === 'number' ? (Number.isInteger(v) ? { integerValue: String(v) } : { doubleValue: v })
+    : typeof v === 'boolean' ? { booleanValue: v } : { stringValue: String(v) });
+  const fields = (o) => enc(o).mapValue.fields;
+
+  function player(d) {
     const games = Math.max(1, Math.round(d.xp / 90));
     const correct = Math.round(games * 6.5);
+    const at = new Date().toISOString();
     return {
-      username: str(d.username), city: str(d.city), bio: str(d.bio), avatarHue: int(d.avatarHue),
-      favoriteArtist: str(d.favoriteArtist), photo: str(''), xp: int(d.xp),
-      stats: map({ gamesPlayed: int(games), answered: int(games * 10), correct: int(correct), perfectRounds: int(Math.floor(games / 8)),
-        bestAnswerStreak: int(Math.min(40, 5 + Math.floor(games / 3))), fastAnswers: int(Math.floor(correct / 4)), dailiesPlayed: int(Math.floor(games / 5)), challengesPlayed: int(0) }),
-      dailyStreak: map({ count: int(0), lastDate: str('') }),
-      achievements: { arrayValue: { values: ['first-blood', ...(d.xp >= 1000 ? ['xp-1000'] : [])].map(str) } },
-      dailyResults: map({}), history: { arrayValue: {} },
-      createdAt: str(new Date().toISOString()),
+      username: d.username, city: d.city, bio: d.bio, avatarHue: d.avatarHue, favoriteArtist: d.favoriteArtist, photo: '', xp: d.xp,
+      stats: { gamesPlayed: games, answered: games * 10, correct, perfectRounds: Math.floor(games / 8),
+        bestAnswerStreak: Math.min(40, 5 + Math.floor(games / 3)), fastAnswers: Math.floor(correct / 4), dailiesPlayed: Math.floor(games / 5), challengesPlayed: 0 },
+      dailyStreak: { count: 0, lastDate: '' },
+      achievements: ['first-blood', ...(d.xp >= 1000 ? ['xp-1000'] : [])].map((key) => ({ key, unlockedAt: at })),
+      dailyResults: {}, history: [], createdAt: at,
     };
   }
-  
-  
+
   const done = [];
   for (const d of DEMO_ACCOUNTS) {
     const a = await account(d.username);
     await post(`${AUTH}/accounts:update?key=${KEY}`, { idToken: a.idToken, displayName: d.username, returnSecureToken: false });
-    const name = `projects/${PROJECT}/databases/(default)/documents/players/${a.localId}`;
-    await post(`${DB}:commit?key=${KEY}`, {
-      writes: [{ update: { name, fields: playerDoc(d) }, updateTransforms: [{ fieldPath: 'updatedAt', setToServerValue: 'REQUEST_TIME' }] }],
-    }, a.idToken);
+    const doc = (col) => `projects/${PROJECT}/databases/(default)/documents/${col}/${a.localId}`;
+    const stamp = [{ fieldPath: 'updatedAt', setToServerValue: 'REQUEST_TIME' }];
+    const p = player(d);
+    // Two commits: the leaderboard rule reads the saved player to check the card matches it.
+    await post(`${DB}:commit?key=${KEY}`, { writes: [{ update: { name: doc('players'), fields: fields(p) }, updateTransforms: stamp }] }, a.idToken);
+    await post(`${DB}:commit?key=${KEY}`, { writes: [{ update: { name: doc('leaderboard'), fields: fields(toEntry(p, [])) }, updateTransforms: stamp }] }, a.idToken);
     const row = { username: d.username, xp: d.xp, created: a.created };
     done.push(row);
     onProgress(row);

@@ -23,6 +23,7 @@ export default function Profile() {
   const games = useApi('/games').data?.games ?? [];
   useDocumentMeta(username);
   if (loading && !data) return <PageLoader />;
+  if (error?.status === 404) return <div className="mx-auto max-w-3xl px-4 py-16"><EmptyState icon="Ghost" title={t('profile.notFound', { name: username })}><Link to="/leaderboard" className="btn btn-primary btn-sm">{t('nav.leaderboard')}</Link></EmptyState></div>;
   if (error) return <div className="mx-auto max-w-3xl px-4 py-16"><ErrorState error={error} onRetry={reload} /></div>;
   const u = data.user;
   const lp = levelProgress(u.xp);
@@ -31,7 +32,7 @@ export default function Profile() {
   const gameName = (slug) => (slug === 'daily' ? t('play.daily') : tx(games.find((g) => g.slug === slug)?.title) || slug);
   const stats = [
     [Gamepad2, t('profile.games'), fmt(u.stats.gamesPlayed)], [Percent, t('profile.accuracy'), `${accuracy}%`], [Flame, t('profile.bestStreak'), u.stats.bestAnswerStreak],
-    [Target, t('profile.perfect'), u.stats.perfectRounds], [Star, t('profile.daily'), u.dailyStreak.count], STATIC ? [Trophy, 'XP', fmt(u.xp)] : [Trophy, t('profile.rank'), u.position ? `#${u.position}` : '—'],
+    [Target, t('profile.perfect'), u.stats.perfectRounds], [Star, t('profile.daily'), u.dailyStreak.count], STATIC && !u.position ? [Trophy, 'XP', fmt(u.xp)] : [Trophy, t('profile.rank'), u.position ? `#${u.position}` : '—'],
   ];
 
   return (

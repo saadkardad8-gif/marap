@@ -4,10 +4,11 @@
 // - If the database can't be reached, callers fall back to the bundled catalog.
 import { artists as catalog } from './content.js';
 
-const PROJECT = import.meta.env.VITE_FIREBASE_PROJECT_ID;
-const KEY = import.meta.env.VITE_FIREBASE_API_KEY;
+const env = import.meta.env || {}; // undefined when imported from a Node script
+const PROJECT = env.VITE_FIREBASE_PROJECT_ID;
+const KEY = env.VITE_FIREBASE_API_KEY;
 export const artistsDbEnabled = Boolean(PROJECT && KEY);
-export const ADMIN_UIDS = (import.meta.env.VITE_ADMIN_UIDS || '').split(',').map((s) => s.trim()).filter(Boolean);
+export const ADMIN_UIDS = (env.VITE_ADMIN_UIDS || '').split(',').map((s) => s.trim()).filter(Boolean);
 
 const FIELDS = ['name', 'slug', 'city', 'generation', 'styles', 'bio', 'tracks', 'clues', 'deezerId', 'spotifyId', 'imageUrl', 'imagePosition', 'imageCredit', 'palette', 'featured'];
 const CACHE_KEY = 'marap_db_artists_v1';

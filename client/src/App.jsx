@@ -12,6 +12,7 @@ const Play = lazy(() => import('./pages/Play.jsx'));
 const Artists = lazy(() => import('./pages/Artists.jsx'));
 const ArtistDetail = lazy(() => import('./pages/ArtistDetail.jsx'));
 const Leaderboard = lazy(() => import('./pages/Leaderboard.jsx'));
+import { leaderboardEnabled } from './lib/leaderboard.js';
 const Community = lazy(() => import('./pages/Community.jsx'));
 const Profile = lazy(() => import('./pages/Profile.jsx'));
 const Settings = lazy(() => import('./pages/Settings.jsx'));
@@ -49,7 +50,7 @@ export default function App() {
           <Route path="memory" element={<Memory />} />
           <Route path="artists" element={<Artists />} />
           <Route path="artists/:slug" element={<ArtistDetail />} />
-          <Route path="leaderboard" element={STATIC ? <Navigate to="/" replace /> : <Leaderboard />} />
+          <Route path="leaderboard" element={STATIC && !leaderboardEnabled ? <Navigate to="/" replace /> : <Leaderboard />} />
           <Route path="community" element={STATIC ? <Navigate to="/" replace /> : <Community />} />
           <Route path="u/:username" element={<Profile />} />
           <Route path="settings" element={<RequireAuth><Settings /></RequireAuth>} />
