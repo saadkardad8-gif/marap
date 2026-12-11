@@ -11,7 +11,7 @@ import { ArtistArt, Avatar, ErrorState, Marquee, Photo, Progress, Reveal, Sectio
 import GameCard from '../components/GameCard.jsx';
 import { STATIC } from '../config.js';
 import Tilt from '../components/Tilt.jsx';
-import { dailyBattle, dailyMystery, games as allGames, moroccoDate } from '../lib/content.js';
+import { dailyMystery, games as allGames, moroccoDate } from '../lib/content.js';
 
 const CATEGORIES = ['battles', 'pictures', 'quizzes', 'hardcore'];
 
@@ -310,39 +310,6 @@ function MysteryCard() {
   );
 }
 
-/** Today's battle: one click to pick a side; the choice is kept on this device for the day. */
-function TodayBattle() {
-  const { t } = useI18n();
-  const today = moroccoDate();
-  const pair = dailyBattle(today);
-  const key = 'marap_today_battle';
-  const [vote, setVote] = useState(() => { try { const s = JSON.parse(localStorage.getItem(key)); return s?.date === today ? s.slug : null; } catch { return null; } });
-  const choose = (slug) => { setVote(slug); localStorage.setItem(key, JSON.stringify({ date: today, slug })); };
-  const picked = pair.find((a) => a.slug === vote);
-  return (
-    <div className="card relative flex h-full min-h-80 flex-col overflow-hidden">
-      <div className="relative z-10 p-6 pb-3">
-        <span className="inline-flex items-center gap-2 rounded-full bg-blood px-3 py-1 text-xs font-extrabold uppercase tracking-widest text-ink"><Swords size={13} />{t('home.todayBattle')}</span>
-        <p className="mt-2 text-sm text-mute">{t('home.todayBattleSub')}</p>
-      </div>
-      <div className="relative grid flex-1 grid-cols-2">
-        {pair.map((a) => (
-          <button key={a.slug} onClick={() => choose(a.slug)} disabled={!!vote} aria-pressed={vote === a.slug}
-            className={`group relative min-h-48 overflow-hidden transition ${vote && vote !== a.slug ? 'opacity-30' : ''}`}>
-            <ArtistArt artist={a} />
-            <span className="display absolute inset-x-3 bottom-3 text-start text-2xl leading-none sm:text-3xl">{a.name}</span>
-            {vote === a.slug && <span className="absolute end-3 top-3 grid size-10 place-items-center rounded-full bg-gold text-ink"><Check size={20} /></span>}
-          </button>
-        ))}
-        <span className="display pointer-events-none absolute left-1/2 top-1/2 grid size-14 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full border-4 border-ink bg-gold text-2xl text-ink">VS</span>
-      </div>
-      <div className="relative flex items-center justify-between gap-3 p-4">
-        <p className="text-sm font-bold">{picked ? t('home.voted', { name: picked.name }) : ' '}</p>
-        <Link to="/battle" className="text-sm font-extrabold text-gold hover:underline">{t('home.battleCta')} →</Link>
-      </div>
-    </div>
-  );
-}
 
 /** One numbered section per category, like a record's tracklist. */
 function Category({ index, cat, games }) {
@@ -397,10 +364,9 @@ export default function Home() {
 
       <section className="mx-auto mt-24 max-w-7xl px-4 sm:px-6">
         <SectionHeader index="00" title={t('home.today')} />
-        <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+        <div className="grid gap-5 md:grid-cols-2">
           <Reveal><DailyCard /></Reveal>
           <Reveal delay={0.08}><MysteryCard /></Reveal>
-          <Reveal delay={0.16} className="md:col-span-2 lg:col-span-1"><TodayBattle /></Reveal>
         </div>
       </section>
 
