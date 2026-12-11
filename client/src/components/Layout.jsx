@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
-import { Cloud, Menu, X, Trophy, Globe, LogOut, User, Settings, Shield, ChevronDown, Flame, Instagram, Youtube, Music2, Twitter } from 'lucide-react';
+import { Cloud, Menu, X, Trophy, Globe, LogOut, User, Settings, Shield, ChevronDown, Flame, Instagram, Youtube, Music2, Twitter, LayoutDashboard } from 'lucide-react';
 import { Logo, MoroccoStar } from './Brand.jsx';
 import { Avatar } from './ui.jsx';
 import { usernameFromEmail } from '../lib/accounts.js';
@@ -52,7 +52,7 @@ function LangSwitch({ compact = false }) {
 }
 
 function UserMenu() {
-  const { user, logout, isAdmin, google, googleEnabled } = useAuth();
+  const { user, logout, isAdmin, google, googleEnabled, isSiteAdmin } = useAuth();
   const { t } = useI18n();
   const [open, setOpen] = useState(false);
   const ref = useRef(null);
@@ -77,6 +77,7 @@ function UserMenu() {
         {open && (
           <motion.div role="menu" initial={{ opacity: 0, y: -6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6 }} className="card absolute end-0 top-12 z-50 w-56 p-2" onClick={() => setOpen(false)}>
             <Link to={`/u/${user.username}`} className={item}><User size={15} />{t('nav.profile')}</Link>
+            {isSiteAdmin && <Link to="/admin" className={`${item} text-blood`}><LayoutDashboard size={15} />{t('adm.title')}</Link>}
             <Link to="/settings" className={item}><Settings size={15} />{t('nav.settings')}</Link>
             {isAdmin && <Link to="/admin" className={`${item} text-gold`}><Shield size={15} />{t('nav.admin')}</Link>}
             {google && <p className="flex items-center gap-2 px-3 pb-1 pt-2 text-[11px] text-mute"><Cloud size={13} className="text-mint" /><span className="truncate">{t('login.synced', { email: usernameFromEmail(google.email) ? `@${usernameFromEmail(google.email)}` : google.email })}</span></p>}

@@ -19,6 +19,7 @@ const Auth = lazy(() => import('./pages/Auth.jsx'));
 const GoogleLogin = lazy(() => import('./pages/GoogleLogin.jsx'));
 const NotFound = lazy(() => import('./pages/NotFound.jsx'));
 const Admin = lazy(() => import('./pages/admin/Admin.jsx'));
+const SiteAdmin = lazy(() => import('./pages/admin/SiteAdmin.jsx'));
 const Battle = lazy(() => import('./pages/games/Battle.jsx'));
 const TierList = lazy(() => import('./pages/games/TierList.jsx'));
 const Mystery = lazy(() => import('./pages/games/Mystery.jsx'));
@@ -32,7 +33,7 @@ export default function App() {
     <Suspense fallback={<PageLoader />}>
       <AppUpdates />
       <Routes>
-        <Route path="/admin/*" element={STATIC ? <Navigate to="/" replace /> : <RequireAuth admin><Admin /></RequireAuth>} />
+        <Route path="/admin/*" element={STATIC ? <SiteAdmin /> : <RequireAuth admin><Admin /></RequireAuth>} />
         <Route element={<Layout />}>
           <Route index element={<Home />} />
           <Route path="games" element={<Games />} />

@@ -118,3 +118,20 @@ export async function saveCloud(uid, { player, history }) {
   localStorage.setItem('marap_last_sync', at);
   window.dispatchEvent(new CustomEvent('marap:synced', { detail: at }));
 }
+
+/** Admin dashboard: every player document (Firestore rules allow this for admins only). */
+export async function adminListPlayers() {
+  const { fs, db } = await load();
+  const snap = await fs.getDocs(fs.collection(db, 'players'));
+  return snap.docs.map((d) => ({ uid: d.id, ...d.data(), updatedAt: d.data().updatedAt?.toDate?.().toISOString() ?? null }));
+}
+
+/** Which sign-in methods Firebase accepts right now (asked with a throwaway, non-existent account). */
+export async function passwordLoginEnabled() {
+  const res = await fetch(`https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=${config.apiKey}`, {
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ email: 'probe@players.marap.app', password: 'probe-only-0', returnSecureToken: false }),
+  });
+  const msg = (await res.json()).error?.message || '';
+  return !/PASSWORD_LOGIN_DISABLED|OPERATION_NOT_ALLOWED/.test(msg);
+}

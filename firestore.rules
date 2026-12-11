@@ -56,7 +56,8 @@ service cloud.firestore {
     }
 
     match /players/{uid} {
-      allow read, delete: if signedInAs(uid);
+      allow read: if signedInAs(uid) || isAdmin(); // admins see players in the dashboard
+      allow delete: if signedInAs(uid);
       allow create: if signedInAs(uid) && validPlayer(request.resource.data);
       allow update: if signedInAs(uid) && validPlayer(request.resource.data) && plausibleXp();
     }
