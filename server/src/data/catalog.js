@@ -144,6 +144,12 @@ export const games = [
   },
   // ---- Picture games ----
   {
+    slug: 'memory', category: 'pictures', path: '/memory', badge: '★★', covers: ['manal', 'muslim'], type: 'arcade', icon: 'Sparkles', accent: '#a855f7', order: 4, featured: false, questionsPerRound: 6, timePerQuestion: 60,
+    title: t('Memory Flip', 'Memory', 'ميموري'),
+    description: t('Flip the cards and match each rapper with one of their album covers.', 'Retourne les cartes et associe chaque rappeur à la pochette d’un de ses albums.', 'قلب الكارطات وجمع كل رابور مع پوشيط ديال شي ألبوم ديالو.'),
+    tags: [tag('Memory', 'Mémoire', 'ذاكرة'), tag('2 min', '2 min', '2 دقايق')],
+  },
+  {
     slug: 'zoom-pochette', category: 'pictures', path: '/music/zoom', badge: '🔍', covers: ['dizzy-dros'], type: 'arcade', icon: 'Search', accent: '#38bdf8', order: 4, featured: false, questionsPerRound: 8, timePerQuestion: 15,
     title: t('Cover Zoom', 'Zoom pochette', 'زوم على الپوشيط'),
     description: t('An album cover, zoomed way in. Name it before it opens up.', 'Une pochette d’album zoomée à fond. Trouve-la avant qu’elle se dévoile.', 'پوشيط ديال ألبوم مزوّمة بزاف. عرفها قبل ما تبان كاملة.'),
@@ -161,6 +167,12 @@ export const games = [
     description: t('A profile card, four names. Who is it?', 'Une fiche, quatre noms. C’est qui ?', 'بطاقة وربعة ديال الأسماء. شكون هو؟'),
   },
   // ---- Quizzes ----
+  {
+    slug: 'sorti-en-premier', category: 'quizzes', path: '/music/first', badge: '1?', covers: ['dizzy-dros', 'elgrandetoto'], type: 'arcade', icon: 'CalendarCheck', accent: '#38bdf8', order: 6, featured: false, questionsPerRound: 8, timePerQuestion: 10,
+    title: t('Which Came First?', 'Lequel en premier ?', 'شكون خرج الأول؟'),
+    description: t('Two real releases. Pick the older one.', 'Deux vraies sorties. Choisis la plus ancienne.', 'جوج إصدارات حقيقية. ختار اللي قدم.'),
+    tags: [tag('Covers', 'Pochettes', 'پوشيطات'), tag('8 rounds', '8 manches', '8 جولات')],
+  },
   {
     slug: 'blind-test', category: 'quizzes', path: '/music/blind', badge: '♪', covers: ['elgrandetoto', 'lartiste'], type: 'arcade', icon: 'Headphones', accent: '#ffcc00', order: 5, featured: true, questionsPerRound: 8, timePerQuestion: 20,
     title: t('Blind Test', 'Blind test', 'بلايند تيست'),

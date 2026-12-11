@@ -19,6 +19,7 @@ const MODES = {
   blind: { slug: 'blind-test', rounds: 8, seconds: 20 },
   released: { slug: 'qui-l-a-sorti', rounds: 8, seconds: 15 },
   zoom: { slug: 'zoom-pochette', rounds: 8, seconds: 15 },
+  first: { slug: 'sorti-en-premier', rounds: 8, seconds: 10 },
 };
 const FEEDBACK_MS = 1600;
 const withDeezer = artists.filter((a) => a.deezerId);
@@ -37,6 +38,21 @@ function buildQuestions(mode, lib, rounds) {
   const all = lib.flatMap((l) => l.items.map((item) => ({ item, artist: l.artist })));
   const used = new Set();
   const out = [];
+  if (mode === 'first') {
+    // Two dated releases from different years; the answer is the older one.
+    const dated = all.filter((x) => x.item.year);
+    for (let tries = 0; tries < 300 && out.length < rounds; tries++) {
+      const [p, q] = pickN(dated, 2);
+      if (!p || !q || p.item.year === q.item.year) continue;
+      const key = [p.item.id, q.item.id].sort().join('-');
+      if (used.has(key) || out.some((o) => o.pair.some((x) => x.item.id === p.item.id || x.item.id === q.item.id))) continue;
+      used.add(key);
+      const older = p.item.year < q.item.year ? 0 : 1;
+      const pair = [p, q];
+      out.push({ kind: 'pair', pair, item: pair[older].item, artist: pair[older].artist, options: pair.map((x) => `${x.item.title} · ${x.artist.name}`), answer: older });
+    }
+    return out;
+  }
   for (const { item, artist } of shuffle(all)) {
     if (out.length >= rounds) break;
     const key = `${artist.slug}-${item.title.toLowerCase()}`;
@@ -90,6 +106,7 @@ function useClock(ms, running, onDone) {
 /** The visual for one question: a pulsing record (blind test), the cover (released), or the zooming cover. */
 function Stage({ mode, q, ratio, revealed, playing, progress }) {
   const { t } = useI18n();
+  if (mode === 'first') return null; // the two covers are the answer buttons
   if (mode === 'blind') {
     return (
       <div className="relative mx-auto mt-5 grid aspect-square w-48 place-items-center sm:w-56">
@@ -170,7 +187,7 @@ function Playing({ mode, cfg, questions, onEnd }) {
   }, [pick, q, answer, listen, mode]);
 
   const ratio = left / ms;
-  const prompt = mode === 'blind' ? t(q.kind === 'title' ? 'music.whichTitle' : 'music.whichArtist') : mode === 'zoom' ? t('music.whichCover') : t('music.whoReleased');
+  const prompt = mode === 'blind' ? t(q.kind === 'title' ? 'music.whichTitle' : 'music.whichArtist') : mode === 'zoom' ? t('music.whichCover') : mode === 'first' ? t('music.whichFirst') : t('music.whoReleased');
 
   return (
     <div className="mx-auto max-w-3xl">
@@ -195,6 +212,26 @@ function Playing({ mode, cfg, questions, onEnd }) {
             <div className="mt-10 flex justify-center"><button onClick={listen} className="btn btn-ghost btn-sm"><Headphones size={14} />{t('music.listenAgain')}</button></div>
           )}
 
+          {q.kind === 'pair' ? (
+            <div className="relative mt-6 grid grid-cols-2 gap-3 sm:gap-5">
+              {q.pair.map(({ item, artist }, i) => {
+                const isCorrect = pick && i === q.answer;
+                const isWrong = pick && pick.choice === i && !pick.correct;
+                return (
+                  <motion.button key={item.id} whileTap={!pick ? { scale: .97 } : {}} whileHover={!pick ? { y: -4 } : {}} disabled={!!pick} onClick={() => answer(i)}
+                    className={`overflow-hidden rounded-2xl border-2 bg-coal text-start transition ${isCorrect ? 'border-mint' : isWrong ? 'border-neon' : pick ? 'border-line opacity-60' : 'border-line hover:border-blood'}`}>
+                    <div className="relative aspect-square">
+                      <img src={item.coverBig || item.cover} alt="" className="size-full object-cover" />
+                      <span className={`display absolute start-2 top-2 grid size-9 place-items-center rounded-xl text-xl ${isCorrect ? 'bg-mint text-black' : isWrong ? 'bg-neon' : 'bg-black/60 text-white backdrop-blur'}`}>{isCorrect ? <Check size={18} /> : isWrong ? <X size={18} /> : LETTERS[i]}</span>
+                      {pick && <motion.span initial={{ scale: .5, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} className={`display absolute bottom-2 end-2 rounded-xl px-3 py-1 text-3xl ${isCorrect ? 'bg-mint text-black' : 'bg-black/75 text-white'}`}>{item.year}</motion.span>}
+                    </div>
+                    <div className="p-3"><p className="display truncate text-xl leading-none sm:text-2xl">{item.title}</p><p className="mt-1 truncate text-sm font-bold text-mute">{artist.name}</p></div>
+                  </motion.button>
+                );
+              })}
+              <span className="display pointer-events-none absolute left-1/2 top-[38%] grid size-14 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full border-4 border-ink bg-blood text-2xl text-ink shadow-xl">VS</span>
+            </div>
+          ) : (
           <div className={`grid gap-3 sm:grid-cols-2 ${mode === 'blind' && !pick ? 'mt-5' : 'mt-10'}`}>
             {q.options.map((o, i) => {
               const isCorrect = pick && i === q.answer;
@@ -208,6 +245,7 @@ function Playing({ mode, cfg, questions, onEnd }) {
               );
             })}
           </div>
+          )}
           <AnimatePresence>
             {pick && (
               <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="mt-5 flex flex-wrap items-center justify-between gap-3">
