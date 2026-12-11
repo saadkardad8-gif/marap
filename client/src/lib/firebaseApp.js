@@ -1,5 +1,5 @@
 // The one Firebase app instance, created lazily, with App Check when a site key is configured.
-// App Check proves that requests come from this website (reCAPTCHA Enterprise, invisible to players),
+// App Check proves that requests come from this website (reCAPTCHA v3 or Enterprise, invisible to players),
 // so a script that copied the public config can't use the database once enforcement is switched on
 // in the Firebase console.
 const env = import.meta.env || {};
@@ -10,6 +10,8 @@ export const firebaseConfig = {
   appId: env.VITE_FIREBASE_APP_ID,
 };
 const APPCHECK_KEY = env.VITE_APPCHECK_SITE_KEY;
+// 'v3' (reCAPTCHA v3: free, no billing account) or 'enterprise' (reCAPTCHA Enterprise).
+const APPCHECK_PROVIDER = env.VITE_APPCHECK_PROVIDER === 'enterprise' ? 'enterprise' : 'v3';
 export const appCheckEnabled = Boolean(APPCHECK_KEY && firebaseConfig.apiKey);
 
 let ready = null;
@@ -19,7 +21,8 @@ export function firebaseApp() {
       const app = getApps()[0] ?? initializeApp(firebaseConfig);
       if (!appCheckEnabled) return { app, appCheck: null, ac: null };
       const ac = await import('firebase/app-check');
-      const appCheck = ac.initializeAppCheck(app, { provider: new ac.ReCaptchaEnterpriseProvider(APPCHECK_KEY), isTokenAutoRefreshEnabled: true });
+      const Provider = APPCHECK_PROVIDER === 'enterprise' ? ac.ReCaptchaEnterpriseProvider : ac.ReCaptchaV3Provider;
+      const appCheck = ac.initializeAppCheck(app, { provider: new Provider(APPCHECK_KEY), isTokenAutoRefreshEnabled: true });
       return { app, appCheck, ac };
     });
   }
