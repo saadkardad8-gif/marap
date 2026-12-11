@@ -29,7 +29,11 @@ function currentChallenges(now = new Date()) {
 
 /* ---------- local player ---------- */
 const read = (k, fallback) => { try { return JSON.parse(localStorage.getItem(k)) ?? fallback; } catch { return fallback; } };
-const write = (k, v) => localStorage.setItem(k, JSON.stringify(v));
+const write = (k, v) => {
+  localStorage.setItem(k, JSON.stringify(v));
+  // Lets the cloud save (signed-in players) know there is new progress to upload.
+  if (k === PLAYER_KEY || k === HISTORY_KEY) window.dispatchEvent(new Event('marap:progress'));
+};
 
 function newPlayer() {
   return {

@@ -16,6 +16,7 @@ const Community = lazy(() => import('./pages/Community.jsx'));
 const Profile = lazy(() => import('./pages/Profile.jsx'));
 const Settings = lazy(() => import('./pages/Settings.jsx'));
 const Auth = lazy(() => import('./pages/Auth.jsx'));
+const GoogleLogin = lazy(() => import('./pages/GoogleLogin.jsx'));
 const NotFound = lazy(() => import('./pages/NotFound.jsx'));
 const Admin = lazy(() => import('./pages/admin/Admin.jsx'));
 const Battle = lazy(() => import('./pages/games/Battle.jsx'));
@@ -51,7 +52,7 @@ export default function App() {
           <Route path="community" element={STATIC ? <Navigate to="/" replace /> : <Community />} />
           <Route path="u/:username" element={<Profile />} />
           <Route path="settings" element={<RequireAuth><Settings /></RequireAuth>} />
-          <Route path="login" element={STATIC ? <Navigate to="/" replace /> : <GuestOnly><Auth mode="login" /></GuestOnly>} />
+          <Route path="login" element={STATIC ? <GoogleLogin /> : <GuestOnly><Auth mode="login" /></GuestOnly>} />
           <Route path="register" element={STATIC ? <Navigate to="/" replace /> : <GuestOnly><Auth mode="register" /></GuestOnly>} />
           <Route path="*" element={<NotFound />} />
         </Route>

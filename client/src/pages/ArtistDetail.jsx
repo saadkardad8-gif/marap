@@ -83,6 +83,31 @@ function DeezerMusic({ artist }) {
   );
 }
 
+/**
+ * Spotify's official artist player (allowed by Spotify for embedding). It only loads after a click,
+ * because the embed sets Spotify cookies: nothing is sent to Spotify until the visitor asks for it.
+ */
+function SpotifyPlayer({ id, name }) {
+  const { t } = useI18n();
+  const [on, setOn] = useState(false);
+  if (!id) return null;
+  return (
+    <section className="mt-12">
+      <h2 className="display text-4xl">{t('artists.onSpotify')}</h2>
+      {on ? (
+        <iframe title={`${name} · Spotify`} src={`https://open.spotify.com/embed/artist/${id}?theme=0`} className="mt-4 h-[352px] w-full rounded-2xl border-0"
+          allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy" />
+      ) : (
+        <button onClick={() => setOn(true)} className="card card-hover mt-4 flex w-full items-center gap-4 p-5 text-start">
+          <span className="grid size-12 shrink-0 place-items-center rounded-full bg-[#1DB954] text-black"><Play size={22} fill="currentColor" className="ms-0.5" /></span>
+          <span className="min-w-0 flex-1"><span className="block font-extrabold">{t('artists.loadSpotify', { name })}</span><span className="block text-xs text-mute">{t('artists.spotifyNote')}</span></span>
+        </button>
+      )}
+      <a href={`https://open.spotify.com/artist/${id}`} target="_blank" rel="noopener noreferrer" className="mt-3 inline-flex items-center gap-1.5 text-sm font-bold text-mute hover:text-white"><ExternalLink size={14} />{t('artists.openSpotify')}</a>
+    </section>
+  );
+}
+
 export default function ArtistDetail() {
   const { slug } = useParams();
   const { t, tx } = useI18n();
@@ -122,6 +147,7 @@ export default function ArtistDetail() {
           <h2 className="display text-4xl">{t('artists.bio')}</h2>
           <p className="mt-4 text-lg leading-relaxed text-white/85">{tx(a.bio)}</p>
           <DeezerMusic artist={a} />
+          <SpotifyPlayer id={a.spotifyId} name={a.name} />
         </div>
         <aside className="space-y-6">
           <div className="card p-6">

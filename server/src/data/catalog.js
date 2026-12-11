@@ -7,6 +7,22 @@ const t = (en, fr, dr) => ({ en, fr, dr });
 
 export const artists = [
   {
+    // Facts below are taken from his Deezer and Spotify artist pages (albums, years, collaborations).
+    name: 'Stormy', slug: 'stormy', deezerId: 3615211, spotifyId: '5Do9u0GoN4gFn6Nk8NGDhh', city: '', generation: 'new-wave', featured: true,
+    styles: ['Trap'], palette: ['#38bdf8', '#0b1220'],
+    bio: t(
+      'One of the most streamed names of the new Moroccan wave. Stormy’s albums include "Jackpot" (2021), "ICEBERG" (2024) and "DESPERADO" (2026), with the EP "OMEGA" (2025) in between. He has worked with Manal on "SATA 9TTALA" and with ElGrandeToto on the "MARADONA" remix.',
+      'L’un des noms les plus écoutés de la nouvelle vague marocaine. Stormy a sorti les albums « Jackpot » (2021), « ICEBERG » (2024) et « DESPERADO » (2026), avec l’EP « OMEGA » (2025) entre les deux. Il a collaboré avec Manal sur « SATA 9TTALA » et avec ElGrandeToto sur le remix de « MARADONA ».',
+      'واحد من أكثر الأسماء اللي كتسمع فالموجة الجديدة المغربية. ستورمي خرج الألبومات «Jackpot» (2021)، «ICEBERG» (2024) و«DESPERADO» (2026)، مع الـ EP «OMEGA» (2025) بيناتهم. خدم مع منال ف «SATA 9TTALA» ومع الگراندي طوطو فالريميكس ديال «MARADONA».'
+    ),
+    tracks: [
+      { title: 'Jackpot', year: 2021, album: 'Jackpot' },
+      { title: 'ICEBERG', year: 2024, album: 'ICEBERG' },
+      { title: 'DESPERADO', year: 2026, album: 'DESPERADO' },
+    ],
+    clues: ['New wave, among the most streamed', 'Album "ICEBERG" (2024)', '"SATA 9TTALA" with Manal'],
+  },
+  {
     name: 'Don Bigg', slug: 'don-bigg', deezerId: 342437, imageUrl: 'artists/don-bigg.webp', imagePosition: '50% 35%',
     imageCredit: { author: 'Spy-jones', license: 'CC BY-SA 3.0', licenseUrl: 'https://creativecommons.org/licenses/by-sa/3.0/', source: 'https://commons.wikimedia.org/wiki/File:BiggTaoufiqHazeb.jpg' },
     city: 'Casablanca', generation: 'golden', featured: true,
@@ -33,7 +49,7 @@ export const artists = [
     clues: ['Casablanca', 'New wave, trap sound', 'Album "Caméléon" (2022)'],
   },
   {
-    name: 'Dizzy DROS', slug: 'dizzy-dros', deezerId: 5361605, imageUrl: 'artists/dizzy-dros.webp', imagePosition: '75% 28%',
+    name: 'Dizzy DROS', slug: 'dizzy-dros', deezerId: 5361605, spotifyId: '5eA2wbwYcQ2iOJ3uc8byIh', imageUrl: 'artists/dizzy-dros.webp', imagePosition: '75% 28%',
     imageCredit: { author: 'Zmhamdi', license: 'CC BY-SA 4.0', licenseUrl: 'https://creativecommons.org/licenses/by-sa/4.0/', source: 'https://commons.wikimedia.org/wiki/File:LS_FESTIVAL_x_Dizzy_DROS.jpg' },
     city: 'Casablanca', generation: 'golden', featured: true,
     styles: ['Lyrical', 'Boom bap', 'Trap'], palette: ['#22c55e', '#111827'],

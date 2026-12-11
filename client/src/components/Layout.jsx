@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
-import { Menu, X, Trophy, Globe, LogOut, User, Settings, Shield, ChevronDown, Flame, Instagram, Youtube, Music2, Twitter } from 'lucide-react';
+import { Cloud, Menu, X, Trophy, Globe, LogOut, User, Settings, Shield, ChevronDown, Flame, Instagram, Youtube, Music2, Twitter } from 'lucide-react';
 import { Logo, MoroccoStar } from './Brand.jsx';
 import { Avatar } from './ui.jsx';
 import { InstallButton } from './AppInstall.jsx';
@@ -51,7 +51,7 @@ function LangSwitch({ compact = false }) {
 }
 
 function UserMenu() {
-  const { user, logout, isAdmin } = useAuth();
+  const { user, logout, isAdmin, google, googleEnabled } = useAuth();
   const { t } = useI18n();
   const [open, setOpen] = useState(false);
   const ref = useRef(null);
@@ -65,7 +65,7 @@ function UserMenu() {
   return (
     <div className="relative" ref={ref}>
       <button onClick={() => setOpen((o) => !o)} className="flex items-center gap-2 rounded-full border border-line bg-coal py-1 pe-3 ps-1 hover:border-blood/60" aria-expanded={open} aria-haspopup="menu">
-        <Avatar user={user} size={30} />
+        {google?.photo ? <img src={google.photo} alt="" referrerPolicy="no-referrer" className="size-[30px] rounded-full" /> : <Avatar user={user} size={30} />}
         <span className="hidden text-left leading-tight sm:block">
           <span className="block text-xs font-extrabold">{user.username}</span>
           <span className="block text-[10px] font-bold text-gold">{t('common.level')} {levelFromXp(user.xp)} · {user.xp} XP</span>
@@ -78,7 +78,9 @@ function UserMenu() {
             <Link to={`/u/${user.username}`} className={item}><User size={15} />{t('nav.profile')}</Link>
             <Link to="/settings" className={item}><Settings size={15} />{t('nav.settings')}</Link>
             {isAdmin && <Link to="/admin" className={`${item} text-gold`}><Shield size={15} />{t('nav.admin')}</Link>}
-            {!STATIC && <button className={`${item} text-red-300`} onClick={() => { logout(); nav('/'); }}><LogOut size={15} />{t('nav.logout')}</button>}
+            {google && <p className="flex items-center gap-2 px-3 pb-1 pt-2 text-[11px] text-mute"><Cloud size={13} className="text-mint" /><span className="truncate">{t('login.synced', { email: google.email })}</span></p>}
+            {STATIC && googleEnabled && !google && <Link to="/login" className={`${item} text-blood`}><Cloud size={15} />{t('login.saveCta')}</Link>}
+            {(!STATIC || google) && <button className={`${item} text-red-300`} onClick={async () => { await logout(); nav('/'); }}><LogOut size={15} />{t('nav.logout')}</button>}
           </motion.div>
         )}
       </AnimatePresence>
@@ -87,7 +89,7 @@ function UserMenu() {
 }
 
 function Navbar() {
-  const { user, ready } = useAuth();
+  const { user, ready, google, googleEnabled } = useAuth();
   const { t } = useI18n();
   const [open, setOpen] = useState(false);
   const [all, setAll] = useState(false);
@@ -121,6 +123,7 @@ function Navbar() {
         <div className="ms-auto flex items-center gap-2">
           {!STATIC && <Link to="/leaderboard" className="hidden flex-col items-center px-2 text-[9px] font-extrabold uppercase tracking-wider text-gold md:flex"><Trophy size={18} />{t('nav.leaderboard')}</Link>}
           <InstallButton className="hidden sm:inline-flex" />
+          {STATIC && googleEnabled && !google && <Link to="/login" className="btn btn-primary btn-sm">{t('nav.login')}</Link>}
           <div className="hidden md:block"><LangSwitch compact /></div>
           {!ready ? <span className="h-9 w-24 animate-pulse rounded-full bg-white/5" /> : user ? <UserMenu /> : (
             <>

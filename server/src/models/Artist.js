@@ -17,6 +17,7 @@ const artistSchema = new mongoose.Schema(
     tracks: [trackSchema],
     imageUrl: { type: String, trim: true, default: '' },
     deezerId: { type: Number, default: null }, // used to fetch a 30 s official preview of the artist's top track
+    spotifyId: { type: String, trim: true, default: '' }, // shows Spotify's official artist player on the artist page
     imagePosition: { type: String, trim: true, default: '50% 30%' },
     imageCredit: { author: String, license: String, licenseUrl: String, source: String },
     palette: { type: [String], default: ['#e11d2e', '#0f7b3e'] },
