@@ -1,5 +1,6 @@
 // Keeps the device's progress (localStorage, written by localApi.js) and the Google account's cloud save in sync.
 import { loadCloud, saveCloud } from './firebase.js';
+import { usernameFromEmail } from './accounts.js';
 
 const PLAYER_KEY = 'marap_player';
 const HISTORY_KEY = 'marap_history';
@@ -19,7 +20,9 @@ export function usernameFrom(name, email) {
  * (a guest), it is added to the account once; otherwise the account is the source of truth.
  */
 export function mergeProgress({ local, localHistory, cloud, uid, google }) {
-  const guest = local && local.linkedUid !== uid && local.xp > 0;
+  // Guest progress is added to the player's own account once, but never to a shared demo account.
+  const demo = /^demo[_.-]/.test(usernameFromEmail(google?.email) || '');
+  const guest = !demo && local && local.linkedUid !== uid && local.xp > 0;
   if (!cloud) {
     const p = local ?? {};
     return {

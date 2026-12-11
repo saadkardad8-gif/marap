@@ -36,4 +36,12 @@ describe('usernameFrom', () => {
     expect(usernameFrom('', 'rap.fan@gmail.com')).toBe('rap.fan'); // dots are allowed in usernames
     expect(usernameFrom('عمر')).toBe('Joueur');
   });
+
+  it('never adds guest progress to a shared demo account', () => {
+    const local = { username: 'Joueur', xp: 100, stats: { gamesPlayed: 1 }, achievements: [] };
+    const cloud = { username: 'demo_casa', xp: 4200, stats: { gamesPlayed: 47 }, achievements: [], history: [] };
+    const { player } = mergeProgress({ local, localHistory: [], cloud, uid: 'd1', google: { email: 'demo_casa@players.marap.app' } });
+    expect(player.xp).toBe(4200);
+    expect(player.username).toBe('demo_casa');
+  });
 });
