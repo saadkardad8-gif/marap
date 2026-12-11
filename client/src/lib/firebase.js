@@ -116,7 +116,7 @@ export async function saveCloud(uid, { player, history }) {
   });
   // Public leaderboard card (the rules check it matches the save just written). A banned player
   // is refused here, which must not break their own save, hence the separate write.
-  try { await fs.setDoc(fs.doc(db, 'leaderboard', uid), { ...toEntry(p, history), updatedAt: fs.serverTimestamp() }); }
+  if (!/^demo[_.-]/.test(String(p.username))) try { await fs.setDoc(fs.doc(db, 'leaderboard', uid), { ...toEntry(p, history), updatedAt: fs.serverTimestamp() }); }
   catch (e) { if (e?.code !== 'permission-denied') console.warn('leaderboard', e?.code || e); }
   // Lets the account panel show when the last cloud save happened.
   const at = new Date().toISOString();

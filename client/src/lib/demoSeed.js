@@ -2,7 +2,6 @@
 // as each demo account, so the Firestore rules apply exactly as for a real player. Used by the admin
 // dashboard and by scripts/seed-demo-accounts.mjs.
 import { DEMO_ACCOUNTS, DEMO_PASSWORD, usernameToEmail } from './accounts.js';
-import { toEntry } from './leaderboard.js';
 
 const AUTH = 'https://identitytoolkit.googleapis.com/v1';
 
@@ -51,9 +50,9 @@ export async function seedDemoAccounts({ apiKey: KEY, projectId: PROJECT }, onPr
     const doc = (col) => `projects/${PROJECT}/databases/(default)/documents/${col}/${a.localId}`;
     const stamp = [{ fieldPath: 'updatedAt', setToServerValue: 'REQUEST_TIME' }];
     const p = player(d);
-    // Two commits: the leaderboard rule reads the saved player to check the card matches it.
     await post(`${DB}:commit?key=${KEY}`, { writes: [{ update: { name: doc('players'), fields: fields(p) }, updateTransforms: stamp }] }, a.idToken);
-    await post(`${DB}:commit?key=${KEY}`, { writes: [{ update: { name: doc('leaderboard'), fields: fields(toEntry(p, [])) }, updateTransforms: stamp }] }, a.idToken);
+    // Demo accounts stay out of the world ranking: remove any card left from older versions.
+    await post(`${DB}:commit?key=${KEY}`, { writes: [{ delete: doc('leaderboard') }] }, a.idToken);
     const row = { username: d.username, xp: d.xp, created: a.created };
     done.push(row);
     onProgress(row);

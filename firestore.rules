@@ -62,6 +62,7 @@ service cloud.firestore {
       return d.keys().hasOnly(['username', 'city', 'bio', 'avatarHue', 'photo', 'favoriteArtist', 'xp', 'weekKey', 'weekXp',
                                'stats', 'dailyStreak', 'achievements', 'createdAt', 'updatedAt'])
         && d.username is string && d.username == save.username
+        && !d.username.matches('^demo[_.-].*') // shared test accounts never appear in the ranking
         && d.xp is int && d.xp == save.xp
         && d.weekKey is string && d.weekKey.matches('^[0-9]{4}-W[0-9]{2}$')
         && d.weekXp is int && d.weekXp >= 0 && d.weekXp <= d.xp
