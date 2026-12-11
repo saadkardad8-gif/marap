@@ -1,4 +1,5 @@
 import { isSafePhoto } from './photo.js';
+import { usernameToEmail } from './accounts.js';
 // Google sign-in and cloud save for the GitHub Pages build, through Firebase.
 //
 // Security model:
@@ -42,7 +43,7 @@ export async function watchAuth(cb) {
   const { auth, a } = await load();
   return auth.onAuthStateChanged(a, (u) => {
     if (u) localStorage.setItem(SIGNED_IN_HINT, '1'); else localStorage.removeItem(SIGNED_IN_HINT);
-    cb(u ? { uid: u.uid, name: u.displayName || '', email: u.email || '', photo: u.photoURL || '' } : null);
+    cb(u ? { uid: u.uid, name: u.displayName || '', email: u.email || '', photo: u.photoURL || '', provider: u.providerData?.[0]?.providerId || 'password' } : null);
   });
 }
 
@@ -62,6 +63,21 @@ export async function signInWithGoogle() {
     if (e?.code === 'auth/popup-closed-by-user' || e?.code === 'auth/cancelled-popup-request') return;
     throw e;
   }
+}
+
+/** Username + password sign-in (Firebase Email/Password under the hood, see accounts.js). */
+export async function signInWithUsername(username, password) {
+  const { auth, a } = await load();
+  await auth.setPersistence(a, auth.browserLocalPersistence);
+  await auth.signInWithEmailAndPassword(a, usernameToEmail(username), password);
+}
+
+/** Creates a username + password account and signs it in. Firebase rejects a username already taken. */
+export async function signUpWithUsername(username, password) {
+  const { auth, a } = await load();
+  await auth.setPersistence(a, auth.browserLocalPersistence);
+  const cred = await auth.createUserWithEmailAndPassword(a, usernameToEmail(username), password);
+  await auth.updateProfile(cred.user, { displayName: username });
 }
 
 export async function signOutGoogle() {

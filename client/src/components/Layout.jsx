@@ -4,6 +4,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { Cloud, Menu, X, Trophy, Globe, LogOut, User, Settings, Shield, ChevronDown, Flame, Instagram, Youtube, Music2, Twitter } from 'lucide-react';
 import { Logo, MoroccoStar } from './Brand.jsx';
 import { Avatar } from './ui.jsx';
+import { usernameFromEmail } from '../lib/accounts.js';
 import { InstallButton } from './AppInstall.jsx';
 import AllGames from './AllGames.jsx';
 import { useAuth } from '../lib/auth.jsx';
@@ -78,7 +79,7 @@ function UserMenu() {
             <Link to={`/u/${user.username}`} className={item}><User size={15} />{t('nav.profile')}</Link>
             <Link to="/settings" className={item}><Settings size={15} />{t('nav.settings')}</Link>
             {isAdmin && <Link to="/admin" className={`${item} text-gold`}><Shield size={15} />{t('nav.admin')}</Link>}
-            {google && <p className="flex items-center gap-2 px-3 pb-1 pt-2 text-[11px] text-mute"><Cloud size={13} className="text-mint" /><span className="truncate">{t('login.synced', { email: google.email })}</span></p>}
+            {google && <p className="flex items-center gap-2 px-3 pb-1 pt-2 text-[11px] text-mute"><Cloud size={13} className="text-mint" /><span className="truncate">{t('login.synced', { email: usernameFromEmail(google.email) ? `@${usernameFromEmail(google.email)}` : google.email })}</span></p>}
             {STATIC && googleEnabled && !google && <Link to="/login" className={`${item} text-blood`}><Cloud size={15} />{t('login.saveCta')}</Link>}
             {(!STATIC || google) && <button className={`${item} text-red-300`} onClick={async () => { await logout(); nav('/'); }}><LogOut size={15} />{t('nav.logout')}</button>}
           </motion.div>

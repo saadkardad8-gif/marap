@@ -3,7 +3,8 @@
 // (parallax). Everything stays still with "reduce motion" and on touch screens.
 import { useEffect, useRef, useState } from 'react';
 import { Navigate, useLocation, useNavigate } from 'react-router-dom';
-import { Cloud, Lock, ShieldCheck, Smartphone } from 'lucide-react';
+import { Cloud, Eye, EyeOff, KeyRound, Lock, ShieldCheck, Smartphone, UserRound } from 'lucide-react';
+import { checkPassword, checkUsername, DEMO_ACCOUNTS, DEMO_PASSWORD } from '../lib/accounts.js';
 import { useAuth } from '../lib/auth.jsx';
 import { useI18n } from '../lib/i18n.jsx';
 import { useDocumentMeta } from '../lib/hooks.js';
@@ -47,6 +48,108 @@ function use3DScene(ref) {
 }
 
 // Floating vinyls: [left %, top %, size px, depth (parallax strength), spin seconds]
+const ERRORS = {
+  'auth/invalid-credential': 'login.badCreds', 'auth/wrong-password': 'login.badCreds', 'auth/user-not-found': 'login.badCreds',
+  'auth/invalid-login-credentials': 'login.badCreds', 'auth/email-already-in-use': 'login.taken', 'auth/too-many-requests': 'login.tooMany',
+  'auth/weak-password': 'login.pw.weak', 'auth/unauthorized-domain': 'login.badDomain', 'auth/network-request-failed': 'login.offline',
+  'auth/configuration-not-found': 'login.notReady', 'auth/operation-not-allowed': 'login.notReady',
+};
+
+/** 0-4 rough strength score for the meter shown while creating an account. */
+function strength(p) {
+  let n = 0;
+  if (p.length >= 8) n++;
+  if (p.length >= 12) n++;
+  if (/[a-z]/.test(p) && /[A-Z]/.test(p)) n++;
+  if (/\d/.test(p) && /[^A-Za-z0-9]/.test(p)) n++;
+  return n;
+}
+
+/** Username + password form: sign in, create an account, or try a demo account. */
+function PasswordForm({ busy, onError }) {
+  const { t } = useI18n();
+  const { loginWithPassword } = useAuth();
+  const [mode, setMode] = useState('in');
+  const [username, setUsername] = useState('');
+  const [password, setPassword] = useState('');
+  const [show, setShow] = useState(false);
+  const [fieldErr, setFieldErr] = useState({});
+
+  const submit = async (e, creds) => {
+    e?.preventDefault();
+    onError(null);
+    const u = creds?.username ?? username;
+    const p = creds?.password ?? password;
+    const create = !creds && mode === 'up';
+    const fe = {};
+    if (create) {
+      const cu = checkUsername(u); if (cu) fe.username = t(`login.user.${cu}`);
+      const cp = checkPassword(p); if (cp) fe.password = t(`login.pw.${cp}`);
+    } else {
+      if (!u.trim()) fe.username = t('login.required');
+      if (!p) fe.password = t('login.required');
+    }
+    setFieldErr(fe);
+    if (Object.keys(fe).length) return;
+    try { await loginWithPassword(u.trim(), p, { create }); }
+    catch (err) { onError(t(ERRORS[err?.code] || 'login.failed')); }
+  };
+
+  const score = strength(password);
+  return (
+    <div className="mt-6">
+      <div className="flex items-center gap-3 text-[11px] font-bold uppercase tracking-widest text-mute"><span className="h-px flex-1 bg-white/10" />{t('login.or')}<span className="h-px flex-1 bg-white/10" /></div>
+      <div className="mt-5 grid grid-cols-2 rounded-full bg-black/40 p-1 text-sm font-bold" role="tablist">
+        {['in', 'up'].map((m) => (
+          <button key={m} type="button" role="tab" aria-selected={mode === m} onClick={() => { setMode(m); setFieldErr({}); onError(null); }}
+            className={`rounded-full py-2 transition ${mode === m ? 'bg-blood text-ink' : 'text-mute hover:text-white'}`}>{t(m === 'in' ? 'login.tabIn' : 'login.tabUp')}</button>
+        ))}
+      </div>
+      <form onSubmit={submit} className="mt-4 space-y-3" noValidate>
+        <label className="block">
+          <span className="sr-only">{t('login.username')}</span>
+          <span className="relative block">
+            <UserRound size={16} className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-mute" />
+            <input className="input pl-11" placeholder={t('login.username')} autoComplete="username" autoCapitalize="none" spellCheck={false} maxLength={24}
+              value={username} onChange={(e) => setUsername(e.target.value)} aria-invalid={!!fieldErr.username} />
+          </span>
+          {fieldErr.username && <span className="mt-1 block text-xs text-neon">{fieldErr.username}</span>}
+        </label>
+        <label className="block">
+          <span className="sr-only">{t('login.password')}</span>
+          <span className="relative block">
+            <KeyRound size={16} className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-mute" />
+            <input className="input px-11" type={show ? 'text' : 'password'} placeholder={t('login.password')} maxLength={128}
+              autoComplete={mode === 'up' ? 'new-password' : 'current-password'} value={password} onChange={(e) => setPassword(e.target.value)} aria-invalid={!!fieldErr.password} />
+            <button type="button" onClick={() => setShow((v) => !v)} className="absolute right-3 top-1/2 -translate-y-1/2 rounded-full p-1.5 text-mute hover:text-white" aria-label={t(show ? 'login.hide' : 'login.show')}>
+              {show ? <EyeOff size={16} /> : <Eye size={16} />}
+            </button>
+          </span>
+          {fieldErr.password && <span className="mt-1 block text-xs text-neon">{fieldErr.password}</span>}
+        </label>
+        {mode === 'up' && (
+          <div aria-live="polite">
+            <div className="flex gap-1">{[0, 1, 2, 3].map((i) => <span key={i} className={`h-1 flex-1 rounded-full ${i < score ? (score >= 3 ? 'bg-emerald-400' : 'bg-blood') : 'bg-white/10'}`} />)}</div>
+            <p className="mt-1 text-[11px] text-mute">{t('login.pwRule')}</p>
+          </div>
+        )}
+        <button className="btn btn-primary w-full justify-center" disabled={busy}>{busy && <Spinner className="size-4" />}{t(mode === 'up' ? 'login.create' : 'login.signIn')}</button>
+      </form>
+
+      <div className="mt-6 rounded-2xl border border-dashed border-white/15 p-4">
+        <p className="text-[11px] font-bold uppercase tracking-widest text-mute">{t('login.demoTitle')}</p>
+        <div className="mt-3 flex flex-wrap gap-2">
+          {DEMO_ACCOUNTS.map((d) => (
+            <button key={d.username} type="button" disabled={busy} onClick={() => submit(null, { username: d.username, password: DEMO_PASSWORD })}
+              className="rounded-full bg-white/5 px-3 py-1.5 font-mono text-xs hover:bg-blood hover:text-ink disabled:opacity-50">{d.username}</button>
+          ))}
+        </div>
+        <p className="mt-3 text-[11px] text-mute">{t('login.demoHint')}</p>
+      </div>
+    </div>
+  );
+}
+
 const VINYLS = [[8, 18, 140, 60, 14], [80, 12, 110, 90, 10], [70, 70, 170, 40, 18], [14, 72, 90, 110, 8], [46, 6, 70, 130, 12]];
 
 export default function GoogleLogin() {
@@ -94,6 +197,7 @@ export default function GoogleLogin() {
           <button onClick={go} disabled={googleBusy} className="mt-8 flex w-full items-center justify-center gap-3 rounded-full bg-white px-5 py-3.5 font-bold text-[#1f1f1f] shadow-[0_12px_30px_-12px_rgba(255,255,255,.5)] transition hover:bg-white/90 disabled:opacity-60">
             {googleBusy ? <Spinner className="size-5" /> : <GoogleG />}{googleBusy ? t('login.connecting') : t('login.google')}
           </button>
+          <PasswordForm busy={googleBusy} onError={setErr} />
           {(err || syncError) && <p className="mt-4 rounded-2xl border border-neon/30 bg-neon/10 px-4 py-3 text-center text-sm font-semibold" role="alert">{err || t('login.failed')}</p>}
 
           <ul className="mt-8 space-y-3 text-sm">

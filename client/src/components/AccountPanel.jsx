@@ -8,6 +8,7 @@ import { useToast } from '../lib/toast.jsx';
 import { artistsDbEnabled, fetchDbArtists, publishCatalogToDb } from '../lib/artistsDb.js';
 import { artists as catalog } from '../lib/content.js';
 import { Spinner } from './ui.jsx';
+import { usernameFromEmail } from '../lib/accounts.js';
 
 const PROJECT = import.meta.env.VITE_FIREBASE_PROJECT_ID;
 
@@ -59,6 +60,7 @@ export default function AccountPanel() {
   useEffect(() => { if (artistsDbEnabled) loadDb(); }, []);
 
   if (!google) return null;
+  const handle = usernameFromEmail(google.email);
 
   const copyUid = async () => {
     try { await navigator.clipboard.writeText(google.uid); setCopied(true); setTimeout(() => setCopied(false), 1500); } catch { /* clipboard blocked */ }
@@ -94,8 +96,8 @@ export default function AccountPanel() {
       </header>
 
       <div>
-        <Row icon={UserRound} label={t('acct.identity')} state="ok">{google.name ? `${google.name} · ` : ''}{google.email}</Row>
-        <Row icon={KeyRound} label={t('acct.provider')} state="ok">Google OAuth 2.0 · {t('acct.noPassword')}</Row>
+        <Row icon={UserRound} label={t('acct.identity')} state="ok">{handle ? `@${handle}` : `${google.name ? `${google.name} · ` : ''}${google.email}`}</Row>
+        <Row icon={KeyRound} label={t('acct.provider')} state="ok">{handle ? t('acct.passwordProvider') : `Google OAuth 2.0 · ${t('acct.noPassword')}`}</Row>
         <Row icon={Lock} label="UID">
           <button type="button" onClick={copyUid} className="inline-flex max-w-full items-center gap-2 rounded-md bg-white/5 px-2 py-0.5 hover:bg-white/10" aria-label={t('acct.copyUid')}>
             <span className="truncate">{google.uid}</span>{copied ? <Check size={13} className="text-emerald-400" /> : <Copy size={13} className="text-mute" />}

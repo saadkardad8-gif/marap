@@ -1,7 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { api, tokenStore } from './api.js';
 import { STATIC } from '../config.js';
-import { firebaseEnabled, hasGoogleSession, signInWithGoogle, signOutGoogle, watchAuth } from './firebase.js';
+import { firebaseEnabled, hasGoogleSession, signInWithGoogle, signInWithUsername, signOutGoogle, signUpWithUsername, watchAuth } from './firebase.js';
 import { linkAccount, resetDevice, startAutoSave } from './cloudSync.js';
 import { ADMIN_UIDS, fetchDbArtists, publishCatalogToDb } from './artistsDb.js';
 import { artists as catalog } from './content.js';
@@ -78,6 +78,20 @@ export function AuthProvider({ children }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  /** Username + password: signs in, or creates the account first when `create` is true. */
+  const loginWithPassword = useCallback(async (username, password, { create = false } = {}) => {
+    setSyncError(null);
+    setGoogleBusy(true);
+    try {
+      await (create ? signUpWithUsername : signInWithUsername)(username, password);
+      subscribe();
+    } catch (e) {
+      setGoogleBusy(false);
+      throw e;
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   const accept = ({ token, user: u }) => { tokenStore.set(token); setUser(u); return u; };
   const login = useCallback(async (email, password) => accept(await api('/auth/login', { method: 'POST', body: { email, password } })), []);
   const register = useCallback(async (body) => accept(await api('/auth/register', { method: 'POST', body })), []);
@@ -95,9 +109,9 @@ export function AuthProvider({ children }) {
 
   const value = useMemo(() => ({
     user, ready, login, register, logout, refresh, setUser, isAdmin: user?.role === 'admin',
-    google, googleBusy, syncError, loginWithGoogle, googleEnabled: STATIC && firebaseEnabled,
+    google, googleBusy, syncError, loginWithGoogle, loginWithPassword, googleEnabled: STATIC && firebaseEnabled,
     isSiteAdmin: Boolean(google && ADMIN_UIDS.includes(google.uid)),
-  }), [user, ready, login, register, logout, refresh, google, googleBusy, syncError, loginWithGoogle]);
+  }), [user, ready, login, register, logout, refresh, google, googleBusy, syncError, loginWithGoogle, loginWithPassword]);
   return <AuthCtx.Provider value={value}>{children}</AuthCtx.Provider>;
 }
 export const useAuth = () => useContext(AuthCtx);
