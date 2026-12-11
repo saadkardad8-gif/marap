@@ -193,7 +193,8 @@ export default function SiteAdmin() {
                         : <span className="font-mono text-[10px] uppercase text-mute">{t('adm.player')}</span>}
                     </td>
                     <td className="px-4 py-3 text-right">
-                      {p.uid !== google.uid && (
+                      {isDemo(p) && <span className="font-mono text-[10px] uppercase text-mute" title={t('adm.demoHiddenHint')}>{t('adm.demoHidden')}</span>}
+                      {p.uid !== google.uid && !isDemo(p) && (
                         <button type="button" onClick={() => toggleBan(p)} disabled={!!busy}
                           className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 font-mono text-[10px] uppercase transition ${banned.has(p.uid) ? 'bg-neon/15 text-neon hover:bg-neon/25' : 'bg-white/5 text-mute hover:bg-neon/15 hover:text-neon'}`}
                           aria-label={t(banned.has(p.uid) ? 'adm.unban' : 'adm.ban', { name: p.username })}>
