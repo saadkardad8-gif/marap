@@ -65,7 +65,7 @@ export default function GoogleLogin() {
   const go = async () => {
     setErr(null);
     try { await loginWithGoogle(); } catch (e) {
-      setErr(e?.code === 'auth/unauthorized-domain' ? t('login.badDomain') : e?.code === 'auth/network-request-failed' ? t('login.offline') : t('login.failed'));
+      setErr(e?.code === 'auth/unauthorized-domain' ? t('login.badDomain') : e?.code === 'auth/network-request-failed' ? t('login.offline') : ['auth/configuration-not-found', 'auth/operation-not-allowed'].includes(e?.code) ? t('login.notReady') : t('login.failed'));
     }
   };
 
