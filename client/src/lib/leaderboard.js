@@ -6,6 +6,7 @@
 // - Reading goes through Firestore's REST API: visitors don't download the Firebase SDK.
 import { fromFirestore } from './artistsDb.js';
 import { levelFromXp, rankFromXp } from './progression.js';
+import { appCheckHeaders } from './firebaseApp.js';
 
 const env = import.meta.env || {}; // undefined when imported from a Node script
 const PROJECT = env.VITE_FIREBASE_PROJECT_ID;
@@ -67,7 +68,7 @@ export function rankEntries(entries, period = 'all', key = weekKey()) {
 
 async function runQuery(structuredQuery) {
   const res = await fetch(`https://firestore.googleapis.com/v1/projects/${PROJECT}/databases/(default)/documents:runQuery?key=${KEY}`, {
-    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ structuredQuery }),
+    method: 'POST', headers: { 'Content-Type': 'application/json', ...(await appCheckHeaders()) }, body: JSON.stringify({ structuredQuery }),
   });
   if (!res.ok) throw new Error(`leaderboard ${res.status}`);
   const rows = await res.json();

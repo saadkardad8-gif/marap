@@ -3,6 +3,7 @@
 // - Writing is admin-only (enforced by firestore.rules) and goes through the SDK, signed in.
 // - If the database can't be reached, callers fall back to the bundled catalog.
 import { artists as catalog } from './content.js';
+import { appCheckHeaders, firebaseApp } from './firebaseApp.js';
 
 const env = import.meta.env || {}; // undefined when imported from a Node script
 const PROJECT = env.VITE_FIREBASE_PROJECT_ID;
@@ -42,7 +43,7 @@ export async function fetchDbArtists({ fresh = false } = {}) {
     let page = '';
     do {
       const url = `https://firestore.googleapis.com/v1/projects/${PROJECT}/databases/(default)/documents/artists?pageSize=100&key=${KEY}${page ? `&pageToken=${page}` : ''}`;
-      const res = await fetch(url);
+      const res = await fetch(url, { headers: await appCheckHeaders() });
       if (!res.ok) return null;
       const json = await res.json();
       for (const d of json.documents || []) out.push(fromFirestore({ mapValue: { fields: d.fields } }));
@@ -66,8 +67,7 @@ export function mergeArtists(db) {
 
 /** Admin: writes every catalog artist to the database (create or overwrite). Returns the count. */
 export async function publishCatalogToDb() {
-  const [{ initializeApp, getApps }, fs] = await Promise.all([import('firebase/app'), import('firebase/firestore')]);
-  const app = getApps()[0] ?? initializeApp({ apiKey: KEY, projectId: PROJECT, authDomain: import.meta.env.VITE_FIREBASE_AUTH_DOMAIN, appId: import.meta.env.VITE_FIREBASE_APP_ID });
+  const [{ app }, fs] = await Promise.all([firebaseApp(), import('firebase/firestore')]);
   const db = fs.getFirestore(app);
   const batch = fs.writeBatch(db);
   for (const a of catalog) {

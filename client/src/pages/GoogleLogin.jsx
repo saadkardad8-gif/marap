@@ -159,6 +159,7 @@ export default function GoogleLogin() {
   const loc = useLocation();
   const scene = useRef(null);
   const [err, setErr] = useState(null);
+  const [revoked] = useState(() => { const r = sessionStorage.getItem('marap_revoked') === '1'; sessionStorage.removeItem('marap_revoked'); return r; });
   useDocumentMeta(t('login.title'));
   use3DScene(scene);
 
@@ -193,6 +194,7 @@ export default function GoogleLogin() {
           <div className="flex justify-center"><Logo size="lg" /></div>
           <h1 className="display mt-6 text-center text-5xl leading-none sm:text-6xl">{t('login.title')}</h1>
           <p className="mx-auto mt-3 max-w-xs text-center text-mute">{t('login.sub')}</p>
+          {revoked && <p className="mt-5 rounded-2xl border border-emerald-400/30 bg-emerald-400/10 px-4 py-3 text-center text-sm font-semibold" role="status">{t('login.revoked')}</p>}
 
           <button onClick={go} disabled={googleBusy} className="mt-8 flex w-full items-center justify-center gap-3 rounded-full bg-white px-5 py-3.5 font-bold text-[#1f1f1f] shadow-[0_12px_30px_-12px_rgba(255,255,255,.5)] transition hover:bg-white/90 disabled:opacity-60">
             {googleBusy ? <Spinner className="size-5" /> : <GoogleG />}{googleBusy ? t('login.connecting') : t('login.google')}

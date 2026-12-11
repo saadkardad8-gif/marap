@@ -1,6 +1,8 @@
 import { isSafePhoto } from './photo.js';
 import { usernameToEmail } from './accounts.js';
 import { toEntry } from './leaderboard.js';
+import { describeDevice } from './device.js';
+import { firebaseApp } from './firebaseApp.js';
 // Google sign-in and cloud save for the GitHub Pages build, through Firebase.
 //
 // Security model:
@@ -26,8 +28,7 @@ const SIGNED_IN_HINT = 'marap_google'; // set while a Google session exists, so 
 let loaded = null;
 function load() {
   if (!loaded) {
-    loaded = Promise.all([import('firebase/app'), import('firebase/auth'), import('firebase/firestore')]).then(([app, auth, fs]) => {
-      const instance = app.initializeApp(config);
+    loaded = Promise.all([firebaseApp(), import('firebase/auth'), import('firebase/firestore')]).then(([{ app: instance }, auth, fs]) => {
       const a = auth.getAuth(instance);
       a.useDeviceLanguage();
       return { auth, fs, a, db: fs.getFirestore(instance) };
@@ -42,7 +43,15 @@ export const hasGoogleSession = () => firebaseEnabled && localStorage.getItem(SI
 export async function watchAuth(cb) {
   if (!firebaseEnabled) { cb(null); return () => {}; }
   const { auth, a } = await load();
-  return auth.onAuthStateChanged(a, (u) => {
+  return auth.onAuthStateChanged(a, async (u) => {
+    if (u && await wasRevoked(u)) {
+      // Signed out remotely: this device forgets the account's progress and goes back to a guest.
+      ['marap_player', 'marap_history', 'marap_session', 'marap_last_sync'].forEach((k) => localStorage.removeItem(k));
+      sessionStorage.setItem('marap_revoked', '1');
+      await auth.signOut(a);
+      return;
+    }
+    if (u) recordSession(u).catch(() => {});
     if (u) localStorage.setItem(SIGNED_IN_HINT, '1'); else localStorage.removeItem(SIGNED_IN_HINT);
     cb(u ? { uid: u.uid, name: u.displayName || '', email: u.email || '', photo: u.photoURL || '', provider: u.providerData?.[0]?.providerId || 'password' } : null);
   });
@@ -158,4 +167,73 @@ export async function adminBan(uid) {
 export async function adminUnban(uid) {
   const { fs, db } = await load();
   await fs.deleteDoc(fs.doc(db, 'banned', uid));
+}
+
+/* ---------- account security ---------- */
+
+const secondsOf = (iso) => Math.floor(new Date(iso).getTime() / 1000);
+
+/** True when "sign out everywhere" happened after this session signed in. */
+async function wasRevoked(u) {
+  const { fs, db } = await load();
+  try {
+    const sec = await fs.getDoc(fs.doc(db, 'security', u.uid));
+    if (!sec.exists()) return false;
+    const { authTime } = await u.getIdTokenResult();
+    return secondsOf(authTime) <= sec.data().revokedAt;
+  } catch { return false; }
+}
+
+/** Adds this sign-in to the account's history, once per sign-in (not on every page load). */
+async function recordSession(u) {
+  const { fs, db } = await load();
+  const { authTime } = await u.getIdTokenResult();
+  const mark = `${u.uid}:${secondsOf(authTime)}`;
+  if (localStorage.getItem('marap_session') === mark) return;
+  await fs.addDoc(fs.collection(db, 'players', u.uid, 'sessions'), {
+    device: describeDevice(), provider: u.providerData?.[0]?.providerId || 'password', at: fs.serverTimestamp(),
+  });
+  localStorage.setItem('marap_session', mark);
+}
+
+/** The 10 most recent sign-ins, newest first, with a flag on this device's one. */
+export async function listSessions(uid) {
+  const { fs, db, a } = await load();
+  const q = fs.query(fs.collection(db, 'players', uid, 'sessions'), fs.orderBy('at', 'desc'), fs.limit(10));
+  const { authTime } = await a.currentUser.getIdTokenResult();
+  const mine = secondsOf(authTime);
+  return (await fs.getDocs(q)).docs.map((d) => {
+    const at = d.data().at?.toDate?.() ?? null;
+    return { id: d.id, ...d.data(), at: at?.toISOString() ?? null, current: Boolean(at) && Math.abs(at.getTime() / 1000 - mine) < 120 };
+  });
+}
+
+/** Signs out every device, this one included: Firestore rules reject sessions older than now. */
+export async function revokeEverywhere(uid) {
+  const { fs, db, auth, a } = await load();
+  await fs.setDoc(fs.doc(db, 'security', uid), { revokedAt: Math.floor(Date.now() / 1000) });
+  await auth.signOut(a);
+  localStorage.removeItem(SIGNED_IN_HINT);
+  localStorage.removeItem('marap_session');
+}
+
+/**
+ * Deletes the account and everything stored for it. Asks the player to confirm who they are first
+ * (Google popup, or their password), as Firebase requires a fresh sign-in for this.
+ */
+export async function deleteAccount({ password } = {}) {
+  const { fs, db, auth, a } = await load();
+  const u = a.currentUser;
+  if (!u) throw Object.assign(new Error('signed-out'), { code: 'auth/no-current-user' });
+  if (u.providerData?.[0]?.providerId === 'google.com') await auth.reauthenticateWithPopup(u, new auth.GoogleAuthProvider());
+  else await auth.reauthenticateWithCredential(u, auth.EmailAuthProvider.credential(u.email, password || ''));
+  const sessions = await fs.getDocs(fs.collection(db, 'players', u.uid, 'sessions'));
+  await Promise.all(sessions.docs.map((d) => fs.deleteDoc(d.ref)));
+  await fs.deleteDoc(fs.doc(db, 'leaderboard', u.uid)).catch(() => {});
+  await fs.deleteDoc(fs.doc(db, 'players', u.uid));
+  await fs.deleteDoc(fs.doc(db, 'security', u.uid)).catch(() => {});
+  await auth.deleteUser(u);
+  localStorage.removeItem(SIGNED_IN_HINT);
+  localStorage.removeItem('marap_session');
+  localStorage.removeItem('marap_last_sync');
 }

@@ -1,11 +1,23 @@
 rules_version = '2';
 
-// MARAP cloud save. Deny by default; a signed-in player may only touch players/{their own uid}.
+// MARAP cloud save. Deny by default; a signed-in player may only touch their own documents,
+// and only from a session that wasn't revoked with "sign out everywhere".
 service cloud.firestore {
   match /databases/{database}/documents {
 
     function signedInAs(uid) {
       return request.auth != null && request.auth.uid == uid;
+    }
+
+    // "Sign out everywhere" writes security/{uid}.revokedAt (seconds). Any session that signed in
+    // before that moment loses access to the account's data, on every device, until it signs in again.
+    function notRevoked(uid) {
+      let sec = /databases/$(database)/documents/security/$(uid);
+      return !exists(sec) || request.auth.token.auth_time > get(sec).data.revokedAt;
+    }
+
+    function activeAs(uid) {
+      return signedInAs(uid) && notRevoked(uid);
     }
 
     function validPlayer(d) {
@@ -80,7 +92,7 @@ service cloud.firestore {
 
     match /leaderboard/{uid} {
       allow read: if true;
-      allow create, update: if signedInAs(uid)
+      allow create, update: if activeAs(uid)
         && !exists(/databases/$(database)/documents/banned/$(uid))
         && validEntry(uid, request.resource.data);
       allow delete: if signedInAs(uid) || isAdmin();
@@ -92,10 +104,30 @@ service cloud.firestore {
     }
 
     match /players/{uid} {
-      allow read: if signedInAs(uid) || isAdmin(); // admins see players in the dashboard
-      allow delete: if signedInAs(uid);
-      allow create: if signedInAs(uid) && validPlayer(request.resource.data);
-      allow update: if signedInAs(uid) && validPlayer(request.resource.data) && plausibleXp();
+      allow read: if activeAs(uid) || isAdmin(); // admins see players in the dashboard
+      allow delete: if activeAs(uid);
+      allow create: if activeAs(uid) && validPlayer(request.resource.data);
+      allow update: if activeAs(uid) && validPlayer(request.resource.data) && plausibleXp();
+
+      // Sign-in history shown in "Account & security". Written once per sign-in, never edited.
+      match /sessions/{sid} {
+        allow read, delete: if activeAs(uid);
+        allow create: if activeAs(uid)
+          && request.resource.data.keys().hasOnly(['device', 'provider', 'at'])
+          && request.resource.data.device is string && request.resource.data.device.size() <= 80
+          && request.resource.data.provider is string && request.resource.data.provider.size() <= 30
+          && request.resource.data.at == request.time;
+      }
+    }
+
+    // Per-account security settings. revokedAt must be "now" (a minute of clock skew allowed).
+    match /security/{uid} {
+      allow read, delete: if signedInAs(uid);
+      allow create, update: if activeAs(uid)
+        && request.resource.data.keys().hasOnly(['revokedAt'])
+        && request.resource.data.revokedAt is int
+        && request.resource.data.revokedAt <= request.time.toMillis() / 1000 + 60
+        && request.resource.data.revokedAt >= request.time.toMillis() / 1000 - 300;
     }
 
     match /{document=**} {
