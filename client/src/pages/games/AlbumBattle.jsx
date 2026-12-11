@@ -96,9 +96,9 @@ export default function AlbumBattle() {
       if (duel + 1 < current.length / 2) { setWinners(w); setDuel(duel + 1); return; }
       if (w.length === 1) {
         setGoat(win);
-        const next = [{ title: win.title, artist: win.artist.name, cover: win.cover, at: Date.now() }, ...readGoats()].slice(0, 6);
+        const next = [{ title: win.title, artist: win.artist.name, cover: win.cover, link: win.link, at: Date.now() }, ...readGoats()].slice(0, 6);
         localStorage.setItem(GOATS_KEY, JSON.stringify(next)); setGoats(next);
-        setSaved(await record({ gameSlug: 'album-battle', score: 0, correct: 0, total: 0, xp: 25 }));
+        setSaved(await record({ gameSlug: 'album-battle', score: 0, correct: 0, total: 0, xp: 25, detail: t('history.goat', { title: win.title, artist: win.artist.name }) }));
         const tr = clips[win.id];
         if (tr) play(win.id, tr.preview);
         return;
@@ -157,10 +157,14 @@ export default function AlbumBattle() {
           <h2 className="display flex items-center gap-2 text-3xl"><Trophy className="text-gold" />{t('albumBattle.yourGoats')}</h2>
           <ol className="mt-4 grid grid-cols-3 gap-3 sm:grid-cols-6">
             {goats.map((g) => (
-              <li key={g.at} className="overflow-hidden rounded-xl border border-line bg-panel">
-                <img src={g.cover} alt="" className="aspect-square w-full object-cover" />
-                <p className="truncate px-2 pt-1.5 text-xs font-bold">{g.title}</p>
-                <p className="truncate px-2 pb-2 text-[10px] text-mute">{g.artist}</p>
+              <li key={g.at}>
+                {/* Opens the album on Deezer (older saved GOATs without a link fall back to a Deezer search) */}
+                <a href={g.link || `https://www.deezer.com/search/${encodeURIComponent(`${g.title} ${g.artist}`)}`} target="_blank" rel="noopener noreferrer"
+                  className="card-hover group block overflow-hidden rounded-xl border border-line bg-panel" title={`${g.title} · ${g.artist} · Deezer`}>
+                  <img src={g.cover} alt="" className="aspect-square w-full object-cover transition duration-500 group-hover:scale-105" />
+                  <p className="truncate px-2 pt-1.5 text-xs font-bold">{g.title}</p>
+                  <p className="truncate px-2 pb-2 text-[10px] text-mute">{g.artist}</p>
+                </a>
               </li>
             ))}
           </ol>

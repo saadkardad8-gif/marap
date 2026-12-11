@@ -88,7 +88,7 @@ export default function Mystery() {
     if (!over || scoredRef.current) return;
     scoredRef.current = true;
     const xp = won ? Math.max(30, 100 - (guesses.length - 1) * 10) : 10;
-    record({ gameSlug: 'mystery-mc', score: won ? (MAX - guesses.length + 1) * 100 : 0, correct: won ? 1 : 0, total: 1, xp: practice ? Math.round(xp / 2) : xp }).then(setSaved);
+    record({ gameSlug: 'mystery-mc', score: won ? (MAX - guesses.length + 1) * 100 : 0, correct: won ? 1 : 0, total: 1, xp: practice ? Math.round(xp / 2) : xp, detail: won ? t('history.mysteryWin', { name: target.name, n: guesses.length }) : t('history.mysteryLose', { name: target.name }) }).then(setSaved);
   }, [over, won, guesses.length, practice, record]);
 
   const options = useMemo(() => {

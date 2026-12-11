@@ -108,7 +108,7 @@ export default function TierList() {
   // XP only when the list gets completed here, not when an already-finished list is reopened.
   const wasComplete = useRef(complete);
   useEffect(() => {
-    if (complete && !wasComplete.current) record({ gameSlug: 'tier-list', score: 0, correct: 0, total: 0, xp: 40 });
+    if (complete && !wasComplete.current) record({ gameSlug: 'tier-list', score: 0, correct: 0, total: 0, xp: 40, detail: t('history.tierTop', { names: tiers.S.map((s) => artists.find((a) => a.slug === s)?.name).filter(Boolean).join(', ') || '—' }) });
     wasComplete.current = complete;
   }, [complete, record]);
 
@@ -125,6 +125,12 @@ export default function TierList() {
     onDragLeave: () => setDragOver((d) => (d === to ? null : d)),
     onDrop: (e) => { e.preventDefault(); setDragOver(null); const slug = e.dataTransfer.getData('text/plain'); if (slug) move(slug, to); },
     onClick: () => selected && move(selected, to),
+    // Rows are drop targets: keyboard and screen-reader users place the selected artist with Enter/Space.
+    role: 'button',
+    tabIndex: 0,
+    'aria-label': to === 'pool' ? t('tier.backToPool') : t('tier.placeIn', { tier: to }),
+    'aria-disabled': !selected,
+    onKeyDown: (e) => { if ((e.key === 'Enter' || e.key === ' ') && e.target === e.currentTarget) { e.preventDefault(); if (selected) move(selected, to); } },
   });
   const tile = (a) => (
     <Tile key={a.slug} artist={a} selected={selected === a.slug}
@@ -162,7 +168,7 @@ export default function TierList() {
       <div className="card overflow-hidden">
         {TIERS.map(({ key, color }) => (
           <div key={key} {...dropProps(key)}
-            className={`flex min-h-24 cursor-pointer border-b border-white/5 transition last:border-0 sm:min-h-28 ${dragOver === key || (selected && 'hover:bg-white/[.04]') ? 'bg-white/[.04]' : ''}`}>
+            className={`flex min-h-24 cursor-pointer border-b border-white/5 outline-none transition last:border-0 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-blood sm:min-h-28 ${dragOver === key || (selected && 'hover:bg-white/[.04]') ? 'bg-white/[.04]' : ''}`}>
             <div className="display grid w-16 shrink-0 place-items-center text-5xl text-ink sm:w-24 sm:text-6xl" style={{ background: color }}>{key}</div>
             <div className="flex flex-1 flex-wrap items-center gap-2 p-2">{byKey(key).map(tile)}</div>
           </div>

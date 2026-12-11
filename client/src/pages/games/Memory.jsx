@@ -112,7 +112,7 @@ export default function Memory() {
     setDone({ moves: totalMoves, secs, score });
     if (!best || score > best) { localStorage.setItem(BEST_KEY, String(score)); setBest(score); }
     // correct/total = pairs found / moves made, so a flawless game (one move per pair) counts as a perfect round
-    setSaved(await record({ gameSlug: 'memory', score, correct: pairs, total: totalMoves, xp: Math.round(score / 20) }));
+    setSaved(await record({ gameSlug: 'memory', score, correct: pairs, total: totalMoves, xp: Math.round(score / 20), detail: t('history.memory', { moves: totalMoves, secs }) }));
   };
 
   const elapsed = startedAt ? Math.round(((done ? startedAt + done.secs * 1000 : now) - startedAt) / 1000) : 0;

@@ -176,7 +176,7 @@ export default function Battle() {
         localStorage.setItem(CHAMPS_KEY, JSON.stringify(next));
         setChamps(next);
         if (tracks[win.slug]) play(win.slug, tracks[win.slug].preview); // the champion's anthem
-        setSaved(await record({ gameSlug: 'rapper-battle', score: 0, correct: 0, total: 0, xp: 25 }));
+        setSaved(await record({ gameSlug: 'rapper-battle', score: 0, correct: 0, total: 0, xp: 25, detail: t('history.champion', { name: win.name }) }));
         return;
       }
       setRounds([...rounds, w]); setWinners([]); setDuel(0);
@@ -275,14 +275,14 @@ export default function Battle() {
           <p className="text-sm text-mute">{t('battle.yourRankingSub')}</p>
           <ol className="mt-4 space-y-2">
             {ranking.map((r, i) => (
-              <li key={r.artist.slug} className="card flex items-center gap-3 p-2.5">
+              <li key={r.artist.slug}><Link to={`/artists/${r.artist.slug}`} className="card card-hover flex items-center gap-3 p-2.5">
                 <span className="display w-7 text-center text-2xl text-blood">{i + 1}</span>
                 <span className="size-10 shrink-0 overflow-hidden rounded-lg"><ArtistArt artist={r.artist} fade={false} /></span>
                 <span className="min-w-0 flex-1 truncate font-extrabold">{r.artist.name}</span>
                 <span className="hidden text-xs text-mute sm:inline">{t('battle.record', { w: r.w, l: r.l })}</span>
                 <span className="w-28"><span className="block h-2 overflow-hidden rounded-full bg-white/10"><span className="block h-full rounded-full bg-blood" style={{ width: `${Math.round(r.pct * 100)}%` }} /></span></span>
                 <span className="w-11 text-end text-sm font-extrabold tabular-nums">{Math.round(r.pct * 100)}%</span>
-              </li>
+              </Link></li>
             ))}
           </ol>
         </section>
@@ -293,11 +293,11 @@ export default function Battle() {
           <h2 className="display flex items-center gap-2 text-3xl"><Trophy className="text-gold" />{t('battle.yourChamps')}</h2>
           <ol className="mt-4 grid gap-3 sm:grid-cols-3">
             {topChamps.map(({ artist, n }, i) => (
-              <li key={artist.slug} className="card flex items-center gap-3 overflow-hidden p-3">
+              <li key={artist.slug}><Link to={`/artists/${artist.slug}`} className="card card-hover flex items-center gap-3 overflow-hidden p-3">
                 <span className="display w-6 text-2xl text-gold">{i + 1}</span>
                 <div className="size-12 overflow-hidden rounded-xl"><ArtistArt artist={artist} fade={false} /></div>
                 <div className="min-w-0"><p className="truncate font-extrabold">{artist.name}</p><p className="text-xs text-mute">{t('battle.wins', { n })}</p></div>
-              </li>
+              </Link></li>
             ))}
           </ol>
         </section>

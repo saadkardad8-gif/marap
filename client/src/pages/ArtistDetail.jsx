@@ -1,9 +1,87 @@
+import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { ArrowLeft, Disc3, MapPin, Play } from 'lucide-react';
+import { ArrowLeft, Disc3, ExternalLink, Headphones, MapPin, Pause, Play, Swords } from 'lucide-react';
 import { useApi, useDocumentMeta } from '../lib/hooks.js';
 import { useI18n } from '../lib/i18n.jsx';
-import { ArtistArt, ErrorState, PageLoader } from '../components/ui.jsx';
+import { ArtistArt, ErrorState, PageLoader, Skeleton } from '../components/ui.jsx';
+import { artistAlbums, artistTracks, CLIP_SECONDS, usePreviewPlayer } from '../lib/preview.js';
+
+/**
+ * The artist's real music from Deezer: top tracks with 15 s extracts, then the discography as covers.
+ * Falls back to the catalog's release list when the artist isn't on Deezer or Deezer can't be reached.
+ */
+function DeezerMusic({ artist }) {
+  const { t } = useI18n();
+  const [tracks, setTracks] = useState(artist.deezerId ? undefined : []);
+  const [albums, setAlbums] = useState(artist.deezerId ? undefined : []);
+  const { play, stop, playing, progress } = usePreviewPlayer();
+  useEffect(() => {
+    if (!artist.deezerId) return undefined;
+    let alive = true;
+    artistTracks(artist.deezerId).then((x) => alive && setTracks(x.slice(0, 8)));
+    artistAlbums(artist.deezerId).then((x) => alive && setAlbums(x));
+    return () => { alive = false; stop(); };
+  }, [artist.deezerId, stop]);
+
+  const fallback = artist.tracks;
+  return (
+    <>
+      <h2 className="display mt-12 text-4xl">{t('artists.tracks')}</h2>
+      {tracks === undefined && <div className="mt-4 space-y-2">{[0, 1, 2, 3].map((i) => <Skeleton key={i} className="h-16" />)}</div>}
+      {tracks?.length > 0 && (
+        <ol className="mt-4 space-y-2">
+          {tracks.map((tr, i) => {
+            const on = playing === tr.id;
+            return (
+              <li key={tr.id} className={`card flex items-center gap-3 p-2.5 pe-4 transition ${on ? '!border-blood' : ''}`}>
+                <button onClick={() => (on ? stop() : play(tr.id, tr.preview))} aria-pressed={on} aria-label={on ? t('battle.stopClip') : t('battle.playClip', { title: tr.title })}
+                  className="group relative size-14 shrink-0 overflow-hidden rounded-lg">
+                  <img src={tr.cover} alt="" className="size-full object-cover" />
+                  <span className={`absolute inset-0 grid place-items-center bg-black/50 transition ${on ? '' : 'opacity-0 group-hover:opacity-100'}`}>{on ? <Pause size={20} fill="#fff" /> : <Play size={20} fill="#fff" />}</span>
+                  {on && <span className="absolute inset-x-0 bottom-0 h-1 bg-blood" style={{ width: `${progress * 100}%` }} />}
+                </button>
+                <span className="display w-7 text-center text-2xl text-mute">{String(i + 1).padStart(2, '0')}</span>
+                <div className="min-w-0 flex-1"><p className="truncate font-extrabold">{tr.title}</p>{tr.album && tr.album !== tr.title && <p className="truncate text-sm text-mute">{tr.album}</p>}</div>
+                {on && <span className="text-xs font-extrabold tabular-nums text-blood">{Math.ceil(CLIP_SECONDS * (1 - progress))}s</span>}
+                <a href={tr.link} target="_blank" rel="noopener noreferrer" className="rounded-full p-2 text-mute hover:bg-white/10 hover:text-white" aria-label={`${tr.title} · Deezer`}><ExternalLink size={16} /></a>
+              </li>
+            );
+          })}
+        </ol>
+      )}
+      {tracks?.length === 0 && (fallback.length === 0 ? <p className="mt-4 text-mute">{t('artists.noTracks')}</p> : (
+        <ol className="mt-4 space-y-2">
+          {fallback.map((tr, i) => (
+            <li key={tr._id ?? tr.title} className="card flex items-center gap-4 p-4">
+              <span className="display w-8 text-3xl text-mute">{String(i + 1).padStart(2, '0')}</span>
+              <Disc3 className="text-blood" />
+              <div className="flex-1"><p className="font-extrabold">{tr.title}</p>{tr.album && tr.album !== tr.title && <p className="text-sm text-mute">{tr.album}</p>}</div>
+              {tr.year && <span className="chip">{tr.year}</span>}
+            </li>
+          ))}
+        </ol>
+      ))}
+
+      {albums?.length > 0 && (
+        <>
+          <h2 className="display mt-12 text-4xl">{t('artists.discography')}</h2>
+          <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3">
+            {albums.map((al) => (
+              <a key={al.id} href={al.link} target="_blank" rel="noopener noreferrer" className="card card-hover group overflow-hidden" title={`${al.title} · Deezer`}>
+                <div className="aspect-square overflow-hidden"><img src={al.coverBig || al.cover} alt="" loading="lazy" className="size-full object-cover transition duration-500 group-hover:scale-105" /></div>
+                <div className="p-3"><p className="truncate font-extrabold">{al.title}</p><p className="text-xs text-mute">{al.type === 'ep' ? 'EP' : t('music.album')}{al.year ? ` · ${al.year}` : ''}</p></div>
+              </a>
+            ))}
+          </div>
+        </>
+      )}
+      {artist.deezerId && (tracks?.length > 0 || albums?.length > 0) && (
+        <p className="mt-4 text-[11px] text-mute">{t('music.credit')} <a href={`https://www.deezer.com/artist/${artist.deezerId}`} target="_blank" rel="noopener noreferrer" className="font-bold underline">Deezer</a></p>
+      )}
+    </>
+  );
+}
 
 export default function ArtistDetail() {
   const { slug } = useParams();
@@ -43,19 +121,7 @@ export default function ArtistDetail() {
         <div>
           <h2 className="display text-4xl">{t('artists.bio')}</h2>
           <p className="mt-4 text-lg leading-relaxed text-white/85">{tx(a.bio)}</p>
-          <h2 className="display mt-12 text-4xl">{t('artists.tracks')}</h2>
-          {a.tracks.length === 0 ? <p className="mt-4 text-mute">{t('artists.noTracks')}</p> : (
-            <ol className="mt-4 space-y-2">
-              {a.tracks.map((tr, i) => (
-                <li key={tr._id} className="card flex items-center gap-4 p-4">
-                  <span className="display w-8 text-3xl text-mute">{String(i + 1).padStart(2, '0')}</span>
-                  <Disc3 className="text-neon" />
-                  <div className="flex-1"><p className="font-extrabold">{tr.title}</p>{tr.album && tr.album !== tr.title && <p className="text-sm text-mute">{tr.album}</p>}</div>
-                  {tr.year && <span className="chip">{tr.year}</span>}
-                </li>
-              ))}
-            </ol>
-          )}
+          <DeezerMusic artist={a} />
         </div>
         <aside className="space-y-6">
           <div className="card p-6">
@@ -63,6 +129,8 @@ export default function ArtistDetail() {
             <div className="mt-4 grid gap-2">
               <Link to="/play/shkoun-hada" className="btn btn-primary w-full"><Play size={15} />{t('type.guess-rapper')}</Link>
               <Link to="/play/tlata-dyal-clues" className="btn btn-ghost w-full"><Play size={15} />{t('type.clues')}</Link>
+              {a.deezerId && <Link to="/music/blind" className="btn btn-ghost w-full"><Headphones size={15} />Blind test</Link>}
+              <Link to="/battle" className="btn btn-ghost w-full"><Swords size={15} />Rapper Battle</Link>
             </div>
           </div>
           {data.related.length > 0 && (

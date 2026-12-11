@@ -72,6 +72,7 @@ export default defineConfig(({ mode }) => {
       proxy: { '/api': 'http://localhost:4100' },
       fs: { allow: ['..'] }, // the static build reads the content catalog from ../server
     },
+    test: { environment: 'happy-dom', include: ['src/**/*.test.js'] },
     build: {
       rollupOptions: { output: { manualChunks: { react: ['react', 'react-dom', 'react-router-dom'], motion: ['framer-motion'] } } },
     },

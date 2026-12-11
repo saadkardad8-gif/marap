@@ -200,7 +200,9 @@ function recordExtra(body) {
   unlocked.forEach((key) => u.achievements.push({ key, unlockedAt: new Date().toISOString() }));
   write(PLAYER_KEY, u);
   const history = read(HISTORY_KEY, []);
-  history.unshift({ _id: `x${Date.now().toString(36)}`, gameSlug, mode: 'normal', difficulty: String(body.difficulty || 'mixed'), score, correct, total, xpEarned, finishedAt: new Date().toISOString() });
+  // `detail` is a short human summary for games without a score ("Champion: Manal", "Found in 3").
+  const detail = typeof body.detail === 'string' ? body.detail.slice(0, 80) : '';
+  history.unshift({ _id: `x${Date.now().toString(36)}`, gameSlug, mode: 'normal', difficulty: String(body.difficulty || 'mixed'), score, correct, total, xpEarned, detail, finishedAt: new Date().toISOString() });
   write(HISTORY_KEY, history.slice(0, 30));
   return { xpEarned, progress: { xp: u.xp, level: levelFromXp(u.xp), leveledUp: levelFromXp(u.xp) > levelBefore, rank: rankFromXp(u.xp), unlocked } };
 }

@@ -5,6 +5,7 @@ import { useApi, useDebounced, useDocumentMeta } from '../lib/hooks.js';
 import { qs } from '../lib/api.js';
 import { useI18n } from '../lib/i18n.jsx';
 import { ArtistArt, EmptyState, ErrorState, Reveal, Skeleton } from '../components/ui.jsx';
+import Tilt from '../components/Tilt.jsx';
 
 function Select({ label, value, onChange, options }) {
   return (
@@ -51,7 +52,7 @@ export default function Artists() {
         {loading && !data && [0, 1, 2, 3, 4, 5].map((i) => <Skeleton key={i} className="h-96" />)}
         {data?.artists.map((a, i) => (
           <Reveal key={a._id} delay={Math.min(i, 6) * 0.05}>
-            <Link to={`/artists/${a.slug}`} className="card card-hover group block h-full overflow-hidden">
+            <Tilt className="h-full rounded-[1.25rem]" max={8}><Link to={`/artists/${a.slug}`} className="card card-hover group block h-full overflow-hidden">
               <div className="relative h-64 overflow-hidden">
                 <div className="size-full transition duration-700 group-hover:scale-105"><ArtistArt artist={a} /></div>
                 <div className="absolute inset-0 bg-gradient-to-t from-panel via-transparent" />
@@ -63,7 +64,7 @@ export default function Artists() {
                 <div className="mt-3 flex flex-wrap gap-1.5"><span className="chip !text-gold">{t(`era.${a.generation}`)}</span>{a.styles.map((s) => <span key={s} className="chip">{s}</span>)}</div>
                 <p className="mt-3 line-clamp-3 text-sm text-mute">{tx(a.bio)}</p>
               </div>
-            </Link>
+            </Link></Tilt>
           </Reveal>
         ))}
       </div>

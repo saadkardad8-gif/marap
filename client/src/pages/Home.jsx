@@ -10,6 +10,7 @@ import { Crown, Crowd, Flag, Koutoubia, MoroccoStar } from '../components/Brand.
 import { ArtistArt, Avatar, ErrorState, Marquee, Photo, Progress, Reveal, SectionHeader, Skeleton } from '../components/ui.jsx';
 import GameCard from '../components/GameCard.jsx';
 import { STATIC } from '../config.js';
+import Tilt from '../components/Tilt.jsx';
 import { dailyBattle, dailyMystery, games as allGames, moroccoDate } from '../lib/content.js';
 
 const CATEGORIES = ['battles', 'pictures', 'quizzes', 'hardcore'];
@@ -200,14 +201,14 @@ function Artists() {
         {loading && [0, 1, 2, 3].map((i) => <Skeleton key={i} className="h-80 min-w-[260px]" />)}
         {data?.artists.map((a, i) => (
           <Reveal key={a._id} delay={i * 0.06} className="min-w-[260px] snap-start">
-            <Link to={`/artists/${a.slug}`} className="card card-hover group block overflow-hidden">
+            <Tilt className="rounded-[1.25rem]" max={10}><Link to={`/artists/${a.slug}`} className="card card-hover group block overflow-hidden">
               <div className="relative h-80 overflow-hidden"><ArtistArt artist={a} />
                 <div className="absolute inset-0 bg-gradient-to-t from-black via-black/10 to-transparent" />
                 <div className="absolute inset-x-4 bottom-3"><h3 className="display text-4xl">{a.name}</h3><p className="text-xs font-bold text-white/70">{a.city} · {t(`era.${a.generation}`)}</p></div>
               </div>
               <div className="flex flex-wrap gap-1.5 p-4">{a.styles.map((s) => <span key={s} className="chip">{s}</span>)}</div>
               <p className="line-clamp-2 px-4 pb-5 text-sm text-mute">{tx(a.bio)}</p>
-            </Link>
+            </Link></Tilt>
           </Reveal>
         ))}
       </div>

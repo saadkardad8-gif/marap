@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { Play, Clock, ListOrdered } from 'lucide-react';
 import { Icon, Photo } from './ui.jsx';
+import Tilt from './Tilt.jsx';
 import { useI18n } from '../lib/i18n.jsx';
 
 /** Photo cover for a game: one artist, or two split by a diagonal with a "?" badge. */
@@ -38,6 +39,7 @@ export default function GameCard({ game, rank, size = 'md' }) {
   const hero = size === 'hero'; // the #1 card on the home page: full width, big cover
   return (
     <motion.div whileHover={{ y: -6 }} transition={{ type: 'spring', stiffness: 300, damping: 22 }} className="h-full">
+      <Tilt className="h-full rounded-[1.25rem]" max={hero ? 4 : 9}>
       <Link to={game.path || `/play/${game.slug}`} className="card card-hover group flex h-full flex-col overflow-hidden" aria-label={`${tx(game.title)} — ${t('common.play')}`}>
         <div className={`relative overflow-hidden ${hero ? 'h-72 sm:h-[26rem]' : tall ? 'h-64' : 'h-52'}`}>
           <Cover game={game} tall={tall} />
@@ -65,6 +67,7 @@ export default function GameCard({ game, rank, size = 'md' }) {
           </div>
         </div>
       </Link>
+      </Tilt>
     </motion.div>
   );
 }
