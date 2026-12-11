@@ -3,6 +3,8 @@ import { api, tokenStore } from './api.js';
 import { STATIC } from '../config.js';
 import { firebaseEnabled, hasGoogleSession, signInWithGoogle, signOutGoogle, watchAuth } from './firebase.js';
 import { linkAccount, resetDevice, startAutoSave } from './cloudSync.js';
+import { ADMIN_UIDS, fetchDbArtists, publishCatalogToDb } from './artistsDb.js';
+import { artists as catalog } from './content.js';
 
 const AuthCtx = createContext(null);
 
@@ -50,6 +52,11 @@ export function AuthProvider({ children }) {
         stopSave.current = startAutoSave(g.uid, (e) => setSyncError(e?.message || 'sync'));
         setGoogle(g); setSyncError(null);
         await refresh();
+        // Admins: make sure every catalog artist exists in the database (first sign-in seeds it).
+        if (ADMIN_UIDS.includes(g.uid)) {
+          const inDb = await fetchDbArtists({ fresh: true });
+          if (!inDb || inDb.length < catalog.length) await publishCatalogToDb().catch((e) => setSyncError(e?.message || 'publish'));
+        }
       } catch (e) {
         setSyncError(e?.message || 'sync');
       } finally { setGoogleBusy(false); }
@@ -89,6 +96,7 @@ export function AuthProvider({ children }) {
   const value = useMemo(() => ({
     user, ready, login, register, logout, refresh, setUser, isAdmin: user?.role === 'admin',
     google, googleBusy, syncError, loginWithGoogle, googleEnabled: STATIC && firebaseEnabled,
+    isSiteAdmin: Boolean(google && ADMIN_UIDS.includes(google.uid)),
   }), [user, ready, login, register, logout, refresh, google, googleBusy, syncError, loginWithGoogle]);
   return <AuthCtx.Provider value={value}>{children}</AuthCtx.Provider>;
 }

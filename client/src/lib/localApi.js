@@ -5,6 +5,7 @@
 import { challenges as rawChallenges } from '../../../server/src/data/catalog.js';
 import { moroccoDate, previousDate, seededRandom, shuffle, artists, games, questions, questionById } from './content.js';
 import { ACHIEVEMENT_KEYS, levelFromXp, rankFromXp } from './progression.js';
+import { fetchDbArtists, mergeArtists } from './artistsDb.js';
 
 const FEEDBACK_DELAY_MS = 1400;
 const GRACE_MS = 2500;
@@ -222,12 +223,12 @@ function summarize(s, progress, challengeMet = false) {
 /* ---------- routes ---------- */
 const questionCount = (type) => questions.filter((q) => q.type === type).length;
 
-function listArtists(p) {
+function listArtists(p, artists) {
   const q = p.get('q')?.trim().toLowerCase();
   let list = artists.filter((a) =>
-    (!q || [a.name, a.city, ...a.styles].some((v) => v?.toLowerCase().includes(q))) &&
+    (!q || [a.name, a.city, ...(a.styles || [])].some((v) => v?.toLowerCase().includes(q))) &&
     (!p.get('city') || a.city === p.get('city')) &&
-    (!p.get('style') || a.styles.includes(p.get('style'))) &&
+    (!p.get('style') || (a.styles || []).includes(p.get('style'))) &&
     (!p.get('generation') || a.generation === p.get('generation')) &&
     (!p.get('featured') || a.featured === (p.get('featured') === 'true')));
   list = [...list].sort((a, b) => a.name.localeCompare(b.name));
@@ -250,7 +251,8 @@ function updateMe(body) {
   return { user: publicPlayer(u) };
 }
 
-function route(method, path, body) {
+// `allArtists` = database artists merged over the bundled catalog (see artistsDb.js).
+function route(method, path, body, allArtists = artists) {
   const url = new URL(path, 'http://local');
   const p = url.searchParams;
   const seg = url.pathname.split('/').filter(Boolean);
@@ -271,14 +273,14 @@ function route(method, path, body) {
     if (seg[3] === 'answer') return submitAnswer(seg[2], body || {});
     if (seg[3] === 'finish') return finishGame(seg[2]);
   }
-  if (key === 'GET /artists') return listArtists(p);
+  if (key === 'GET /artists') return listArtists(p, allArtists);
   if (key === 'GET /artists/meta') {
-    return { cities: [...new Set(artists.map((a) => a.city).filter(Boolean))].sort(), styles: [...new Set(artists.flatMap((a) => a.styles))].sort() };
+    return { cities: [...new Set(allArtists.map((a) => a.city).filter(Boolean))].sort(), styles: [...new Set(allArtists.flatMap((a) => a.styles || []))].sort() };
   }
   if (method === 'GET' && seg[0] === 'artists' && seg[1]) {
-    const a = artists.find((x) => x.slug === seg[1].toLowerCase());
+    const a = allArtists.find((x) => x.slug === seg[1].toLowerCase());
     if (!a) throw new LocalError(404, 'Artist not found');
-    const related = artists.filter((x) => x !== a && (x.generation === a.generation || x.styles.some((s) => a.styles.includes(s)))).slice(0, 4);
+    const related = allArtists.filter((x) => x !== a && (x.generation === a.generation || (x.styles || []).some((s) => (a.styles || []).includes(s)))).slice(0, 4);
     return { artist: a, related };
   }
   if (key === 'GET /stats') {
@@ -302,6 +304,8 @@ function route(method, path, body) {
 
 export async function localApi(path, { method = 'GET', body } = {}) {
   await new Promise((r) => setTimeout(r, 0)); // keep callers asynchronous, like a network call
-  return structuredClone(route(method, path, body));
+  // Artist pages read the database (public, cached); everything else stays local.
+  const allArtists = path.startsWith('/artists') ? mergeArtists(await fetchDbArtists()) : artists;
+  return structuredClone(route(method, path, body, allArtists));
 }
 export { LocalError };

@@ -85,9 +85,9 @@ export default function GoogleLogin() {
 
       {/* the card */}
       <div className="w-full max-w-md [transform-style:preserve-3d] transition-transform duration-75" style={{ transform: 'rotateX(var(--rx)) rotateY(var(--ry))' }}>
-        <div className="card relative overflow-hidden p-8 sm:p-10" style={{ transform: 'translateZ(40px)' }}>
+        <div className="card relative overflow-hidden p-8 sm:p-10">
           <div className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-blood via-gold to-atlas" />
-          <div className="flex justify-center" style={{ transform: 'translateZ(30px)' }}><Logo size="lg" /></div>
+          <div className="flex justify-center"><Logo size="lg" /></div>
           <h1 className="display mt-6 text-center text-5xl leading-none sm:text-6xl">{t('login.title')}</h1>
           <p className="mx-auto mt-3 max-w-xs text-center text-mute">{t('login.sub')}</p>
 

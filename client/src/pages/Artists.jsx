@@ -1,10 +1,13 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Search, X, MapPin } from 'lucide-react';
+import { Database, Search, X, MapPin } from 'lucide-react';
 import { useApi, useDebounced, useDocumentMeta } from '../lib/hooks.js';
 import { qs } from '../lib/api.js';
 import { useI18n } from '../lib/i18n.jsx';
-import { ArtistArt, EmptyState, ErrorState, Reveal, Skeleton } from '../components/ui.jsx';
+import { ArtistArt, EmptyState, ErrorState, Reveal, Skeleton, Spinner } from '../components/ui.jsx';
+import { publishCatalogToDb } from '../lib/artistsDb.js';
+import { useAuth } from '../lib/auth.jsx';
+import { useToast } from '../lib/toast.jsx';
 import Tilt from '../components/Tilt.jsx';
 
 function Select({ label, value, onChange, options }) {
@@ -30,9 +33,24 @@ export default function Artists() {
   const meta = useApi('/artists/meta').data;
   const { data, loading, error, reload } = useApi(`/artists${qs({ q: dq, city, style, generation })}`);
   const active = q || city || style || generation;
+  const { isSiteAdmin } = useAuth();
+  const toast = useToast();
+  const [publishing, setPublishing] = useState(false);
+  const publish = async () => {
+    setPublishing(true);
+    try { const n = await publishCatalogToDb(); toast(t('artists.published', { n })); reload(); }
+    catch (e) { toast(e?.code === 'permission-denied' ? t('artists.publishDenied') : t('common.error'), 'error'); }
+    finally { setPublishing(false); }
+  };
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6">
+      {isSiteAdmin && (
+        <div className="card mb-6 flex flex-wrap items-center justify-between gap-3 border-blood/40 p-4">
+          <p className="text-sm"><span className="font-extrabold text-blood">Admin</span> · {t('artists.dbNote')}</p>
+          <button className="btn btn-primary btn-sm" onClick={publish} disabled={publishing}>{publishing ? <Spinner className="size-4" /> : <Database size={14} />}{t('artists.publish')}</button>
+        </div>
+      )}
       <h1 className="display text-7xl sm:text-9xl"><span className="chrome">{t('artists.title')}</span></h1>
       <p className="mt-3 text-lg text-mute">{t('artists.sub')}</p>
 
