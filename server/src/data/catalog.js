@@ -22,6 +22,74 @@ export const artists = [
     ],
     clues: ['New wave, among the most streamed', 'Album "ICEBERG" (2024)', '"SATA 9TTALA" with Manal'],
   },
+  // The six entries below were checked on Deezer (releases, years, collaborations, related artists)
+  // and, where noted, Spotify and press sources. Unknown details (city, style) are left out on purpose.
+  {
+    name: "L'Morphine", slug: 'lmorphine', deezerId: 49610052, spotifyId: '4vyibjuGePnrB7BzbHkA6u', city: '', generation: 'golden', featured: false,
+    styles: ['Rap'], palette: ['#f97316', '#170b05'],
+    bio: t(
+      'Releasing music since 2012, from "MIXTAPE TOTAL" (2013) to the albums "INK" (2019), "Gala" (2022), "YAKINE" (2024) and "MC3" (2025). His freestyle series "L’morphiniya" runs to dozens of episodes.',
+      'Il sort de la musique depuis 2012, de la « MIXTAPE TOTAL » (2013) aux albums « INK » (2019), « Gala » (2022), « YAKINE » (2024) et « MC3 » (2025). Sa série de freestyles « L’morphiniya » compte des dizaines d’épisodes.',
+      'كيخرج الموسيقى من 2012، من «MIXTAPE TOTAL» (2013) حتى للألبومات «INK» (2019)، «Gala» (2022)، «YAKINE» (2024) و«MC3» (2025). السلسلة ديال الفريستايلات «L’morphiniya» فيها عشرات ديال الحلقات.'
+    ),
+    tracks: [{ title: 'INK', year: 2019, album: 'INK' }, { title: 'Gala', year: 2022, album: 'Gala' }, { title: 'YAKINE', year: 2024, album: 'YAKINE' }],
+    clues: ['Freestyle series "L’morphiniya"', 'Album "YAKINE" (2024)', 'Album "INK" (2019)'],
+  },
+  {
+    name: 'Pause', slug: 'pause', deezerId: 83321, city: '', generation: 'new-wave', featured: false,
+    styles: ['Rap'], palette: ['#22d3ee', '#06141a'],
+    bio: t(
+      'Also known as Pause Flow. His releases include the EP "SOLARIS" (2019), the EP "Metamorphose" (2023) and the album "112" (2024), with tracks such as "L’Bayda Mon Amour".',
+      'Aussi connu sous le nom de Pause Flow. On lui doit l’EP « SOLARIS » (2019), l’EP « Metamorphose » (2023) et l’album « 112 » (2024), avec des titres comme « L’Bayda Mon Amour ».',
+      'معروف حتى ب Pause Flow. خرج الـ EP «SOLARIS» (2019)، الـ EP «Metamorphose» (2023) والألبوم «112» (2024)، مع تراكات بحال «L’Bayda Mon Amour».'
+    ),
+    tracks: [{ title: 'SOLARIS', year: 2019, album: 'SOLARIS' }, { title: '112', year: 2024, album: '112' }],
+    clues: ['Also known as Pause Flow', 'EP "SOLARIS" (2019)', 'Album "112" (2024)'],
+  },
+  {
+    name: 'ILY', slug: 'ily', deezerId: 68012672, city: '', generation: 'new-wave', featured: false,
+    styles: ['Trap'], palette: ['#ec4899', '#1a0612'],
+    bio: t(
+      'A woman MC named by Spotify among the artists making Moroccan trap a genre of its own. On streaming platforms since 2018, with tracks such as "Khelouni" and "A Ya Lil".',
+      'Une MC que Spotify cite parmi les artistes qui installent le trap marocain comme un genre à part entière. Sur les plateformes depuis 2018, avec des titres comme « Khelouni » et « A Ya Lil ».',
+      'MC اللي Spotify ذكراتها من بين الفنانين اللي كيثبتو التراب المغربي كستيل قائم بذاتو. فالپلاتفورمات من 2018، مع تراكات بحال «Khelouni» و«A Ya Lil».'
+    ),
+    tracks: [],
+    clues: ['A woman MC of Moroccan trap', 'Track "Khelouni"', 'On streaming since 2018'],
+  },
+  {
+    name: 'Frizzy', slug: 'frizzy', deezerId: 333077301, city: 'Rabat', generation: 'new-wave', featured: false,
+    styles: ['Rap'], palette: ['#a855f7', '#12071c'],
+    bio: t(
+      'A rapper from Rabat who made her name with freestyles shared online from 2017. "Kinga" (2020) put her on the map; in 2025 she answered Khtek with "Frizelda" and "Big Mom".',
+      'Rappeuse de Rabat révélée par ses freestyles publiés en ligne à partir de 2017. « Kinga » (2020) l’a fait connaître ; en 2025, elle répond à Khtek avec « Frizelda » et « Big Mom ».',
+      'رابورة من الرباط بانت بالفريستايلات اللي كانت كتنشر من 2017. «Kinga» (2020) عرّفات بيها؛ ف 2025 جاوبات Khtek ب «Frizelda» و«Big Mom».'
+    ),
+    tracks: [{ title: 'Kinga', year: 2020, album: '' }],
+    clues: ['From Rabat', 'Track "Kinga" (2020)', '"Frizelda" in a 2025 clash'],
+  },
+  {
+    name: 'Mobydick', slug: 'mobydick', deezerId: 342459, city: '', generation: 'golden', featured: false,
+    styles: ['Rap'], palette: ['#0ea5e9', '#061018'],
+    bio: t(
+      'Releasing since 2006, one of the older names of the scene. His albums include "Lmoutchou Family" (2011), "Fast Food" (2014), "Lmadda Lkham" (2016) and "PARIS-RABAT" (2023), with collaborations alongside Dada and Sefyu.',
+      'Il sort de la musique depuis 2006, l’un des noms anciens de la scène. Ses albums incluent « Lmoutchou Family » (2011), « Fast Food » (2014), « Lmadda Lkham » (2016) et « PARIS-RABAT » (2023), avec des collaborations aux côtés de Dada et Sefyu.',
+      'كيخرج الموسيقى من 2006، من الأسماء القديمة فالسين. من الألبومات ديالو «Lmoutchou Family» (2011)، «Fast Food» (2014)، «Lmadda Lkham» (2016) و«PARIS-RABAT» (2023)، مع كولابوات مع Dada و Sefyu.'
+    ),
+    tracks: [{ title: 'Fast Food', year: 2014, album: 'Fast Food' }, { title: 'Lmadda Lkham', year: 2016, album: 'Lmadda Lkham' }, { title: 'PARIS-RABAT', year: 2023, album: 'PARIS-RABAT' }],
+    clues: ['Releasing since 2006', 'Album "Lmadda Lkham" (2016)', 'Track "Zanga Zanga"'],
+  },
+  {
+    name: 'Fat Mizzo', slug: 'fat-mizzo', deezerId: 74867732, spotifyId: '4sGgnHfL5rjJqK5WxQl9bU', city: '', generation: 'golden', featured: false,
+    styles: ['Rap'], palette: ['#84cc16', '#0d1405'],
+    bio: t(
+      'A rapper whose singles include "Benzo" (2017), "ASMR" (2021) and "Hiphop is dead" (2022), plus tracks such as "MTV CRIBS".',
+      'Rappeur dont les singles incluent « Benzo » (2017), « ASMR » (2021) et « Hiphop is dead » (2022), ainsi que des titres comme « MTV CRIBS ».',
+      'رابور من السينگلات ديالو «Benzo» (2017)، «ASMR» (2021) و«Hiphop is dead» (2022)، وتراكات بحال «MTV CRIBS».'
+    ),
+    tracks: [{ title: 'Benzo', year: 2017, album: '' }, { title: 'Hiphop is dead', year: 2022, album: '' }],
+    clues: ['Single "Benzo" (2017)', 'Single "Hiphop is dead" (2022)', 'Track "MTV CRIBS"'],
+  },
   {
     name: 'Don Bigg', slug: 'don-bigg', deezerId: 342437, imageUrl: 'artists/don-bigg.webp', imagePosition: '50% 35%',
     imageCredit: { author: 'Spy-jones', license: 'CC BY-SA 3.0', licenseUrl: 'https://creativecommons.org/licenses/by-sa/3.0/', source: 'https://commons.wikimedia.org/wiki/File:BiggTaoufiqHazeb.jpg' },
