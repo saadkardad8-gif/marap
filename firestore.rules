@@ -33,7 +33,7 @@ service cloud.firestore {
 
     // Site admins (Firebase Auth UIDs). Empty = nobody can write the catalog.
     function isAdmin() {
-      return request.auth != null && request.auth.uid in [];
+      return request.auth != null && request.auth.uid in ['OVtZ5jsl8LRLqoupAKvJrWs2r1W2'];
     }
 
     function validArtist(slug, d) {
