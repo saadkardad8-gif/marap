@@ -135,6 +135,7 @@ export default function SiteAdmin() {
       </header>
 
       {error && <p className="mt-6 rounded-2xl border border-neon/30 bg-neon/10 px-4 py-3 font-mono text-sm" role="alert">{t('adm.loadError')} · {error}</p>}
+      {error === 'permission-denied' && <p className="mt-3 rounded-2xl border border-gold/30 bg-gold/10 px-4 py-3 text-sm" role="note">{t('adm.appCheckHint')} <a className="font-bold text-gold underline" href={`${FIREBASE}/appcheck/apis`} target="_blank" rel="noopener noreferrer">App Check → API</a></p>}
 
       <section className="mt-8 grid grid-cols-2 gap-4 lg:grid-cols-5" aria-label={t('adm.kpis')}>
         <Kpi icon={Users} label={t('adm.players')} value={players ? nf.format(list.length) : '…'} />
