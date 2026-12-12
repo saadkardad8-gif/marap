@@ -127,7 +127,7 @@ function Navbar() {
     <>
     <header className={`sticky top-0 z-40 pt-[env(safe-area-inset-top)] transition ${scrolled ? 'bg-ink/90 backdrop-blur-xl' : 'bg-transparent'}`}>
       <nav className="mx-auto flex h-16 max-w-7xl items-center gap-3 px-4 sm:px-6">
-        <Link to="/" className="me-1 pt-2" aria-label="MARAP home"><Logo /></Link>
+        <Link to="/" className="me-1 pt-2" aria-label="Bladi Bars home"><Logo /></Link>
         <span className="hidden h-7 w-px bg-white/10 lg:block" />
         <button onClick={() => setAll(true)} className="hidden items-center gap-1.5 rounded-full border border-white/10 bg-white/[.06] px-4 py-2 text-sm font-bold hover:bg-white/10 sm:flex" aria-haspopup="dialog">
           {t('nav.allGames')}<ChevronDown size={15} />
@@ -208,7 +208,7 @@ function Footer() {
       </div>
       <div className="border-t border-white/5">
         <div className="mx-auto flex max-w-7xl flex-col gap-2 px-4 py-6 text-xs text-mute sm:px-6 md:flex-row md:justify-between">
-          <span>© {new Date().getFullYear()} MARAP · {t('footer.rights')}<br />{t('footer.photos')}</span>
+          <span>© {new Date().getFullYear()} Bladi Bars · {t('footer.rights')}<br />{t('footer.photos')}</span>
           <span className="flex flex-wrap items-center gap-x-4 gap-y-1">
             <Link to="/privacy" className="font-semibold hover:text-neon">{t('legal.privacy')}</Link>
             <Link to="/data-deletion" className="font-semibold hover:text-neon">{t('legal.deletion')}</Link>

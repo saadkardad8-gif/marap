@@ -8,7 +8,7 @@ const read = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; 
 
 const STAT_KEYS = ['gamesPlayed', 'answered', 'correct', 'perfectRounds', 'fastAnswers', 'dailiesPlayed', 'challengesPlayed'];
 
-/** A Google display name turned into a valid MARAP username (letters, digits, _ . -). */
+/** A Google display name turned into a valid Bladi Bars username (letters, digits, _ . -). */
 export function usernameFrom(name, email) {
   const base = (name || email?.split('@')[0] || 'Joueur')
     .normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/\s+/g, '_').replace(/[^A-Za-z0-9_.-]/g, '');

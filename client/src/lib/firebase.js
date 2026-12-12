@@ -59,7 +59,7 @@ export async function watchAuth(cb) {
   });
 }
 
-/** Social providers MARAP can sign in with (each must also be switched on in the Firebase console). */
+/** Social providers Bladi Bars can sign in with (each must also be switched on in the Firebase console). */
 export const SOCIAL = { google: 'google.com', apple: 'apple.com', facebook: 'facebook.com' };
 
 function socialProvider(auth, kind) {

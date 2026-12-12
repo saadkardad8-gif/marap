@@ -21,12 +21,30 @@ export function MoroccoStar({ className = '', color = '#0f7b3e', width = 4 }) {
   );
 }
 
+/** The mark: an eight-point Moroccan star (two overlapping squares) holding three equaliser bars ("bars"). */
+export function LogoMark({ className = '' }) {
+  return (
+    <svg viewBox="0 0 64 64" className={className} aria-hidden="true">
+      <g fill="none" stroke="#f5b301" strokeWidth="3.2" strokeLinejoin="round">
+        <rect x="12" y="12" width="40" height="40" rx="1.5" />
+        <rect x="12" y="12" width="40" height="40" rx="1.5" transform="rotate(45 32 32)" />
+      </g>
+      <g fill="#fff">
+        <rect x="22.5" y="26" width="5" height="12" rx="2.5" />
+        <rect x="29.5" y="19" width="5" height="26" rx="2.5" fill="#f5b301" />
+        <rect x="36.5" y="23" width="5" height="18" rx="2.5" />
+      </g>
+    </svg>
+  );
+}
+
 export function Logo({ size = 'md' }) {
   const s = { sm: 'text-2xl', md: 'text-[1.9rem]', lg: 'text-6xl' }[size];
+  const mark = { sm: 'size-7', md: 'size-9', lg: 'size-16' }[size];
   return (
-    <span className="relative inline-flex items-end select-none" dir="ltr">
-      <Crown className={`absolute -top-2.5 left-[0.1em] ${size === 'lg' ? 'w-10' : 'w-5'} -rotate-12 text-gold drop-shadow-[0_0_6px_rgba(245,179,1,.6)]`} color="#f5b301" />
-      <span className={`display chrome ${s}`}>MARAP</span>
+    <span className="inline-flex select-none items-center gap-2" dir="ltr">
+      <LogoMark className={`${mark} shrink-0 drop-shadow-[0_0_8px_rgba(245,179,1,.45)]`} />
+      <span className={`display leading-none ${s}`}><span className="chrome">BLADI</span> <span className="gold-text">BARS</span></span>
     </span>
   );
 }

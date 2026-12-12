@@ -1,4 +1,4 @@
-# MARAP · Moroccan Rap Games
+# Bladi Bars · Moroccan Rap Games
 
 Jeux de culture rap marocain en Darija, français et anglais : devine le rappeur, devine le son, complète la punchline, 3 indices, Rap IQ, défi du jour, classement, communauté et panneau d'admin.
 

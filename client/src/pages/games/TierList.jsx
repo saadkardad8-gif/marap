@@ -39,7 +39,7 @@ async function renderPng(tiers, title) {
   ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
   ctx.fillStyle = '#fff'; ctx.font = 'italic 84px Anton, Impact, sans-serif'; ctx.textBaseline = 'middle';
   ctx.fillText(title.toUpperCase(), PAD, 95);
-  ctx.fillStyle = '#f5b301'; ctx.font = '800 26px Manrope, sans-serif'; ctx.fillText('MARAP · MOROCCAN RAP GAMES', PAD, 150);
+  ctx.fillStyle = '#f5b301'; ctx.font = '800 26px Manrope, sans-serif'; ctx.fillText('BLADI BARS · MOROCCAN RAP GAMES', PAD, 150);
 
   const imgs = {};
   await Promise.all(artists.filter((a) => a.imageUrl).map((a) => new Promise((res) => {
@@ -144,7 +144,7 @@ export default function TierList() {
     try {
       const blob = await renderPng(tiers, t('tier.imageTitle'));
       const file = new File([blob], 'marap-tier-list.png', { type: 'image/png' });
-      if (mode === 'share' && navigator.canShare?.({ files: [file] })) { await navigator.share({ files: [file], title: 'MARAP' }); return; }
+      if (mode === 'share' && navigator.canShare?.({ files: [file] })) { await navigator.share({ files: [file], title: 'Bladi Bars' }); return; }
       if (mode === 'share') { await share(TIERS.map(({ key }) => `${key}: ${byKey(key).map((a) => a.name).join(', ') || '—'}`).join('\n')); return; }
       const url = URL.createObjectURL(blob);
       const link = Object.assign(document.createElement('a'), { href: url, download: 'marap-tier-list.png' });

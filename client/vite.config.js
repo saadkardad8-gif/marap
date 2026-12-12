@@ -21,8 +21,8 @@ export default defineConfig(({ mode }) => {
         includeAssets: ['favicon.svg', 'icons/apple-touch-icon.png', 'artists/*.webp'],
         manifest: {
           id: base,
-          name: 'MARAP · Moroccan Rap Games',
-          short_name: 'MARAP',
+          name: 'Bladi Bars · Moroccan Rap Games',
+          short_name: 'Bladi Bars',
           description: 'Les jeux du rap marocain : devine le rappeur, complète la rime, quiz Rap IQ et défi du jour.',
           lang: 'fr',
           dir: 'auto',

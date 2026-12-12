@@ -72,7 +72,7 @@ export function useShare() {
   return useCallback(async (text) => {
     const url = `${location.origin}${import.meta.env.BASE_URL}`;
     try {
-      if (navigator.share) await navigator.share({ title: 'MARAP', text, url });
+      if (navigator.share) await navigator.share({ title: 'Bladi Bars', text, url });
       else { await navigator.clipboard.writeText(`${text}\n${url}`); toast(t('result.copied')); }
     } catch { /* share sheet dismissed */ }
   }, [t, toast]);

@@ -209,7 +209,7 @@ function ArcadeGame({ mode }) {
   const { t, tx } = useI18n();
   const cfg = MODES[mode];
   const game = useMemo(() => games.find((g) => g.slug === cfg?.slug), [cfg]);
-  useDocumentMeta(game ? tx(game.title) : 'MARAP', game ? tx(game.description) : undefined);
+  useDocumentMeta(game ? tx(game.title) : 'Bladi Bars', game ? tx(game.description) : undefined);
   const [phase, setPhase] = useState('intro');
   const [final, setFinal] = useState(null);
   const [saved, setSaved] = useState(null);

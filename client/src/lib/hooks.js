@@ -49,7 +49,7 @@ export function useCountdown(durationMs, running, onDone) {
 
 export function useDocumentMeta(title, description) {
   useEffect(() => {
-    document.title = title ? `${title} · MARAP` : 'MARAP · Moroccan Rap Games';
+    document.title = title ? `${title} · Bladi Bars` : 'Bladi Bars · Moroccan Rap Games';
     if (description) document.querySelector('meta[name="description"]')?.setAttribute('content', description);
   }, [title, description]);
 }

@@ -40,7 +40,7 @@ function Card({ card, open, matched, onClick }) {
         <div className="absolute inset-0 grid place-items-center overflow-hidden rounded-2xl border border-blood/40 bg-[radial-gradient(circle_at_50%_30%,#3a2c12,#16120d_70%)] [backface-visibility:hidden]">
           <div className="zellige absolute inset-0 opacity-70" />
           <MoroccoStar className="relative w-1/2 opacity-80" color="#ffcc00" width={3} />
-          <span className="display absolute bottom-2 text-lg text-blood/80">MARAP</span>
+          <span className="display absolute bottom-2 text-lg text-blood/80">BB</span>
         </div>
         {/* face of the card */}
         <div className={`absolute inset-0 overflow-hidden rounded-2xl border-2 bg-coal [backface-visibility:hidden] [transform:rotateY(180deg)] ${matched ? 'border-mint' : 'border-blood'}`}>

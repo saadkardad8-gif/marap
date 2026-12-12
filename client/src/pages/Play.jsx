@@ -241,9 +241,9 @@ function Results({ res, onAgain, mode }) {
   const ratio = res.correct / res.total;
   const grade = ratio === 1 ? 'perfect' : ratio >= .7 ? 'great' : ratio >= .4 ? 'ok' : 'low';
   const share = async () => {
-    const text = `MARAP · ${res.score} pts (${res.correct}/${res.total}) 🇲🇦🎤`;
+    const text = `Bladi Bars · ${res.score} pts (${res.correct}/${res.total}) 🇲🇦🎤`;
     try {
-      if (navigator.share) await navigator.share({ title: 'MARAP', text, url: location.origin });
+      if (navigator.share) await navigator.share({ title: 'Bladi Bars', text, url: location.origin });
       else { await navigator.clipboard.writeText(`${text} ${location.origin}`); toast(t('result.copied')); }
     } catch { /* share sheet dismissed */ }
   };
