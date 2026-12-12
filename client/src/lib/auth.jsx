@@ -1,8 +1,9 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { api, tokenStore } from './api.js';
 import { STATIC } from '../config.js';
-import { firebaseEnabled, hasGoogleSession, signInWithGoogle, signInWithUsername, signOutGoogle, signUpWithUsername, watchAuth } from './firebase.js';
-import { linkAccount, resetDevice, startAutoSave } from './cloudSync.js';
+import { SLOT_KEY, activeSlot, listAccounts, nextFreeSlot } from './accountSlots.js';
+import { firebaseEnabled, hasGoogleSession, signInWithSocial, signInWithUsername, signOutGoogle, signUpWithUsername, watchAuth } from './firebase.js';
+import { flushSave, linkAccount, resetDevice, startAutoSave } from './cloudSync.js';
 import { ADMIN_UIDS, fetchDbArtists, publishCatalogToDb } from './artistsDb.js';
 import { artists as catalog } from './content.js';
 
@@ -64,11 +65,11 @@ export function AuthProvider({ children }) {
     return () => { alive = false; stopWatch.current?.(); stopWatch.current = null; stopSave.current?.(); };
   }
 
-  const loginWithGoogle = useCallback(async () => {
+  const loginWithSocial = useCallback(async (kind = 'google') => {
     setSyncError(null);
     setGoogleBusy(true);
     try {
-      await signInWithGoogle();
+      await signInWithSocial(kind);
       subscribe();
     } catch (e) {
       setSyncError(e?.code || e?.message || 'auth');
@@ -77,6 +78,8 @@ export function AuthProvider({ children }) {
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  const loginWithGoogle = useCallback(() => loginWithSocial('google'), [loginWithSocial]);
 
   /** Username + password: signs in, or creates the account first when `create` is true. */
   const loginWithPassword = useCallback(async (username, password, { create = false } = {}) => {
@@ -91,6 +94,26 @@ export function AuthProvider({ children }) {
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  // Other accounts signed in on this device (each lives in its own Firebase slot, see accountSlots.js).
+  const [accounts, setAccounts] = useState(() => listAccounts());
+  useEffect(() => { setAccounts(listAccounts()); }, [google]);
+  /** Points the site at another slot and reloads; the account we leave stays signed in. */
+  const goToSlot = useCallback((slot, { adding = false } = {}) => {
+    if (adding) sessionStorage.setItem('marap_adding_from', activeSlot());
+    resetDevice(); // this device's progress belongs to the account we leave; it is already saved in the cloud
+    localStorage.setItem(SLOT_KEY, String(slot));
+    if (listAccounts().some((a) => a.slot === String(slot))) localStorage.setItem('marap_google', '1'); else localStorage.removeItem('marap_google');
+    window.location.assign(`${import.meta.env.BASE_URL}${adding ? 'login?add=1' : ''}`);
+  }, []);
+  const switchAccount = useCallback(async (slot) => { await flushSave(); goToSlot(slot); }, [goToSlot]);
+  const addAccount = useCallback(async () => {
+    const slot = nextFreeSlot();
+    if (slot === null) return false;
+    await flushSave();
+    goToSlot(slot, { adding: true });
+    return true;
+  }, [goToSlot]);
 
   const accept = ({ token, user: u }) => { tokenStore.set(token); setUser(u); return u; };
   const login = useCallback(async (email, password) => accept(await api('/auth/login', { method: 'POST', body: { email, password } })), []);
@@ -109,9 +132,10 @@ export function AuthProvider({ children }) {
 
   const value = useMemo(() => ({
     user, ready, login, register, logout, refresh, setUser, isAdmin: user?.role === 'admin',
-    google, googleBusy, syncError, loginWithGoogle, loginWithPassword, googleEnabled: STATIC && firebaseEnabled,
+    google, googleBusy, syncError, loginWithGoogle, loginWithSocial, loginWithPassword, googleEnabled: STATIC && firebaseEnabled,
+    accounts, activeSlot: activeSlot(), switchAccount, addAccount, canAddAccount: nextFreeSlot() !== null,
     isSiteAdmin: Boolean(google && ADMIN_UIDS.includes(google.uid)),
-  }), [user, ready, login, register, logout, refresh, google, googleBusy, syncError, loginWithGoogle, loginWithPassword]);
+  }), [user, ready, login, register, logout, refresh, google, googleBusy, syncError, loginWithGoogle, loginWithSocial, loginWithPassword, accounts, switchAccount, addAccount]);
   return <AuthCtx.Provider value={value}>{children}</AuthCtx.Provider>;
 }
 export const useAuth = () => useContext(AuthCtx);

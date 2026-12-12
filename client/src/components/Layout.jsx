@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
-import { Cloud, Menu, X, Trophy, Globe, LogOut, User, Settings, Shield, ChevronDown, Flame, Instagram, Youtube, Music2, Twitter, LayoutDashboard } from 'lucide-react';
+import { Cloud, Menu, X, Trophy, Globe, LogOut, User, Settings, Shield, ChevronDown, Flame, Instagram, Youtube, Music2, Twitter, LayoutDashboard, UserPlus, Check } from 'lucide-react';
 import { Logo, MoroccoStar } from './Brand.jsx';
 import { Avatar } from './ui.jsx';
 import { usernameFromEmail } from '../lib/accounts.js';
@@ -53,7 +53,7 @@ function LangSwitch({ compact = false }) {
 }
 
 function UserMenu() {
-  const { user, logout, isAdmin, google, googleEnabled, isSiteAdmin } = useAuth();
+  const { user, logout, isAdmin, google, googleEnabled, isSiteAdmin, accounts, activeSlot, switchAccount, addAccount, canAddAccount } = useAuth();
   const { t } = useI18n();
   const [open, setOpen] = useState(false);
   const ref = useRef(null);
@@ -82,6 +82,23 @@ function UserMenu() {
             <Link to="/settings" className={item}><Settings size={15} />{t('nav.settings')}</Link>
             {isAdmin && <Link to="/admin" className={`${item} text-gold`}><Shield size={15} />{t('nav.admin')}</Link>}
             {google && <p className="flex items-center gap-2 px-3 pb-1 pt-2 text-[11px] text-mute"><Cloud size={13} className="text-mint" /><span className="truncate">{t('login.synced', { email: usernameFromEmail(google.email) ? `@${usernameFromEmail(google.email)}` : google.email })}</span></p>}
+            {STATIC && googleEnabled && google && (
+              <div className="mt-1 border-t border-line pt-1" aria-label={t('acct.accounts')}>
+                <p className="px-3 pb-1 pt-1.5 text-[10px] font-extrabold uppercase tracking-wider text-mute">{t('acct.accounts')}</p>
+                {accounts.map((a) => {
+                  const current = a.slot === activeSlot;
+                  return (
+                    <button key={a.slot} type="button" disabled={current} onClick={() => switchAccount(a.slot)} title={current ? t('acct.current') : t('acct.switchTo')}
+                      className={`${item} ${current ? 'cursor-default' : ''}`}>
+                      {a.photo ? <img src={a.photo} alt="" referrerPolicy="no-referrer" className="size-5 shrink-0 rounded-full object-cover" /> : <span className="grid size-5 shrink-0 place-items-center rounded-full bg-gold/20 text-[10px] font-extrabold text-gold">{(a.name || a.email || '?').slice(0, 1).toUpperCase()}</span>}
+                      <span className="min-w-0 flex-1 truncate text-start">{usernameFromEmail(a.email) ? `@${usernameFromEmail(a.email)}` : (a.name || a.email)}</span>
+                      {current && <Check size={14} className="shrink-0 text-mint" />}
+                    </button>
+                  );
+                })}
+                <button type="button" disabled={!canAddAccount} onClick={() => addAccount()} title={canAddAccount ? undefined : t('acct.full')} className={`${item} text-gold disabled:opacity-50`}><UserPlus size={15} />{t('acct.add')}</button>
+              </div>
+            )}
             {STATIC && googleEnabled && !google && <Link to="/login" className={`${item} text-blood`}><Cloud size={15} />{t('login.saveCta')}</Link>}
             {(!STATIC || google) && <button className={`${item} text-red-300`} onClick={async () => { await logout(); nav('/'); }}><LogOut size={15} />{t('nav.logout')}</button>}
           </motion.div>

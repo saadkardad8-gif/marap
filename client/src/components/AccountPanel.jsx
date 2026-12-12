@@ -12,6 +12,8 @@ import { artists as catalog } from '../lib/content.js';
 import { Spinner } from './ui.jsx';
 import { usernameFromEmail } from '../lib/accounts.js';
 
+const PROVIDER_NAME = { 'google.com': 'Google', 'apple.com': 'Apple', 'facebook.com': 'Facebook' };
+
 const PROJECT = import.meta.env.VITE_FIREBASE_PROJECT_ID;
 
 function ago(iso, t) {
@@ -127,7 +129,7 @@ export default function AccountPanel() {
 
       <div>
         <Row icon={UserRound} label={t('acct.identity')} state="ok">{handle ? `@${handle}` : `${google.name ? `${google.name} · ` : ''}${google.email}`}</Row>
-        <Row icon={KeyRound} label={t('acct.provider')} state="ok">{handle ? t('acct.passwordProvider') : `Google OAuth 2.0 · ${t('acct.noPassword')}`}</Row>
+        <Row icon={KeyRound} label={t('acct.provider')} state="ok">{handle ? t('acct.passwordProvider') : `${PROVIDER_NAME[google.provider] || 'Google'} OAuth 2.0 · ${t('acct.noPassword')}`}</Row>
         <Row icon={Lock} label="UID">
           <button type="button" onClick={copyUid} className="inline-flex max-w-full items-center gap-2 rounded-md bg-white/5 px-2 py-0.5 hover:bg-white/10" aria-label={t('acct.copyUid')}>
             <span className="truncate">{google.uid}</span>{copied ? <Check size={13} className="text-emerald-400" /> : <Copy size={13} className="text-mute" />}
@@ -156,7 +158,7 @@ export default function AccountPanel() {
           {sessions?.map((s) => (
             <li key={s.id} className="flex items-center gap-3 rounded-xl px-3 py-2 font-mono text-[13px] hover:bg-white/[.03]">
               <Laptop size={15} className={s.current ? 'text-emerald-400' : 'text-mute'} aria-hidden />
-              <span className="min-w-0 flex-1 truncate">{s.device}<span className="text-mute"> · {s.provider === 'google.com' ? 'Google' : t('acct.passwordShort')}</span></span>
+              <span className="min-w-0 flex-1 truncate">{s.device}<span className="text-mute"> · {PROVIDER_NAME[s.provider] || t('acct.passwordShort')}</span></span>
               {s.current && <span className="rounded-full bg-emerald-400/15 px-2 py-0.5 text-[10px] uppercase text-emerald-300">{t('acct.thisDevice')}</span>}
               <span className="shrink-0 text-xs text-mute">{s.at ? new Date(s.at).toLocaleString() : '—'}</span>
             </li>

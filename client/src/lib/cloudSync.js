@@ -19,7 +19,11 @@ export function usernameFrom(name, email) {
  * Pure merge used on sign-in. If this device's progress was never attached to an account
  * (a guest), it is added to the account once; otherwise the account is the source of truth.
  */
-export function mergeProgress({ local, localHistory, cloud, uid, google }) {
+export function mergeProgress({ local: deviceLocal, localHistory: deviceHistory, cloud, uid, google }) {
+  // Progress that belongs to another account (switching accounts on one device) is never merged into this one.
+  const foreign = Boolean(deviceLocal?.linkedUid && deviceLocal.linkedUid !== uid);
+  const local = foreign ? null : deviceLocal;
+  const localHistory = foreign ? [] : deviceHistory;
   // Guest progress is added to the player's own account once, but never to a shared demo account.
   const demo = /^demo[_.-]/.test(usernameFromEmail(google?.email) || '');
   const guest = !demo && local && local.linkedUid !== uid && local.xp > 0;
@@ -61,16 +65,20 @@ export async function linkAccount(google) {
 }
 
 /** Uploads progress a moment after each saved game (debounced). Returns a stop function. */
+let flushNow = null;
+/** Saves right now whatever is waiting in the debounce (used before switching accounts). */
+export async function flushSave() { await flushNow?.(); }
+
 export function startAutoSave(uid, onError) {
   let timer = null;
+  const send = () => saveCloud(uid, { player: read(PLAYER_KEY, null), history: read(HISTORY_KEY, []) });
   const push = () => {
     clearTimeout(timer);
-    timer = setTimeout(() => {
-      saveCloud(uid, { player: read(PLAYER_KEY, null), history: read(HISTORY_KEY, []) }).catch(onError);
-    }, 1200);
+    timer = setTimeout(() => { timer = null; send().catch(onError); }, 1200);
   };
+  flushNow = async () => { if (timer === null) return; clearTimeout(timer); timer = null; await send().catch(onError); };
   window.addEventListener('marap:progress', push);
-  return () => { clearTimeout(timer); window.removeEventListener('marap:progress', push); };
+  return () => { clearTimeout(timer); window.removeEventListener('marap:progress', push); if (flushNow) flushNow = null; };
 }
 
 /** On sign-out the device goes back to a fresh guest (the account keeps everything). */

@@ -2,6 +2,7 @@
 // App Check proves that requests come from this website (reCAPTCHA v3 or Enterprise, invisible to players),
 // so a script that copied the public config can't use the database once enforcement is switched on
 // in the Firebase console.
+import { activeSlot, appNameFor } from './accountSlots.js';
 const env = import.meta.env || {};
 export const firebaseConfig = {
   apiKey: env.VITE_FIREBASE_API_KEY,
@@ -18,7 +19,8 @@ let ready = null;
 export function firebaseApp() {
   if (!ready) {
     ready = import('firebase/app').then(async ({ getApps, initializeApp }) => {
-      const app = getApps()[0] ?? initializeApp(firebaseConfig);
+      const name = appNameFor(activeSlot());
+      const app = getApps().find((a) => a.name === name) ?? initializeApp(firebaseConfig, name);
       if (!appCheckEnabled) return { app, appCheck: null, ac: null };
       const ac = await import('firebase/app-check');
       const Provider = APPCHECK_PROVIDER === 'enterprise' ? ac.ReCaptchaEnterpriseProvider : ac.ReCaptchaV3Provider;

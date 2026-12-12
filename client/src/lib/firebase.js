@@ -3,6 +3,7 @@ import { usernameToEmail } from './accounts.js';
 import { toEntry } from './leaderboard.js';
 import { describeDevice } from './device.js';
 import { firebaseApp } from './firebaseApp.js';
+import { activeSlot, removeAccount, upsertAccount } from './accountSlots.js';
 // Google sign-in and cloud save for the GitHub Pages build, through Firebase.
 //
 // Security model:
@@ -52,17 +53,36 @@ export async function watchAuth(cb) {
       return;
     }
     if (u) recordSession(u).catch(() => {});
-    if (u) localStorage.setItem(SIGNED_IN_HINT, '1'); else localStorage.removeItem(SIGNED_IN_HINT);
-    cb(u ? { uid: u.uid, name: u.displayName || '', email: u.email || '', photo: u.photoURL || '', provider: u.providerData?.[0]?.providerId || 'password' } : null);
+    const info = u ? { uid: u.uid, name: u.displayName || '', email: u.email || '', photo: u.photoURL || '', provider: u.providerData?.[0]?.providerId || 'password' } : null;
+    if (info) { localStorage.setItem(SIGNED_IN_HINT, '1'); upsertAccount(activeSlot(), info); } else { localStorage.removeItem(SIGNED_IN_HINT); removeAccount(activeSlot()); }
+    cb(info);
   });
 }
 
-/** Opens Google's sign-in popup; falls back to a full-page redirect when popups are blocked. */
-export async function signInWithGoogle() {
+/** Social providers MARAP can sign in with (each must also be switched on in the Firebase console). */
+export const SOCIAL = { google: 'google.com', apple: 'apple.com', facebook: 'facebook.com' };
+
+function socialProvider(auth, kind) {
+  if (kind === 'apple') {
+    const p = new auth.OAuthProvider('apple.com');
+    p.addScope('email'); p.addScope('name');
+    return p;
+  }
+  if (kind === 'facebook') {
+    const p = new auth.FacebookAuthProvider();
+    p.addScope('email');
+    return p;
+  }
+  const p = new auth.GoogleAuthProvider();
+  p.setCustomParameters({ prompt: 'select_account' });
+  return p;
+}
+
+/** Opens the provider's sign-in popup; falls back to a full-page redirect when popups are blocked. */
+export async function signInWithSocial(kind = 'google') {
   const { auth, a } = await load();
   await auth.setPersistence(a, auth.browserLocalPersistence);
-  const provider = new auth.GoogleAuthProvider();
-  provider.setCustomParameters({ prompt: 'select_account' });
+  const provider = socialProvider(auth, kind);
   try {
     await auth.signInWithPopup(a, provider);
   } catch (e) {
@@ -73,6 +93,23 @@ export async function signInWithGoogle() {
     if (e?.code === 'auth/popup-closed-by-user' || e?.code === 'auth/cancelled-popup-request') return;
     throw e;
   }
+}
+export const signInWithGoogle = () => signInWithSocial('google');
+
+/** Is this provider switched on in Firebase right now? Asked with the same call the sign-in popup makes first. */
+const enabledCache = {};
+export async function socialEnabled(kind) {
+  if (!firebaseEnabled) return false;
+  if (kind === 'google') return true;
+  if (kind in enabledCache) return enabledCache[kind];
+  try {
+    const res = await fetch(`https://identitytoolkit.googleapis.com/v1/accounts:createAuthUri?key=${config.apiKey}`, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ providerId: SOCIAL[kind], continueUri: `${location.origin}${import.meta.env.BASE_URL}login` }),
+    });
+    const msg = (await res.json()).error?.message || '';
+    return (enabledCache[kind] = !/OPERATION_NOT_ALLOWED|CONFIGURATION_NOT_FOUND/.test(msg));
+  } catch { return false; }
 }
 
 /** Username + password sign-in (Firebase Email/Password under the hood, see accounts.js). */
@@ -94,6 +131,7 @@ export async function signOutGoogle() {
   const { auth, a } = await load();
   await auth.signOut(a);
   localStorage.removeItem(SIGNED_IN_HINT);
+  removeAccount(activeSlot());
 }
 
 /** The player's saved progress, or null. Rules only allow reading your own document. */
@@ -225,7 +263,9 @@ export async function deleteAccount({ password } = {}) {
   const { fs, db, auth, a } = await load();
   const u = a.currentUser;
   if (!u) throw Object.assign(new Error('signed-out'), { code: 'auth/no-current-user' });
-  if (u.providerData?.[0]?.providerId === 'google.com') await auth.reauthenticateWithPopup(u, new auth.GoogleAuthProvider());
+  const pid = u.providerData?.[0]?.providerId;
+  const kind = Object.keys(SOCIAL).find((k) => SOCIAL[k] === pid);
+  if (kind) await auth.reauthenticateWithPopup(u, socialProvider(auth, kind));
   else await auth.reauthenticateWithCredential(u, auth.EmailAuthProvider.credential(u.email, password || ''));
   const sessions = await fs.getDocs(fs.collection(db, 'players', u.uid, 'sessions'));
   await Promise.all(sessions.docs.map((d) => fs.deleteDoc(d.ref)));
@@ -233,6 +273,7 @@ export async function deleteAccount({ password } = {}) {
   await fs.deleteDoc(fs.doc(db, 'players', u.uid));
   await fs.deleteDoc(fs.doc(db, 'security', u.uid)).catch(() => {});
   await auth.deleteUser(u);
+  removeAccount(activeSlot());
   localStorage.removeItem(SIGNED_IN_HINT);
   localStorage.removeItem('marap_session');
   localStorage.removeItem('marap_last_sync');

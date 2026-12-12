@@ -1,4 +1,4 @@
-// Sign-in page for the GitHub Pages build: Google account through Firebase, in a 3D scene.
+// Sign-in page for the GitHub Pages build: Google, Apple, Facebook or username + password through Firebase, in a 3D scene.
 // The scene is plain JS: the card tilts toward the pointer and floating vinyls sit at different depths
 // (parallax). Everything stays still with "reduce motion" and on touch screens.
 import { useEffect, useRef, useState } from 'react';
@@ -6,10 +6,18 @@ import { Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { Cloud, Eye, EyeOff, KeyRound, Lock, ShieldCheck, Smartphone, UserRound } from 'lucide-react';
 import { checkPassword, checkUsername, DEMO_ACCOUNTS, DEMO_PASSWORD } from '../lib/accounts.js';
 import { useAuth } from '../lib/auth.jsx';
+import { socialEnabled } from '../lib/firebase.js';
 import { useI18n } from '../lib/i18n.jsx';
 import { useDocumentMeta } from '../lib/hooks.js';
 import { Spinner } from '../components/ui.jsx';
 import { Logo } from '../components/Brand.jsx';
+
+const AppleLogo = () => (
+  <svg viewBox="0 0 24 24" className="size-5" aria-hidden="true" fill="currentColor"><path d="M12.152 6.896c-.948 0-2.415-1.078-3.96-1.04-2.04.027-3.91 1.183-4.961 3.014-2.117 3.675-.546 9.103 1.519 12.09 1.013 1.454 2.208 3.09 3.792 3.039 1.52-.065 2.09-.987 3.935-.987 1.831 0 2.35.987 3.96.948 1.637-.026 2.676-1.48 3.676-2.948 1.156-1.688 1.636-3.325 1.662-3.415-.039-.013-3.182-1.221-3.22-4.857-.026-3.04 2.48-4.494 2.597-4.559-1.429-2.09-3.623-2.324-4.39-2.376-2-.156-3.675 1.09-4.61 1.09zM15.53 3.83c.843-1.012 1.4-2.427 1.245-3.83-1.207.052-2.662.805-3.532 1.818-.78.896-1.454 2.338-1.273 3.714 1.338.104 2.715-.688 3.559-1.701" /></svg>
+);
+const FacebookLogo = () => (
+  <svg viewBox="0 0 24 24" className="size-5" aria-hidden="true" fill="currentColor"><path d="M9.101 23.691v-7.98H6.627v-3.667h2.474v-1.58c0-4.085 1.848-5.978 5.858-5.978.401 0 .955.042 1.468.103a8.68 8.68 0 0 1 1.141.195v3.325a8.623 8.623 0 0 0-.653-.036 26.805 26.805 0 0 0-.733-.009c-.707 0-1.259.096-1.675.309a1.686 1.686 0 0 0-.679.622c-.258.42-.374.995-.374 1.752v1.297h3.919l-.386 2.103-.287 1.564h-3.246v8.245C19.396 23.238 24 18.179 24 12.044c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.628 3.874 10.35 9.101 11.647Z" /></svg>
+);
 
 const GoogleG = () => (
   <svg viewBox="0 0 48 48" className="size-5" aria-hidden="true">
@@ -154,24 +162,32 @@ const VINYLS = [[8, 18, 140, 60, 14], [80, 12, 110, 90, 10], [70, 70, 170, 40, 1
 
 export default function GoogleLogin() {
   const { t } = useI18n();
-  const { google, googleBusy, googleEnabled, loginWithGoogle, syncError } = useAuth();
+  const { google, googleBusy, googleEnabled, loginWithSocial, syncError, switchAccount } = useAuth();
   const nav = useNavigate();
   const loc = useLocation();
   const scene = useRef(null);
   const [err, setErr] = useState(null);
   const [revoked] = useState(() => { const r = sessionStorage.getItem('marap_revoked') === '1'; sessionStorage.removeItem('marap_revoked'); return r; });
+  const adding = new URLSearchParams(loc.search).get('add') === '1';
+  const [on, setOn] = useState({ apple: false, facebook: false });
+  useEffect(() => { socialEnabled('apple').then((v) => setOn((o) => ({ ...o, apple: v }))); socialEnabled('facebook').then((v) => setOn((o) => ({ ...o, facebook: v }))); }, []);
   useDocumentMeta(t('login.title'));
   use3DScene(scene);
 
-  useEffect(() => { if (google) nav(loc.state?.from || '/', { replace: true }); }, [google, nav, loc.state]);
+  useEffect(() => { if (google) { sessionStorage.removeItem('marap_adding_from'); nav(loc.state?.from || '/', { replace: true }); } }, [google, nav, loc.state]);
   if (!googleEnabled) return <Navigate to="/" replace />;
 
-  const go = async () => {
+  const go = async (kind = 'google') => {
     setErr(null);
-    try { await loginWithGoogle(); } catch (e) {
-      setErr(e?.code === 'auth/unauthorized-domain' ? t('login.badDomain') : e?.code === 'auth/network-request-failed' ? t('login.offline') : ['auth/configuration-not-found', 'auth/operation-not-allowed'].includes(e?.code) ? t('login.notReady') : t('login.failed'));
+    try { await loginWithSocial(kind); } catch (e) {
+      const c = e?.code;
+      setErr(c === 'auth/unauthorized-domain' ? t('login.badDomain') : c === 'auth/network-request-failed' ? t('login.offline')
+        : c === 'auth/account-exists-with-different-credential' ? t('login.exists')
+        : kind !== 'google' && ['auth/configuration-not-found', 'auth/operation-not-allowed'].includes(c) ? t('login.providerOff')
+        : ['auth/configuration-not-found', 'auth/operation-not-allowed'].includes(c) ? t('login.notReady') : t('login.failed'));
     }
   };
+  const cancelAdd = () => { const back = sessionStorage.getItem('marap_adding_from') || '0'; sessionStorage.removeItem('marap_adding_from'); switchAccount(back); };
 
   return (
     <div ref={scene} className="relative isolate grid min-h-[calc(100svh-4rem)] place-items-center overflow-hidden px-4 py-16 [perspective:1100px]"
@@ -196,9 +212,26 @@ export default function GoogleLogin() {
           <p className="mx-auto mt-3 max-w-xs text-center text-mute">{t('login.sub')}</p>
           {revoked && <p className="mt-5 rounded-2xl border border-emerald-400/30 bg-emerald-400/10 px-4 py-3 text-center text-sm font-semibold" role="status">{t('login.revoked')}</p>}
 
-          <button onClick={go} disabled={googleBusy} className="mt-8 flex w-full items-center justify-center gap-3 rounded-full bg-white px-5 py-3.5 font-bold text-[#1f1f1f] shadow-[0_12px_30px_-12px_rgba(255,255,255,.5)] transition hover:bg-white/90 disabled:opacity-60">
+          {adding && (
+            <div className="mt-5 rounded-2xl border border-gold/30 bg-gold/10 px-4 py-3 text-center text-sm" role="status">
+              <p className="font-extrabold text-gold">{t('login.addTitle')}</p>
+              <p className="mt-1 text-mute">{t('login.addHint')}</p>
+              <button type="button" onClick={cancelAdd} className="mt-2 text-xs font-bold underline">{t('login.cancelAdd')}</button>
+            </div>
+          )}
+          <button onClick={() => go('google')} disabled={googleBusy} className="mt-8 flex w-full items-center justify-center gap-3 rounded-full bg-white px-5 py-3.5 font-bold text-[#1f1f1f] shadow-[0_12px_30px_-12px_rgba(255,255,255,.5)] transition hover:bg-white/90 disabled:opacity-60">
             {googleBusy ? <Spinner className="size-5" /> : <GoogleG />}{googleBusy ? t('login.connecting') : t('login.google')}
           </button>
+          <div className="mt-3 grid gap-3 sm:grid-cols-2">
+            <button onClick={() => go('apple')} disabled={googleBusy || !on.apple} title={on.apple ? undefined : t('login.providerOff')}
+              className="relative flex items-center justify-center gap-2.5 rounded-full border border-white/20 bg-black px-4 py-3 text-sm font-bold text-white transition hover:border-white/50 disabled:cursor-not-allowed disabled:opacity-50">
+              <AppleLogo />Apple{!on.apple && <span className="rounded-full bg-white/15 px-2 py-0.5 text-[10px] font-extrabold uppercase">{t('login.soon')}</span>}
+            </button>
+            <button onClick={() => go('facebook')} disabled={googleBusy || !on.facebook} title={on.facebook ? undefined : t('login.providerOff')}
+              className="relative flex items-center justify-center gap-2.5 rounded-full bg-[#1877F2] px-4 py-3 text-sm font-bold text-white transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-50">
+              <FacebookLogo />Facebook{!on.facebook && <span className="rounded-full bg-white/20 px-2 py-0.5 text-[10px] font-extrabold uppercase">{t('login.soon')}</span>}
+            </button>
+          </div>
           <PasswordForm busy={googleBusy} onError={setErr} />
           {(err || syncError) && <p className="mt-4 rounded-2xl border border-neon/30 bg-neon/10 px-4 py-3 text-center text-sm font-semibold" role="alert">{err || t('login.failed')}</p>}
 

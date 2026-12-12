@@ -44,4 +44,12 @@ describe('usernameFrom', () => {
     expect(player.xp).toBe(4200);
     expect(player.username).toBe('demo_casa');
   });
+
+  it("never merges another account's progress into this one (switching accounts)", () => {
+    const cloudB = { xp: 50, stats: stats(1), achievements: [], history: [] };
+    const { player } = mergeProgress({ local: { linkedUid: 'A', xp: 9000, stats: stats(99), username: 'Alice' }, localHistory: [{ finishedAt: '2026-01-01' }], cloud: cloudB, uid: 'B', google });
+    expect(player.xp).toBe(50);
+    expect(player.linkedUid).toBe('B');
+    expect(player.username).not.toBe('Alice');
+  });
 });
