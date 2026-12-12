@@ -6,8 +6,8 @@
 export const USERNAME_DOMAIN = 'players.marap.app';
 export const USERNAME_RE = /^[a-z0-9_.-]{3,24}$/;
 
-/** "Rap.Fan " -> "rap.fan". */
-export const normalizeUsername = (u) => String(u || '').trim().toLowerCase();
+/** "Rap.Fan " -> "rap.fan", "SAAD ISGA" -> "saad_isga" (spaces become underscores, as nobody can type a space in an e-mail address). */
+export const normalizeUsername = (u) => String(u || '').trim().toLowerCase().replace(/\s+/g, '_');
 
 export const usernameToEmail = (u) => `${normalizeUsername(u)}@${USERNAME_DOMAIN}`;
 

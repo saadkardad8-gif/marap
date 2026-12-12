@@ -1,5 +1,5 @@
 import { isSafePhoto } from './photo.js';
-import { usernameToEmail } from './accounts.js';
+import { normalizeUsername, usernameToEmail } from './accounts.js';
 import { toEntry } from './leaderboard.js';
 import { describeDevice } from './device.js';
 import { firebaseApp } from './firebaseApp.js';
@@ -124,7 +124,7 @@ export async function signUpWithUsername(username, password) {
   const { auth, a } = await load();
   await auth.setPersistence(a, auth.browserLocalPersistence);
   const cred = await auth.createUserWithEmailAndPassword(a, usernameToEmail(username), password);
-  await auth.updateProfile(cred.user, { displayName: username });
+  await auth.updateProfile(cred.user, { displayName: normalizeUsername(username) });
 }
 
 export async function signOutGoogle() {

@@ -4,7 +4,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { Cloud, Eye, EyeOff, KeyRound, Lock, ShieldCheck, Smartphone, UserRound } from 'lucide-react';
-import { checkPassword, checkUsername } from '../lib/accounts.js';
+import { checkPassword, checkUsername, normalizeUsername } from '../lib/accounts.js';
 import { useAuth } from '../lib/auth.jsx';
 import { socialEnabled } from '../lib/firebase.js';
 import { useI18n } from '../lib/i18n.jsx';
@@ -58,7 +58,7 @@ function use3DScene(ref) {
 // Floating vinyls: [left %, top %, size px, depth (parallax strength), spin seconds]
 const ERRORS = {
   'auth/invalid-credential': 'login.badCreds', 'auth/wrong-password': 'login.badCreds', 'auth/user-not-found': 'login.badCreds',
-  'auth/invalid-login-credentials': 'login.badCreds', 'auth/email-already-in-use': 'login.taken', 'auth/too-many-requests': 'login.tooMany',
+  'auth/invalid-login-credentials': 'login.badCreds', 'auth/invalid-email': 'login.user.chars', 'auth/email-already-in-use': 'login.taken', 'auth/too-many-requests': 'login.tooMany',
   'auth/weak-password': 'login.pw.weak', 'auth/unauthorized-domain': 'login.badDomain', 'auth/network-request-failed': 'login.offline',
   'auth/configuration-not-found': 'login.notReady', 'auth/operation-not-allowed': 'login.notReady',
 };
@@ -95,6 +95,7 @@ function PasswordForm({ busy, onError }) {
       const cp = checkPassword(p); if (cp) fe.password = t(`login.pw.${cp}`);
     } else {
       if (!u.trim()) fe.username = t('login.required');
+      else if (!/^[a-z0-9_.-]+$/.test(normalizeUsername(u))) fe.username = t('login.user.chars');
       if (!p) fe.password = t('login.required');
     }
     setFieldErr(fe);
