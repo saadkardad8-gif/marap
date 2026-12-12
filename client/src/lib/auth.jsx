@@ -47,14 +47,18 @@ export function AuthProvider({ children }) {
       if (!alive) return;
       stopSave.current?.(); stopSave.current = null;
       if (!g) { setGoogle(null); setGoogleBusy(false); return; }
+      setGoogleBusy(true);
+      // Signing in must not depend on the cloud save: if the database is unreachable (offline, App Check or rules
+      // refusing), the player is still signed in and plays with this device's progress, with a warning.
+      // Auto-save stays off then, so a progress file we could not read is never overwritten by a blank one.
+      let linked = false;
+      try { await linkAccount(g); linked = true; } catch (e) { setSyncError(e?.code || e?.message || 'sync'); }
+      setGoogle(g);
+      if (linked) { stopSave.current = startAutoSave(g.uid, (e) => setSyncError(e?.message || 'sync')); setSyncError(null); }
       try {
-        setGoogleBusy(true);
-        await linkAccount(g);
-        stopSave.current = startAutoSave(g.uid, (e) => setSyncError(e?.message || 'sync'));
-        setGoogle(g); setSyncError(null);
         await refresh();
         // Admins: make sure every catalog artist exists in the database (first sign-in seeds it).
-        if (ADMIN_UIDS.includes(g.uid)) {
+        if (linked && ADMIN_UIDS.includes(g.uid)) {
           const inDb = await fetchDbArtists({ fresh: true });
           if (!inDb || inDb.length < catalog.length) await publishCatalogToDb().catch((e) => setSyncError(e?.message || 'publish'));
         }
