@@ -130,7 +130,7 @@ export default function ArtistDetail() {
             <h1 className="display chrome text-7xl sm:text-9xl" dir="ltr">{a.name}</h1>
             <div className="mt-4 flex flex-wrap gap-2">
               {a.city && <span className="chip !text-sm"><MapPin size={14} />{a.city}</span>}
-              <span className="chip !text-sm !text-gold">{t(`era.${a.generation}`)}</span>
+              {a.generation && <span className="chip !text-sm !text-gold">{t(`era.${a.generation}`)}</span>}
               {a.styles.map((s) => <span key={s} className="chip !text-sm">{s}</span>)}
             </div>
             {a.imageCredit?.author && (

@@ -79,7 +79,7 @@ export default function Artists() {
               <div className="p-5 pt-1">
                 <h2 className="display text-4xl">{a.name}</h2>
                 {a.city && <p className="mt-1 flex items-center gap-1 text-sm font-semibold text-mute"><MapPin size={14} />{a.city}</p>}
-                <div className="mt-3 flex flex-wrap gap-1.5"><span className="chip !text-gold">{t(`era.${a.generation}`)}</span>{a.styles.map((s) => <span key={s} className="chip">{s}</span>)}</div>
+                <div className="mt-3 flex flex-wrap gap-1.5">{a.generation && <span className="chip !text-gold">{t(`era.${a.generation}`)}</span>}{a.styles.map((s) => <span key={s} className="chip">{s}</span>)}</div>
                 <p className="mt-3 line-clamp-3 text-sm text-mute">{tx(a.bio)}</p>
               </div>
             </Link></Tilt>

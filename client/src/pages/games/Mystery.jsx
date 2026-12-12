@@ -6,7 +6,9 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { ArrowDown, ArrowUp, Lightbulb, Search, Shuffle } from 'lucide-react';
 import { useI18n } from '../../lib/i18n.jsx';
 import { useDocumentMeta } from '../../lib/hooks.js';
-import { artists, dailyMystery, games, isGroup, moroccoDate } from '../../lib/content.js';
+import { artists as allArtists, dailyMystery, games, isGroup, moroccoDate } from '../../lib/content.js';
+
+const artists = allArtists.filter((a) => !a.roster); // Mystery MC compares city, era and styles
 import { ArtistArt } from '../../components/ui.jsx';
 import { GameHeader, ResultCard, useRecordResult } from '../../components/GameKit.jsx';
 

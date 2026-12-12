@@ -1,0 +1,26 @@
+# One rapper per line (just the name). The import script finds each one on Deezer and keeps only an exact
+# name match, so a wrong spelling is skipped instead of guessed. Add names, then run: node scripts/import-roster.mjs
+100Alien
+21 Tach
+7-Toun
+777YM
+7ARI
+7liwa
+8ird
+Abduh
+Adam Hamrita
+AESSA
+Akra
+AL 7ASSAN
+Al Nasser
+AMED
+Anys
+ART-SMOKE
+Aspro
+Ayman Hero
+Aymane Haqqi
+AYO ADR
+BADFOX
+BAKI9
+BKR
+BLAN

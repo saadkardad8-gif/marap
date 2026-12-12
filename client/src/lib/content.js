@@ -1,5 +1,7 @@
 // Game content shared by the browser engine (localApi.js) and the client-only games
 // (tier list, battles, Mystery MC, arcade modes). Built from the same catalog as the server.
+import { rosterArtists } from './roster.js';
+import { buildRosterQuestions } from './rosterQuestions.js';
 import { artists as rawArtists, games as rawGames, bars, quiz, groups, yearFacts } from '../../../server/src/data/catalog.js';
 
 /* ---------- helpers (same as server/src/utils/dates.js) ---------- */
@@ -27,7 +29,10 @@ const loc = (v) => (typeof v === 'string' ? t3(v) : v);
 
 /* ---------- content ---------- */
 const BUILT_AT = new Date('2026-01-01T00:00:00Z');
-const artists = rawArtists.map((a) => ({ ...a, _id: a.slug, imageUrl: a.imageUrl || '', createdAt: BUILT_AT.toISOString() }));
+const baseArtists = rawArtists.map((a) => ({ ...a, _id: a.slug, imageUrl: a.imageUrl || '', createdAt: BUILT_AT.toISOString() }));
+const taken = new Set(baseArtists.map((a) => a.slug));
+// Roster rappers imported from Deezer (name, photo, releases). The hand-written profiles above keep priority.
+const artists = [...baseArtists, ...rosterArtists.filter((a) => !taken.has(a.slug)).map((a) => ({ ...a, _id: a.slug, createdAt: BUILT_AT.toISOString() }))];
 const games = rawGames.map((g) => ({ ...g, _id: g.slug, active: true, plays: 0 }));
 
 function buildQuestions() {
@@ -54,7 +59,7 @@ function buildQuestions() {
   const withDistractors = (answer, pool, n = 3) => [answer, ...pick(pool.filter((p) => p !== answer)).slice(0, n)];
   const releases = artists.flatMap((a) => a.tracks.map((tr) => ({ ...tr, artist: a })));
   const titles = [...new Set(releases.flatMap((r) => [r.title, r.album].filter(Boolean)))];
-  for (const a of artists) {
+  for (const a of baseArtists) { // profile and clue questions need the hand-written fields, roster entries have none
     const others = names.filter((n) => n !== a.name);
     const profile = [
       a.city && t3(`City: ${a.city}`, `Ville : ${a.city}`, `المدينة: ${a.city}`),
@@ -80,6 +85,7 @@ function buildQuestions() {
       out.push({ type: 'guess-song', difficulty: 'hard', prompt: t3(`In which year did ${r.artist.name} release "${r.title}"?`, `En quelle année ${r.artist.name} a sorti « ${r.title} » ?`, `فشمن عام خرج ${r.artist.name} «${r.title}»؟`), clues: [], options: [r.year, ...years].map((y) => loc(String(y))), answerIndex: 0 });
     }
   }
+  out.push(...buildRosterQuestions(artists.filter((a) => a.roster), rand));
   return out.map((q, i) => ({ ...q, _id: `q${i}`, active: true }));
 }
 const questions = buildQuestions();
@@ -120,7 +126,7 @@ const arcadePool = (difficulties, rand = Math.random) =>
     .map((q) => ({ ...q, id: q._id }));
 
 /** Same rapper for everyone on a given (Morocco) day. */
-const dailyMystery = (date = moroccoDate()) => artists[Math.floor(seededRandom(`mystery-${date}`)() * artists.length)];
+const dailyMystery = (date = moroccoDate()) => baseArtists[Math.floor(seededRandom(`mystery-${date}`)() * baseArtists.length)];
 
 /** Today's head-to-head on the home page: two different artists, the same for everyone. */
 function dailyBattle(date = moroccoDate()) {
