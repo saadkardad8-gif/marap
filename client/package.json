@@ -5,7 +5,7 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
-    "build:pages": "vite build --mode pages && node -e \"require('fs').copyFileSync('dist/index.html','dist/404.html')\"",
+    "build:pages": "vite build --mode pages && node -e \"const fs=require('fs');fs.copyFileSync('dist/index.html','dist/404.html');for(const d of ['privacy','data-deletion']){fs.mkdirSync('dist/'+d,{recursive:true});fs.copyFileSync('dist/index.html','dist/'+d+'/index.html')}\"",
     "preview": "vite preview",
     "test": "vitest run"
   },
