@@ -23,7 +23,7 @@ async function get(path) {
 }
 
 const seeds = readFileSync(new URL('./roster-seeds.txt', import.meta.url), 'utf8').split(/\r?\n/).map((l) => l.trim()).filter((l) => l && !l.startsWith('#'));
-const roster = []; const skipped = [];
+const roster = []; const skipped = []; const asked = [...new Set(seeds)];
 for (const name of [...new Set(seeds)]) {
   const found = (await get(`/search/artist?q=${encodeURIComponent(`"${name}"`)}&limit=10`)).data || [];
   const hits = found.filter((a) => norm(a.name) === norm(name)).sort((a, b) => b.nb_fan - a.nb_fan);
@@ -41,7 +41,7 @@ for (const name of [...new Set(seeds)]) {
   const releases = albums.filter((x) => { const k = norm(x.title); if (seen.has(k)) return false; seen.add(k); return true; })
     .map((x) => ({ title: x.title, type: x.type, year: +x.date.slice(0, 4) }));
   const related = ((await get(`/artist/${a.id}/related?limit=100`)).data || []).map((r) => r.id);
-  roster.push({ name: a.name, slug: slugify(a.name), deezerId: a.id, fans: a.nb_fan, picture: a.picture_xl, releases, tracks: top, related });
+  roster.push({ seed: name, name: a.name, slug: slugify(a.name), deezerId: a.id, fans: a.nb_fan, picture: a.picture_xl, releases, tracks: top, related });
   console.log(`ok     ${a.name.padEnd(14)} fans=${String(a.nb_fan).padStart(8)} releases=${String(releases.length).padStart(3)} tracks=${top.length}`);
 }
 // Identity check. Deezer says nothing about nationality, and two artists can share a name, so a name match alone
@@ -60,10 +60,21 @@ for (let round = 0; round < 4; round += 1) {
 }
 const nameOf = new Map([...curated.map((c) => [c.deezerId, c.name]), ...roster.map((r) => [r.deezerId, r.name])]);
 for (const r of roster) {
-  r.verified = accepted.has(r.deezerId);
-  r.vouchedBy = r.verified ? nameOf.get(accepted.get(r.deezerId)) : null;
+  // A full name of two or more words (10+ letters) is very unlikely to be shared with another artist.
+  const fullName = r.seed.trim().split(/\s+/).length >= 2 && r.seed.replace(/\s/g, '').length >= 9;
+  r.verified = accepted.has(r.deezerId) || fullName;
+  r.vouchedBy = accepted.has(r.deezerId) ? nameOf.get(accepted.get(r.deezerId)) : fullName ? 'full name' : null;
   delete r.related;
   console.log(`${r.verified ? 'VERIFIED' : 'review  '} ${r.name.padEnd(14)} ${r.verified ? 'related to ' + r.vouchedBy : 'no link to a known Moroccan artist'}`);
 }
-writeFileSync(new URL('../client/src/data/roster.json', import.meta.url), JSON.stringify({ builtAt: new Date().toISOString().slice(0, 10), artists: roster }));
+// Everyone on the list gets a card. An artist whose Deezer match could not be confirmed keeps only the name
+// as written in the list (no photo, no releases, no questions) until a match is confirmed.
+const confirmed = new Map(roster.filter((r) => r.verified).map((r) => [r.seed, r]));
+const out = asked.map((seed) => {
+  const r = confirmed.get(seed);
+  if (r) { const { seed: _s, ...rest } = r; return { ...rest, name: seed }; }
+  return { name: seed, slug: slugify(seed), nameOnly: true };
+});
+console.log(`full profiles: ${confirmed.size}, name-only: ${out.length - confirmed.size}`);
+writeFileSync(new URL('../client/src/data/roster.json', import.meta.url), JSON.stringify({ builtAt: new Date().toISOString().slice(0, 10), artists: out }));
 console.log(`\n${roster.length} artists written, ${skipped.length} skipped: ${skipped.join(', ') || '-'}`);

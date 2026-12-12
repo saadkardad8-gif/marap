@@ -45,7 +45,7 @@ function Hero({ games, stats }) {
   const word = t('hero.play');
   const xp = user?.xp ?? 0;
   const rank = rankInfo(xp);
-  const surprise = () => games?.length && nav(`/play/${games[Math.floor(Math.random() * games.length)].slug}`);
+  const surprise = () => { const ok = (games || []).filter((g) => !g.soon); if (ok.length) { const g = ok[Math.floor(Math.random() * ok.length)]; nav(g.path || `/play/${g.slug}`); } };
 
   return (
     <section className="relative isolate -mt-16 overflow-hidden pt-16">
@@ -328,7 +328,7 @@ function Category({ index, cat, games }) {
 function CantChoose({ games }) {
   const { t } = useI18n();
   const nav = useNavigate();
-  const go = () => { if (!games?.length) return; const g = games[Math.floor(Math.random() * games.length)]; nav(g.path || `/play/${g.slug}`); };
+  const go = () => { if (!games?.length) return; const ok = games.filter((x) => !x.soon); const g = ok[Math.floor(Math.random() * ok.length)]; nav(g.path || `/play/${g.slug}`); };
   return (
     <section className="mt-24 overflow-hidden">
       <div className="-rotate-1 border-y-2 border-black bg-gold py-3 text-black"><Marquee items={[t('home.cantChoose'), t('hero.surprise'), t('common.playNow')]} /></div>

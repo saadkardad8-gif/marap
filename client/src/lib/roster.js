@@ -7,6 +7,13 @@ const PALETTES = [['#38bdf8', '#0b1220'], ['#f97316', '#1a0b04'], ['#a78bfa', '#
 const hash = (s) => [...s].reduce((h, c) => (Math.imul(h, 31) + c.charCodeAt(0)) | 0, 7);
 
 function toArtist(a) {
+  if (a.nameOnly) { // on the list, but no Deezer match could be confirmed yet: just the name, with generated poster art
+    return {
+      name: a.name, slug: a.slug, city: '', generation: '', featured: false, styles: [], clues: [], palette: PALETTES[Math.abs(hash(a.slug)) % PALETTES.length],
+      bio: t3('Profile being verified.', 'Profil en cours de vérification.', 'البروفايل قيد التحقق.'),
+      tracks: [], releases: [], topTracks: [], imageUrl: '', fans: 0, roster: true, nameOnly: true,
+    };
+  }
   const years = a.releases.map((r) => r.year).sort((x, y) => x - y);
   const [first, last, n] = [years[0], years[years.length - 1], a.releases.length];
   return {
@@ -21,4 +28,4 @@ function toArtist(a) {
   };
 }
 
-export const rosterArtists = data.artists.filter((a) => a.verified && a.releases.length >= 3).map(toArtist);
+export const rosterArtists = data.artists.filter((a) => a.nameOnly || (a.verified && a.releases.length >= 3)).map(toArtist);

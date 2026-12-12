@@ -11,12 +11,12 @@ import { Spinner } from '../../components/ui.jsx';
 import { GameHeader, ResultCard, useRecordResult } from '../../components/GameKit.jsx';
 
 const ROUND_KEYS = ['battle.quarter', 'battle.semi', 'battle.final'];
-const GOATS_KEY = 'marap_album_goats';
-const readGoats = () => { try { return JSON.parse(localStorage.getItem(GOATS_KEY)) || []; } catch { return []; } };
+const goatsKey = (kind) => (kind === 'ep' ? 'marap_ep_goats' : 'marap_album_goats');
+const readGoats = (kind) => { try { return JSON.parse(localStorage.getItem(goatsKey(kind))) || []; } catch { return []; } };
 
 /** Eight albums, at most one per artist first, then filled with others. */
-async function drawField() {
-  const lists = await Promise.all(artists.filter((a) => a.deezerId).map(async (artist) => (await artistAlbums(artist.deezerId)).map((al) => ({ ...al, artist }))));
+async function drawField(kind) {
+  const lists = await Promise.all(artists.filter((a) => a.deezerId).map(async (artist) => (await artistAlbums(artist.deezerId)).filter((al) => kind !== 'ep' || al.type === 'ep').map((al) => ({ ...al, artist }))));
   const byArtist = shuffle(lists.filter((l) => l.length));
   const first = byArtist.map((l) => shuffle(l)[0]);
   const rest = shuffle(byArtist.flatMap((l) => l).filter((al) => !first.includes(al)));
@@ -50,9 +50,10 @@ function AlbumCard({ album, side, state, onPick, clip, isPlaying, progress, onTo
   );
 }
 
-export default function AlbumBattle() {
+/** Album Battle, and EP / Mixtape Battle (same engine, EPs only). */
+export default function AlbumBattle({ kind = 'album' }) {
   const { t, tx } = useI18n();
-  const game = games.find((g) => g.slug === 'album-battle');
+  const game = games.find((g) => g.slug === (kind === 'ep' ? 'ep-battle' : 'album-battle'));
   useDocumentMeta(tx(game.title), tx(game.description));
   const { record, reset } = useRecordResult();
   const { play, stop, playing, progress } = usePreviewPlayer();
@@ -64,14 +65,14 @@ export default function AlbumBattle() {
   const [goat, setGoat] = useState(null);
   const [saved, setSaved] = useState(null);
   const [clips, setClips] = useState({}); // albumId -> track | null
-  const [goats, setGoats] = useState(readGoats);
+  const [goats, setGoats] = useState(() => readGoats(kind));
 
   const load = useCallback(async () => {
     setError(false); setRounds(null);
-    const field = await drawField();
+    const field = await drawField(kind);
     if (field.length < 8) { setError(true); return; }
     setRounds([field]);
-  }, []);
+  }, [kind]);
   useEffect(() => { load(); }, [load]);
 
   const current = rounds?.[rounds.length - 1];
@@ -96,9 +97,9 @@ export default function AlbumBattle() {
       if (duel + 1 < current.length / 2) { setWinners(w); setDuel(duel + 1); return; }
       if (w.length === 1) {
         setGoat(win);
-        const next = [{ title: win.title, artist: win.artist.name, cover: win.cover, link: win.link, at: Date.now() }, ...readGoats()].slice(0, 6);
-        localStorage.setItem(GOATS_KEY, JSON.stringify(next)); setGoats(next);
-        setSaved(await record({ gameSlug: 'album-battle', score: 0, correct: 0, total: 0, xp: 25, detail: t('history.goat', { title: win.title, artist: win.artist.name }) }));
+        const next = [{ title: win.title, artist: win.artist.name, cover: win.cover, link: win.link, at: Date.now() }, ...readGoats(kind)].slice(0, 6);
+        localStorage.setItem(goatsKey(kind), JSON.stringify(next)); setGoats(next);
+        setSaved(await record({ gameSlug: kind === 'ep' ? 'ep-battle' : 'album-battle', score: 0, correct: 0, total: 0, xp: 25, detail: t('history.goat', { title: win.title, artist: win.artist.name }) }));
         const tr = clips[win.id];
         if (tr) play(win.id, tr.preview);
         return;

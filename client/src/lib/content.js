@@ -33,7 +33,28 @@ const baseArtists = rawArtists.map((a) => ({ ...a, _id: a.slug, imageUrl: a.imag
 const taken = new Set(baseArtists.map((a) => a.slug));
 // Roster rappers imported from Deezer (name, photo, releases). The hand-written profiles above keep priority.
 const artists = [...baseArtists, ...rosterArtists.filter((a) => !taken.has(a.slug)).map((a) => ({ ...a, _id: a.slug, createdAt: BUILT_AT.toISOString() }))];
-const games = rawGames.map((g) => ({ ...g, _id: g.slug, active: true, plays: 0 }));
+// Playable games added on the client, then the roadmap: cards shown as "Soon" (locked) until they ship.
+const soon = (slug, category, icon, accent, order, title, description) => ({ slug, category, icon, accent, order, soon: true, type: 'soon', covers: [], featured: false, title, description });
+const extraGames = [
+  { slug: 'ep-battle', category: 'battles', path: '/ep-battle', badge: 'EP', covers: ['lartiste', 'muslim'], type: 'battle', icon: 'Disc3', accent: '#a855f7', order: 40, featured: false,
+    title: t3('EP / Mixtape Battle', 'EP / Mixtape Battle', 'باطل ديال EP والميكستيب'),
+    description: t3('EPs and mixtapes head to head, 15 seconds of a track each. Crown the best one.', 'EP et mixtapes en face à face, 15 secondes d’un titre chacun. Couronne le meilleur.', 'EP وميكستيبات وجه لوجه، 15 ثانية د تراك لكل واحد. توّج الأحسن.'),
+    tags: [t3('EPs', 'EP', 'EP'), t3('Mixtapes', 'Mixtapes', 'ميكستيبات')] },
+  { slug: 'image-reveal', category: 'pictures', path: '/image-reveal', badge: '?', covers: ['don-bigg'], type: 'arcade', icon: 'ScanFace', accent: '#06b6d4', order: 41, featured: false,
+    title: t3('Image Reveal', 'Image Reveal', 'كشف الصورة'),
+    description: t3('A portrait opens tile by tile. Type the name before it is fully revealed.', 'Un portrait se dévoile case par case. Tape le nom avant qu’il soit entièrement visible.', 'تصويرة كتبان بيسع بيسع. كتب السمية قبل ما تبان كاملة.'),
+    tags: [t3('Faces', 'Visages', 'وجوه'), t3('Type it', 'Écris-le', 'كتبها')] },
+  soon('pixel-clip', 'pictures', 'ScanFace', '#22c55e', 60, t3('Pixel Clip', 'Pixel Clip', 'بيكسل كليب'), t3('A cover in big pixels, getting sharper.', 'Une pochette en gros pixels, de plus en plus nette.', 'غلاف بيكسلات كبار، كيولي واضح.')),
+  soon('who-said-it', 'quizzes', 'PenLine', '#f59e0b', 61, t3('Who Said It?', 'Qui l’a dit ?', 'شكون قالها؟'), t3('Punchlines proposed by players: name the rapper.', 'Des punchlines proposées par les joueurs : trouve le rappeur.', 'بانشلاينات كيقترحوها اللاعبين: جيب الرابور.')),
+  soon('punch-arena', 'battles', 'Flame', '#ef4444', 62, t3('Punch Arena', 'Punch Arena', 'ساحة البانش'), t3('Card battles built on punchlines proposed by players.', 'Des duels de cartes basés sur des punchlines proposées par les joueurs.', 'معارك كارطات بناصها بانشلاينات د اللاعبين.')),
+  soon('clip-vs-clip', 'battles', 'Swords', '#8b5cf6', 63, t3('Clip vs Clip', 'Clip vs Clip', 'كليب ضد كليب'), t3('Two clips side by side: keep one, drop one, until a champion remains.', 'Deux clips côte à côte : garde-en un, élimine l’autre, jusqu’au champion.', 'جوج كليبات بجنب بعض: خلي واحد وحيد الآخر حتى يبقى البطل.')),
+  soon('one-track-per-year', 'battles', 'Music', '#14b8a6', 64, t3('One Track Per Year', 'Un son par année', 'تراك فكل عام'), t3('Vote for the track of each year.', 'Vote pour le son de chaque année.', 'صوّت على تراك كل عام.')),
+  soon('blind-top-5', 'battles', 'Target', '#eab308', 65, t3('Blind Top 5', 'Top 5 à l’aveugle', 'توب 5 بلا ما تشوف'), t3('Place each artist before you see the next one.', 'Place chaque artiste avant de voir le suivant.', 'حط كل فنان قبل ما تشوف لي موراه.')),
+  soon('rap-draft', 'battles', 'Star', '#f97316', 66, t3('Rap Draft', 'Rap Draft', 'درافت الراب'), t3('Draft your five-artist dream roster.', 'Compose ton équipe de rêve de cinq artistes.', 'ركّب فريق الحلم ديالك من 5 فنانين.')),
+  soon('eliminate-one', 'battles', 'Ghost', '#64748b', 67, t3('Eliminate One', 'Élimine-en un', 'حيّد واحد'), t3('Four artists, one has to go.', 'Quatre artistes, un seul doit partir.', 'ربعة د الفنانين، واحد خاصو يمشي.')),
+  soon('the-archive', 'hardcore', 'BookOpen', '#dc2626', 68, t3('The Archive', 'Les archives', 'الأرشيف'), t3('Only the hardest questions.', 'Seulement les questions les plus dures.', 'غير الأسئلة الصعاب.')),
+];
+const games = [...rawGames, ...extraGames].map((g) => ({ ...g, _id: g.slug, active: true, plays: 0 }));
 
 function buildQuestions() {
   const rand = seededRandom('marap-content'); // stable ids and distractors between visits

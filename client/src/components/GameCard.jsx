@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { Play, Clock, ListOrdered } from 'lucide-react';
+import { Play, Clock, ListOrdered, Lock } from 'lucide-react';
 import { Icon, Photo } from './ui.jsx';
 import Tilt from './Tilt.jsx';
 import { useI18n } from '../lib/i18n.jsx';
@@ -37,6 +37,27 @@ export default function GameCard({ game, rank, size = 'md' }) {
   const accent = game.accent || '#e11d2e';
   const tall = size === 'lg';
   const hero = size === 'hero'; // the #1 card on the home page: full width, big cover
+  if (game.soon) {
+    return (
+      <div className="card relative flex h-full flex-col overflow-hidden" aria-disabled="true">
+        <div className={`relative overflow-hidden ${tall ? 'h-64' : 'h-52'}`}>
+          <Cover game={game} tall={tall} />
+          <div className="absolute inset-0 bg-black/60" />
+          <span className="chip absolute end-3 top-3 !border-gold/40 !bg-black/60 !text-gold backdrop-blur"><Lock size={11} />{t('login.soon')}</span>
+          <div className="absolute inset-0 grid place-items-center">
+            <span className="grid justify-items-center gap-2">
+              <span className="grid size-14 place-items-center rounded-full bg-gold text-ink shadow-[0_0_30px_-4px_rgba(245,179,1,.8)]"><Lock size={24} /></span>
+              <span className="display text-2xl uppercase text-white">{t('login.soon')}</span>
+            </span>
+          </div>
+        </div>
+        <div className="flex flex-1 flex-col p-5 pt-3">
+          <h3 className="display text-3xl leading-none">{tx(game.title)}</h3>
+          <p className="mt-2 flex-1 text-sm text-mute">{tx(game.description)}</p>
+        </div>
+      </div>
+    );
+  }
   return (
     <motion.div whileHover={{ y: -6 }} transition={{ type: 'spring', stiffness: 300, damping: 22 }} className="h-full">
       <Tilt className="h-full rounded-[1.25rem]" max={hero ? 4 : 9}>

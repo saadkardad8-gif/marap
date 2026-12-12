@@ -6,9 +6,26 @@ import { arcadePool, artists, dailyBattle, dailyMystery, games, questions, trueF
 const LANGS = ['en', 'fr', 'dr'];
 const text = (v) => (typeof v === 'string' ? v : v?.en);
 
+describe('game catalog', () => {
+  it('has unique slugs and every locked game is only a card', () => {
+    const slugs = games.map((g) => g.slug);
+    expect(new Set(slugs).size).toBe(slugs.length);
+    for (const g of games.filter((x) => x.soon)) {
+      expect(g.path, g.slug).toBeUndefined();
+      expect(g.title.fr && g.description.dr, g.slug).toBeTruthy();
+    }
+  });
+  it('lists the new playable games and their sections', () => {
+    for (const slug of ['ep-battle', 'image-reveal']) expect(games.find((g) => g.slug === slug)?.path, slug).toBe('/' + slug);
+    const cats = new Set(games.map((g) => g.category));
+    for (const c of ['pictures', 'quizzes', 'battles', 'hardcore']) expect(cats.has(c), c).toBe(true);
+    expect(games.length).toBeGreaterThanOrEqual(28);
+  });
+});
+
 describe('question bank', () => {
   it('has a healthy number of questions for every engine game', () => {
-    for (const g of games.filter((x) => !x.path)) {
+    for (const g of games.filter((x) => !x.path && !x.soon)) {
       const n = questions.filter((q) => q.type === g.type).length;
       expect(n, g.slug).toBeGreaterThanOrEqual(g.questionsPerRound);
     }

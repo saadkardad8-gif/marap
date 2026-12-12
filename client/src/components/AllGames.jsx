@@ -37,8 +37,8 @@ export default function AllGames({ open, onClose }) {
   const counts = Object.fromEntries(CATS.map((c) => [c, matches.filter((g) => catOf(g) === c).length]));
   const shownCats = CATS.filter((c) => (tab === 'all' || tab === c) && counts[c] > 0);
 
-  const go = (g) => { onClose(); nav(g.path || `/play/${g.slug}`); };
-  const surprise = () => { const pool = matches.length ? matches : games; if (pool.length) go(pool[Math.floor(Math.random() * pool.length)]); };
+  const go = (g) => { if (g.soon) return; onClose(); nav(g.path || `/play/${g.slug}`); };
+  const surprise = () => { const pool = (matches.length ? matches : games).filter((g) => !g.soon); if (pool.length) go(pool[Math.floor(Math.random() * pool.length)]); };
 
   return (
     <AnimatePresence>
