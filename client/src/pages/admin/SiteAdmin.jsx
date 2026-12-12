@@ -10,8 +10,7 @@ import { useToast } from '../../lib/toast.jsx';
 import { useDocumentMeta } from '../../lib/hooks.js';
 import { adminBan, adminListBanned, adminListPlayers, adminUnban, passwordLoginEnabled } from '../../lib/firebase.js';
 import { fetchDbArtists, publishCatalogToDb } from '../../lib/artistsDb.js';
-import { seedDemoAccounts } from '../../lib/demoSeed.js';
-import { DEMO_ACCOUNTS, usernameFromEmail } from '../../lib/accounts.js';
+import { usernameFromEmail } from '../../lib/accounts.js';
 import { artists as catalog } from '../../lib/content.js';
 import { levelFromXp } from '../../lib/progression.js';
 import { Avatar, Spinner } from '../../components/ui.jsx';
@@ -19,7 +18,6 @@ import { Avatar, Spinner } from '../../components/ui.jsx';
 const PROJECT = import.meta.env.VITE_FIREBASE_PROJECT_ID;
 const FIREBASE = `https://console.firebase.google.com/project/${PROJECT}`;
 const nf = new Intl.NumberFormat();
-const isDemo = (p) => /^demo_/.test(p.username || '');
 
 function Kpi({ icon: I, label, value, sub, state }) {
   return (
@@ -96,10 +94,8 @@ export default function SiteAdmin() {
   }
 
   const list = players || [];
-  const real = list.filter((p) => !isDemo(p));
   const totalXp = list.reduce((s, p) => s + (p.xp || 0), 0);
   const totalGames = list.reduce((s, p) => s + (p.stats?.gamesPlayed || 0), 0);
-  const demoCount = list.filter(isDemo).length;
   const active7 = list.filter((p) => p.updatedAt && Date.now() - new Date(p.updatedAt) < 7 * 864e5).length;
   const inDb = new Set((dbArtists || []).map((a) => a.slug));
   const sortBy = (key) => setSort((s) => ({ key, dir: s.key === key ? -s.dir : -1 }));
@@ -114,10 +110,6 @@ export default function SiteAdmin() {
     if (!isBanned && !window.confirm(t('adm.banConfirm', { name: p.username }))) return;
     run(`ban-${p.uid}`, async () => { await (isBanned ? adminUnban : adminBan)(p.uid); toast(t(isBanned ? 'adm.unbanned' : 'adm.banned', { name: p.username })); });
   };
-  const seed = () => run('seed', async () => {
-    const r = await seedDemoAccounts({ apiKey: import.meta.env.VITE_FIREBASE_API_KEY, projectId: PROJECT });
-    toast(t('adm.seeded', { n: r.length }));
-  });
 
   const Th = ({ k, children, className = '' }) => (
     <th className={`px-4 py-3 font-mono text-[11px] font-normal uppercase tracking-wider text-mute ${className}`}>
@@ -145,7 +137,7 @@ export default function SiteAdmin() {
       {error && <p className="mt-6 rounded-2xl border border-neon/30 bg-neon/10 px-4 py-3 font-mono text-sm" role="alert">{t('adm.loadError')} · {error}</p>}
 
       <section className="mt-8 grid grid-cols-2 gap-4 lg:grid-cols-5" aria-label={t('adm.kpis')}>
-        <Kpi icon={Users} label={t('adm.players')} value={players ? nf.format(list.length) : '…'} sub={t('adm.playersSub', { real: real.length, demo: demoCount })} />
+        <Kpi icon={Users} label={t('adm.players')} value={players ? nf.format(list.length) : '…'} />
         <Kpi icon={Activity} label={t('adm.active')} value={players ? nf.format(active7) : '…'} sub={t('adm.activeSub')} />
         <Kpi icon={Gamepad2} label={t('adm.games')} value={players ? nf.format(totalGames) : '…'} sub={t('adm.gamesSub')} />
         <Kpi icon={Star} label="XP" value={players ? nf.format(totalXp) : '…'} sub={t('adm.xpSub')} />
@@ -188,13 +180,11 @@ export default function SiteAdmin() {
                     <td className="px-4 py-3 text-right font-mono">{p.stats?.gamesPlayed || 0}</td>
                     <td className="px-4 py-3 font-mono text-xs text-mute">{p.updatedAt ? new Date(p.updatedAt).toLocaleString() : '—'}</td>
                     <td className="px-4 py-3">
-                      {isDemo(p) ? <span className="rounded-full bg-white/10 px-2 py-0.5 font-mono text-[10px] uppercase">demo</span>
-                        : p.uid === google.uid ? <span className="rounded-full bg-blood px-2 py-0.5 font-mono text-[10px] font-bold uppercase text-ink">{t('adm.you')}</span>
+                      {p.uid === google.uid ? <span className="rounded-full bg-blood px-2 py-0.5 font-mono text-[10px] font-bold uppercase text-ink">{t('adm.you')}</span>
                         : <span className="font-mono text-[10px] uppercase text-mute">{t('adm.player')}</span>}
                     </td>
                     <td className="px-4 py-3 text-right">
-                      {isDemo(p) && <span className="font-mono text-[10px] uppercase text-mute" title={t('adm.demoHiddenHint')}>{t('adm.demoHidden')}</span>}
-                      {p.uid !== google.uid && !isDemo(p) && (
+                      {p.uid !== google.uid && (
                         <button type="button" onClick={() => toggleBan(p)} disabled={!!busy}
                           className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 font-mono text-[10px] uppercase transition ${banned.has(p.uid) ? 'bg-neon/15 text-neon hover:bg-neon/25' : 'bg-white/5 text-mute hover:bg-neon/15 hover:text-neon'}`}
                           aria-label={t(banned.has(p.uid) ? 'adm.unban' : 'adm.ban', { name: p.username })}>
@@ -219,7 +209,6 @@ export default function SiteAdmin() {
               <Status ok={pwLogin}>{pwLogin === null ? t('adm.pwUnknown') : pwLogin ? t('adm.pwOn') : t('adm.pwOff')}</Status>
               <Status ok={!error}>{t('adm.rules')}</Status>
               <Status ok={dbArtists ? inDb.size >= catalog.length : null}>{t('adm.artistsDb', { n: inDb.size, total: catalog.length })}</Status>
-              <Status ok={demoCount >= DEMO_ACCOUNTS.length ? true : null}>{t('adm.demoAccounts', { n: demoCount, total: DEMO_ACCOUNTS.length })}</Status>
             </ul>
           </section>
 
@@ -228,10 +217,6 @@ export default function SiteAdmin() {
             <button type="button" className="btn btn-primary w-full justify-center" onClick={publish} disabled={!!busy}>
               {busy === 'publish' ? <Spinner className="size-4" /> : <Database size={15} />}{t('artists.publish')}
             </button>
-            <button type="button" className="btn btn-ghost w-full justify-center" onClick={seed} disabled={!!busy || pwLogin === false}>
-              {busy === 'seed' ? <Spinner className="size-4" /> : <Users size={15} />}{t('adm.seed')}
-            </button>
-            {pwLogin === false && <p className="text-xs text-mute">{t('adm.seedNeedsPw')} <a className="text-blood underline" href={`${FIREBASE}/authentication/providers`} target="_blank" rel="noreferrer">Firebase</a></p>}
             <div className="grid grid-cols-2 gap-2 pt-2 text-xs">
               <a className="btn btn-ghost btn-sm justify-center" href={`${FIREBASE}/authentication/users`} target="_blank" rel="noreferrer"><KeyRound size={13} />Auth</a>
               <a className="btn btn-ghost btn-sm justify-center" href={`${FIREBASE}/firestore`} target="_blank" rel="noreferrer"><Database size={13} />Firestore</a>

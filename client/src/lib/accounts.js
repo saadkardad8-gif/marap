@@ -36,13 +36,3 @@ export function checkPassword(p) {
   return null;
 }
 
-// Demo accounts for test sign-ins. They are ordinary players (never admins) and their password is
-// public on purpose: the login page fills it in with one click. Fictional players, not real people.
-export const DEMO_PASSWORD = 'MarapDemo2026';
-export const DEMO_ACCOUNTS = [
-  { username: 'demo_casa', city: 'Casablanca', favoriteArtist: 'elgrandetoto', avatarHue: 48, xp: 4200, bio: 'Compte démo · fan de trap' },
-  { username: 'demo_rabat', city: 'Rabat', favoriteArtist: 'dizzy-dros', avatarHue: 0, xp: 2650, bio: 'Compte démo · blind tests' },
-  { username: 'demo_tanger', city: 'Tanger', favoriteArtist: 'stormy', avatarHue: 200, xp: 1800, bio: 'Compte démo · battles' },
-  { username: 'demo_fes', city: 'Fès', favoriteArtist: 'don-bigg', avatarHue: 140, xp: 950, bio: 'Compte démo · old school' },
-  { username: 'demo_agadir', city: 'Agadir', favoriteArtist: 'manal', avatarHue: 300, xp: 300, bio: 'Compte démo · débutant' },
-];

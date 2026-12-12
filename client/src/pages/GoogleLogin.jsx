@@ -4,7 +4,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { Cloud, Eye, EyeOff, KeyRound, Lock, ShieldCheck, Smartphone, UserRound } from 'lucide-react';
-import { checkPassword, checkUsername, DEMO_ACCOUNTS, DEMO_PASSWORD } from '../lib/accounts.js';
+import { checkPassword, checkUsername } from '../lib/accounts.js';
 import { useAuth } from '../lib/auth.jsx';
 import { socialEnabled } from '../lib/firebase.js';
 import { useI18n } from '../lib/i18n.jsx';
@@ -73,7 +73,7 @@ function strength(p) {
   return n;
 }
 
-/** Username + password form: sign in, create an account, or try a demo account. */
+/** Username + password form: sign in or create an account. */
 function PasswordForm({ busy, onError }) {
   const { t } = useI18n();
   const { loginWithPassword } = useAuth();
@@ -143,17 +143,6 @@ function PasswordForm({ busy, onError }) {
         )}
         <button className="btn btn-primary w-full justify-center" disabled={busy}>{busy && <Spinner className="size-4" />}{t(mode === 'up' ? 'login.create' : 'login.signIn')}</button>
       </form>
-
-      <div className="mt-6 rounded-2xl border border-dashed border-white/15 p-4">
-        <p className="text-[11px] font-bold uppercase tracking-widest text-mute">{t('login.demoTitle')}</p>
-        <div className="mt-3 flex flex-wrap gap-2">
-          {DEMO_ACCOUNTS.map((d) => (
-            <button key={d.username} type="button" disabled={busy} onClick={() => submit(null, { username: d.username, password: DEMO_PASSWORD })}
-              className="rounded-full bg-white/5 px-3 py-1.5 font-mono text-xs hover:bg-blood hover:text-ink disabled:opacity-50">{d.username}</button>
-          ))}
-        </div>
-        <p className="mt-3 text-[11px] text-mute">{t('login.demoHint')}</p>
-      </div>
     </div>
   );
 }
