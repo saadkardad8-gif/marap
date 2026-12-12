@@ -2,7 +2,7 @@
 // The scene is plain JS: the card tilts toward the pointer and floating vinyls sit at different depths
 // (parallax). Everything stays still with "reduce motion" and on touch screens.
 import { useEffect, useRef, useState } from 'react';
-import { Navigate, useLocation, useNavigate } from 'react-router-dom';
+import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { Cloud, Eye, EyeOff, KeyRound, Lock, ShieldCheck, Smartphone, UserRound } from 'lucide-react';
 import { checkPassword, checkUsername, DEMO_ACCOUNTS, DEMO_PASSWORD } from '../lib/accounts.js';
 import { useAuth } from '../lib/auth.jsx';
@@ -240,7 +240,7 @@ export default function GoogleLogin() {
             <li className="flex items-center gap-3"><Smartphone size={18} className="shrink-0 text-blood" />{t('login.perk2')}</li>
             <li className="flex items-center gap-3"><ShieldCheck size={18} className="shrink-0 text-blood" />{t('login.perk3')}</li>
           </ul>
-          <p className="mt-8 flex items-start gap-2 text-[11px] leading-relaxed text-mute"><Lock size={13} className="mt-0.5 shrink-0" />{t('login.privacy')}</p>
+          <p className="mt-8 flex items-start gap-2 text-[11px] leading-relaxed text-mute"><Lock size={13} className="mt-0.5 shrink-0" />{t('login.privacy')} <Link to="/privacy" className="font-bold underline">{t('legal.privacy')}</Link> · <Link to="/data-deletion" className="font-bold underline">{t('legal.deletion')}</Link></p>
         </div>
       </div>
     </div>

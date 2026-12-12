@@ -19,6 +19,8 @@ const Settings = lazy(() => import('./pages/Settings.jsx'));
 const Auth = lazy(() => import('./pages/Auth.jsx'));
 const GoogleLogin = lazy(() => import('./pages/GoogleLogin.jsx'));
 const NotFound = lazy(() => import('./pages/NotFound.jsx'));
+const Privacy = lazy(() => import('./pages/Legal.jsx').then((m) => ({ default: m.Privacy })));
+const DataDeletion = lazy(() => import('./pages/Legal.jsx').then((m) => ({ default: m.DataDeletion })));
 const Admin = lazy(() => import('./pages/admin/Admin.jsx'));
 const SiteAdmin = lazy(() => import('./pages/admin/SiteAdmin.jsx'));
 const Battle = lazy(() => import('./pages/games/Battle.jsx'));
@@ -56,6 +58,8 @@ export default function App() {
           <Route path="settings" element={<RequireAuth><Settings /></RequireAuth>} />
           <Route path="login" element={STATIC ? <GoogleLogin /> : <GuestOnly><Auth mode="login" /></GuestOnly>} />
           <Route path="register" element={STATIC ? <Navigate to="/" replace /> : <GuestOnly><Auth mode="register" /></GuestOnly>} />
+          <Route path="privacy" element={<Privacy />} />
+          <Route path="data-deletion" element={<DataDeletion />} />
           <Route path="*" element={<NotFound />} />
         </Route>
       </Routes>

@@ -209,7 +209,11 @@ function Footer() {
       <div className="border-t border-white/5">
         <div className="mx-auto flex max-w-7xl flex-col gap-2 px-4 py-6 text-xs text-mute sm:px-6 md:flex-row md:justify-between">
           <span>© {new Date().getFullYear()} MARAP · {t('footer.rights')}<br />{t('footer.photos')}</span>
-          <span className="flex items-center gap-1.5"><Flame size={12} className="text-neon" />{t('footer.disclaimer')}</span>
+          <span className="flex flex-wrap items-center gap-x-4 gap-y-1">
+            <Link to="/privacy" className="font-semibold hover:text-neon">{t('legal.privacy')}</Link>
+            <Link to="/data-deletion" className="font-semibold hover:text-neon">{t('legal.deletion')}</Link>
+            <span className="flex items-center gap-1.5"><Flame size={12} className="text-neon" />{t('footer.disclaimer')}</span>
+          </span>
         </div>
       </div>
     </footer>
